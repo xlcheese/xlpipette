@@ -103,8 +103,16 @@ used on its own:
 - `make pot` updates `po/xl-pipette.pot` after any text in the program changes
 
 The icon is made by `data/make_icon.py`: Theme Roller's color vortex (`data/vortex.jpg`, the picture in
-Theme Roller's icon), with the pipette drawing from its eye. Run it again after changing it, and render
-the PNGs from the SVG.
+Theme Roller's icon), with the pipette drawing from its eye. Each PNG is drawn for its own size, so the
+border stays one sharp pixel and the pipette's outline stays visible:
+
+```bash
+python3 data/make_icon.py > usr/share/icons/hicolor/scalable/apps/io.github.xlcheese.XlPipette.svg
+```
+
+```bash
+python3 data/make_icon.py --png 32 usr/share/icons/hicolor/32x32/apps/io.github.xlcheese.XlPipette.png
+```
 
 ## Translate
 

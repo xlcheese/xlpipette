@@ -18,7 +18,7 @@ DESKTOP = usr/share/applications/$(APP_ID).desktop
 LOCALE  = usr/share/locale
 LANGUAGES = $(shell grep -v "^\s*#" po/LINGUAS)
 MO_FILES  = $(foreach lang,$(LANGUAGES),$(LOCALE)/$(lang)/LC_MESSAGES/$(DOMAIN).mo)
-ICON_SIZES = 16x16 24x24 32x32 48x48
+ICON_SIZES = 16x16 22x22 24x24 32x32 48x48 64x64
 # the menu entry's words that are translated (its Name, xl-Pipette, is not)
 DESKTOP_KEYWORDS = --keyword= --keyword=GenericName --keyword=Comment --keyword=Keywords
 
