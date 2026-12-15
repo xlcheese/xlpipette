@@ -197,18 +197,52 @@ def oklch_to_rgb(l, c, h):
     return tuple(clamp(linear_to_srgb(clamp(x, 0.0, 1.0)), 0.0, 1.0) * 255 for x in oklch_to_linear(l, c, h))
 
 
-def rgb_to_oklch(r, g, b):
-    """sRGB 0..255 → (lightness 0..1, chroma, hue or None for a gray)."""
+def rgb_to_oklab(r, g, b):
+    """sRGB 0..255 → OKLab (lightness 0..1, a, b): the distance between two colors in OKLab is about
+    how different they look."""
     r, g, b = (srgb_to_linear(x / 255.0) for x in (r, g, b))
     l_ = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
     m_ = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
     s_ = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
-    lightness = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
-    a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
-    b2 = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    return (0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+            1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+            0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_)
+
+
+def rgb_to_oklch(r, g, b):
+    """sRGB 0..255 → (lightness 0..1, chroma, hue or None for a gray)."""
+    lightness, a, b2 = rgb_to_oklab(r, g, b)
     chroma = math.hypot(a, b2)
     hue = math.degrees(math.atan2(b2, a)) % 360 if chroma > 2e-4 else None
     return (lightness, chroma, hue)
+
+
+# --- contrast, as WCAG 2 measures it
+
+AA, AAA, LARGE = 4.5, 7.0, 3.0      # enough for text (AA), for AAA, and for large text and icons (AA)
+
+
+def luminance(rgb):
+    """The relative luminance of an sRGB color 0..255: 0 for black, 1 for white."""
+    r, g, b = (srgb_to_linear(clamp(x, 0, 255) / 255.0) for x in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(rgb1, rgb2):
+    """The contrast ratio of two colors, from 1 (the same) to 21 (black and white)."""
+    a, b = luminance(rgb1), luminance(rgb2)
+    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+
+
+def over(rgb, alpha, background):
+    """A see-through color as it shows on a background."""
+    return tuple(alpha * c + (1 - alpha) * d for c, d in zip(rgb, background))
+
+
+def ratio_text(ratio):
+    """"7.2 : 1": two decimals at most, cut and not rounded, so 4.499 never shows as a pass of 4.5."""
+    text = ("%.2f" % (math.floor(ratio * 100) / 100)).rstrip("0").rstrip(".")
+    return "%s : 1" % text
 
 
 # --- reading and writing values

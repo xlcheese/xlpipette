@@ -20,6 +20,10 @@ button in the title bar.
 - GIMP palettes (.gpl) can be imported and exported.
 - An eyedropper that works on Cinnamon, MATE and XFCE, on X11 and Wayland, without GNOME's screenshot
   service: the screen is frozen and shown with a magnifier, so you can pick the exact pixel.
+- The color's name: its CSS or Tango name, or the nearest one ("close to teal"), judged in OKLCH as
+  your eye would.
+- Contrast: the color as text on a background of your choice, with the contrast ratio and whether it is
+  enough for text (WCAG 2 AA and AAA) and for large text and icons. Swap the two to try it the other way.
 - All the menus at once in a Buffet menu.
 
 | ![The OKLCH area](screenshots/oklch.png) | ![The Buffet menu](screenshots/buffet-menu.png) |

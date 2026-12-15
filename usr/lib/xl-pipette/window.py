@@ -7,7 +7,7 @@
 # It is distributed WITHOUT ANY WARRANTY; see <https://www.gnu.org/licenses/>.
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The xl-Pipette window: the color area and its switch on the left, with the swatch, the value box and
-Recent under it; the sliders, the palette and the Pantry on the right."""
+Recent and Contrast under it; the sliders, the palette and the Pantry on the right."""
 
 import os
 
@@ -19,8 +19,10 @@ from gi.repository import Gdk, GLib, Gtk, Pango
 import areas
 import colors
 import config
+import contrast
 import eyedropper
 import menus
+import names
 import palettes
 import sliders
 import swatches
@@ -35,6 +37,11 @@ CSS = b"""
 .xl-format button { padding-left: 6px; padding-right: 4px; }
 .xl-number { padding-left: 4px; padding-right: 4px; min-width: 0; }
 .xl-heading { font-weight: bold; }
+.xl-ratio { font-weight: bold; font-size: 15pt; }
+.xl-mark { border-radius: 4px; padding: 1px 6px; font-size: 8.5pt; font-weight: bold; }
+.xl-pass { background-color: #4e9a06; color: #ffffff; }
+.xl-fail { background-color: alpha(@theme_fg_color, 0.10); color: alpha(@theme_fg_color, 0.6); }
+.xl-chip { padding: 3px 5px; min-height: 0; }
 """
 
 VIEW_NAMES = {"triangle": _("Triangle: a hue ring and a saturation/value triangle"),
@@ -222,11 +229,23 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.format_combo.append(fmt, FORMAT_NAMES[fmt])
         self.format_combo.connect("changed", lambda combo: self.set_format(combo.get_active_id()))
         value_row.pack_start(self.format_combo, False, False, 0)
-        column.pack_start(value_row, False, False, 0)
+        value_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        value_box.pack_start(value_row, False, False, 0)
+        column.pack_start(value_box, False, False, 0)
+
+        # The color's name, or the nearest one
+        self.name_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        self.name_label.get_style_context().add_class("dim-label")
+        self.name_label.set_tooltip_text(_("The color's CSS or Tango name, or the nearest one. "
+                                           "CSS names can be typed into the value box."))
+        value_box.pack_start(self.name_label, False, False, 0)
 
         if self.standard:
             column.pack_start(heading(_("Recent")), False, False, 4)
             column.pack_start(self.recent_grid, False, False, 0)
+            self.contrast = contrast.ContrastPanel(self.state, self.settings["against"], self.set_against,
+                                                   lambda: self.swatch.previous, self.swap_with_background)
+            column.pack_start(self.contrast, False, False, 2)
         elif self.alpha_on:
             alpha = sliders.Group(self.state, "alpha")
             grid = Gtk.Grid(column_spacing=6)
@@ -362,6 +381,21 @@ class PipetteWindow(Gtk.ApplicationWindow):
         current = self.state.hex.lower()
         for grid in (self.palette_grid, self.pantry_grid, self.recent_grid):
             grid.set_current(current)
+        self.show_name()
+
+    def show_name(self):
+        name, exact = names.describe(self.state.rgb)
+        self.name_label.set_text(name if exact else _("close to %s") % name)
+
+    def set_against(self, color):
+        self.settings["against"] = color
+
+    def swap_with_background(self, color):
+        """Contrast's swap: the background color becomes the current color."""
+        parsed = colors.parse(color)
+        if parsed:
+            parsed["alpha"] = 1.0
+            self.jump(parsed)
 
     def show_value(self):
         text = self.state.value(self.format)

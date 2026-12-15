@@ -38,6 +38,7 @@ DEFAULTS = {
     "recent": [],
     "pantry": [None] * PANTRY_COUNT,
     "palette": "tango",
+    "against": "#ffffff",       # Contrast: the background color
     "above": False,             # View → Always on Top
 }
 

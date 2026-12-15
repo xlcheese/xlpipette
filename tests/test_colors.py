@@ -112,5 +112,36 @@ class State(unittest.TestCase):
         self.assertFalse(state.out_of_gamut)
 
 
+class Contrast(unittest.TestCase):
+    def test_black_on_white_and_same(self):
+        self.assertAlmostEqual(colors.contrast((0, 0, 0), (255, 255, 255)), 21.0)
+        self.assertAlmostEqual(colors.contrast((52, 101, 164), (52, 101, 164)), 1.0)
+
+    def test_known_ratios(self):
+        # WebAIM's checker: #767676 on white is 4.54 : 1, the lightest gray that passes AA
+        self.assertAlmostEqual(colors.contrast((0x76, 0x76, 0x76), (255, 255, 255)), 4.54, places=2)
+        self.assertLess(colors.contrast((0x77, 0x77, 0x77), (255, 255, 255)), colors.AA)
+
+    def test_ratio_text_never_rounds_up(self):
+        self.assertEqual(colors.ratio_text(4.4999), "4.49 : 1")
+        self.assertEqual(colors.ratio_text(21.0), "21 : 1")
+        self.assertEqual(colors.ratio_text(7.2), "7.2 : 1")
+
+    def test_see_through_mixes_with_background(self):
+        self.assertEqual(colors.over((0, 0, 0), 0.5, (255, 255, 255)), (127.5, 127.5, 127.5))
+
+
+class Names(unittest.TestCase):
+    def test_exact_names(self):
+        import names
+        self.assertEqual(names.describe((0, 128, 128)), ("teal", True))
+        self.assertEqual(names.describe((0x34, 0x65, 0xa4)), ("Tango Sky Blue 2", True))
+
+    def test_nearest_name(self):
+        import names
+        self.assertEqual(names.describe((0x1c, 0x68, 0x72)), ("teal", False))
+        self.assertEqual(names.describe((0xfe, 0x01, 0x02)), ("red", False))
+
+
 if __name__ == "__main__":
     unittest.main()

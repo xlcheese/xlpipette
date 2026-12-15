@@ -146,6 +146,27 @@ class Window(unittest.TestCase):
         w.undo()
         self.assertEqual(w.pantry[0], "#010203")
 
+    def test_name_line(self):
+        w = self.window
+        w.use_swatch(0, "#008080")
+        self.assertEqual(w.name_label.get_text(), "teal")
+        w.use_swatch(0, "#1c6872")
+        self.assertEqual(w.name_label.get_text(), "close to teal")
+
+    def test_contrast_marks_and_swap(self):
+        w = self.window
+        w.contrast.set_against((255, 255, 255))
+        w.use_swatch(0, "#767676")
+        self.assertEqual(w.contrast.ratio.get_text(), "4.54 : 1")
+        marks = {text: mark.get_style_context().has_class("xl-pass") for mark, text, _need in w.contrast.marks}
+        self.assertEqual(list(marks.values()), [True, False, True])      # AA, not AAA, Large
+        w.contrast.swap()       # the gray becomes the background, white the current color
+        self.assertEqual(w.state.hex, "#FFFFFF")
+        self.assertEqual(w.settings["against"], "#767676")
+        self.assertEqual(w.contrast.ratio.get_text(), "4.54 : 1")
+        w.do_action("back")
+        self.assertEqual(w.state.hex, "#767676")
+
 
 @unittest.skipUnless(DISPLAY, "needs a display: run under xvfb-run")
 class Helper(unittest.TestCase):
