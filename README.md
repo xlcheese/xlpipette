@@ -102,8 +102,9 @@ used on its own:
 - `make install` installs everything under `/usr` (or `PREFIX`, into `DESTDIR`)
 - `make pot` updates `po/xl-pipette.pot` after any text in the program changes
 
-The icon is drawn by `data/make_icon.py`: Theme Roller's color vortex, with the pipette on it. Run it
-again after changing it, and render the PNGs (16 px from `--small`, which draws a bolder pipette).
+The icon is made by `data/make_icon.py`: Theme Roller's color vortex (`data/vortex.jpg`, the picture in
+Theme Roller's icon), with the pipette drawing from its eye. Run it again after changing it, and render
+the PNGs from the SVG.
 
 ## Translate
 
