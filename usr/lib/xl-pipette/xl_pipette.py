@@ -29,24 +29,79 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 if CHOOSING_X11:
     del os.environ["GDK_BACKEND"]
 
+import colors
 import config
+from i18n import _
 from window import PipetteWindow
 
 
 class PipetteApplication(Gtk.Application):
     """Each start is its own program, so a program that asks for a color gets its own window and answer."""
 
-    def __init__(self):
+    def __init__(self, options):
         super().__init__(application_id=config.APP_ID, flags=Gio.ApplicationFlags.NON_UNIQUE)
+        self.options = options
+        self.exit_code = 0
 
     def do_activate(self):
-        PipetteWindow(self, config.load_settings()).present()
+        options = self.options
+        if options.mode == "standard":
+            window = PipetteWindow(self, config.load_settings(), color=options.color, title=options.title)
+        else:
+            window = PipetteWindow(self, config.load_settings(), mode=options.mode, title=options.title,
+                                   color=options.color, alpha=options.alpha, live=options.live,
+                                   out_format=options.format, on_done=self.answer)
+            window.set_position(Gtk.WindowPosition.CENTER)
+        window.present()
+
+    def answer(self, value, live=False):
+        """The chosen color on standard output: exit 0. Cancelled: nothing, exit 1. With --live, each change
+        as well, one per line."""
+        if value is not None:
+            try:
+                print(value, flush=True)
+            except (BrokenPipeError, OSError):
+                pass        # the program that asked has gone
+        if not live:
+            self.exit_code = 0 if value is not None else 1
+
+
+def parse_arguments(argv):
+    import argparse
+    parser = argparse.ArgumentParser(
+        prog="xl-pipette",
+        description=_("Pick a color. Run by another program (with --color or --title), it prints the chosen "
+                      "color and exits with 0, or prints nothing and exits with 1 when cancelled."))
+    parser.add_argument("--color", metavar=_("COLOR"),
+                        help=_("the color to start with: #rrggbb, rgb(…), hsl(…), oklch(…) or a CSS name"))
+    parser.add_argument("--title", metavar=_("TITLE"), help=_("the window's title, such as \"Accent color\""))
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--helper", dest="mode", action="store_const", const="helper",
+                       help=_("the picker another program asks for: palettes, no sliders, Cancel and Select "
+                              "(the default with --color or --title)"))
+    modes.add_argument("--barebones", dest="mode", action="store_const", const="barebones",
+                       help=_("only the color area and the value, with Cancel and Select"))
+    modes.add_argument("--standard", dest="mode", action="store_const", const="standard",
+                       help=_("everything, with nothing printed (the default on its own)"))
+    parser.add_argument("--alpha", action="store_true", help=_("with an Alpha slider: #rrggbbaa when not opaque"))
+    parser.add_argument("--live", action="store_true", help=_("print each change too, one per line"))
+    parser.add_argument("--format", choices=("hex", "rgb", "hsl", "oklch"), default="hex",
+                        help=_("how to print the color (default: hex, #rrggbb)"))
+    parser.add_argument("--version", action="version", version=f"{config.APP_NAME} {config.APP_VERSION}")
+    options = parser.parse_args(argv)
+    if options.mode is None:
+        asked = options.color or options.title or options.live or options.alpha
+        options.mode = "helper" if asked else "standard"
+    if options.color is not None:
+        parsed = colors.parse(options.color)
+        if parsed is None:
+            parser.error(_("not a color: %s") % options.color)
+        options.color = parsed
+    return options
 
 
 def main(argv):
-    if "--version" in argv[1:]:
-        print(f"{config.APP_NAME} {config.APP_VERSION}")
-        return 0
+    options = parse_arguments(argv[1:])
     GLib.set_prgname("xl-pipette")          # the window's class matches the .desktop file,
     Gdk.set_program_class("xl-pipette")     # so the panel groups the window with its menu entry
     GLib.set_application_name(config.APP_NAME)
@@ -54,7 +109,9 @@ def main(argv):
     Gtk.IconTheme.get_default().append_search_path(
         os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "share", "icons")))
     Gtk.Window.set_default_icon_name(config.APP_ID)
-    return PipetteApplication().run(argv[:1])
+    app = PipetteApplication(options)
+    app.run(argv[:1])
+    return app.exit_code
 
 
 if __name__ == "__main__":

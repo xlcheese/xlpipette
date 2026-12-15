@@ -83,12 +83,28 @@ def linked(*widgets):
 
 class PipetteWindow(Gtk.ApplicationWindow):
 
-    def __init__(self, app, settings):
-        super().__init__(application=app, title=config.APP_NAME, resizable=False)
+    def __init__(self, app, settings, mode="standard", title=None, color=None, alpha=None, live=False,
+                 out_format="hex", on_done=None):
+        """mode: "standard", everything; "helper", for a program that asks for a color (no sliders, with
+        Cancel and Select); "barebones", the color area and the value only. In helper and barebones modes,
+        on_done(value) is called with the chosen color as out_format, or None when cancelled; live: also each
+        change, as on_done(value, live=True). alpha: whether the color has an Alpha slider (always in standard
+        mode)."""
+        super().__init__(application=app, title=title or config.APP_NAME, resizable=False)
         set_up_style()
+        self.mode = mode
+        self.standard = mode == "standard"
+        self.alpha_on = True if self.standard else bool(alpha)
+        self.live = False           # set at the end: only changes are sent, not the color it starts with
+        self.out_format = out_format
+        self.on_done = on_done
+        self.finished = False
+        self.live_pending = False
         self.settings = settings
         self.state = colors.ColorState()
-        start = colors.parse(settings["color"]) or colors.parse("#3465a4")
+        start = color or colors.parse(settings["color"]) or colors.parse("#3465a4")
+        if not self.alpha_on:
+            start = dict(start, alpha=1.0)
         self.state.set_parsed(start)
         self.format = settings["format"] if settings["format"] in colors.FORMATS else "hex"
         self.recent = [c for c in settings["recent"] if isinstance(c, str) and colors.parse(c)][:config.RECENT_COUNT]
@@ -103,18 +119,21 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.syncing = False
         self.picking = False
 
-        self.header = Gtk.HeaderBar(show_close_button=True, title=config.APP_NAME)
-        self.header.set_decoration_layout(":minimize,close")
+        self.header = Gtk.HeaderBar(show_close_button=True, title=title or config.APP_NAME)
+        self.header.set_decoration_layout(":minimize,close" if self.standard else ":close")
         self.set_titlebar(self.header)
+        # The menus' shortcuts work in every mode; the Buffet menu itself is in standard mode
         self.menus = menus.Menus(self, self.header)
-        self.header.pack_start(self.menus.button)
+        if self.standard:
+            self.header.pack_start(self.menus.button)
         self.undo_button = icon_button("edit-undo-symbolic", "", flat=True)
         self.redo_button = icon_button("edit-redo-symbolic", "", flat=True)
         self.undo_button.connect("clicked", lambda _b: self.undo())
         self.redo_button.connect("clicked", lambda _b: self.redo())
         for button in (self.undo_button, self.redo_button):
             button.set_focus_on_click(False)
-            self.header.pack_start(button)
+            if mode != "barebones":
+                self.header.pack_start(button)
         keys = Gtk.AccelGroup()
         for accel, run in (("<Primary>z", self.undo), ("<Primary><Shift>z", self.redo), ("<Primary>y", self.redo)):
             key, mods = Gtk.accelerator_parse(accel)
@@ -123,8 +142,14 @@ class PipetteWindow(Gtk.ApplicationWindow):
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=12)
         columns = Gtk.Box(spacing=18)
+        self.recent_grid = swatches.SwatchGrid(config.RECENT_COUNT, cell=44 if self.standard else 37,
+                                               gap=7 if self.standard else 3, name=_("Recent colors"),
+                                               on_use=self.use_swatch, on_menu=self.recent_menu, blanks=True)
+        self.recent_grid.set_colors(self.recent + [None] * (config.RECENT_COUNT - len(self.recent)))
         columns.pack_start(self.make_left(), False, False, 0)
-        columns.pack_start(self.make_right(), True, True, 0)
+        right = self.make_right()
+        if mode != "barebones":
+            columns.pack_start(right, True, True, 0)
         outer.pack_start(columns, True, True, 0)
         outer.pack_start(self.make_footer(), False, False, 0)
         self.add(outer)
@@ -142,6 +167,9 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.connect("delete-event", self.on_delete)
         outer.show_all()
         self.header.show_all()
+        if not self.standard:
+            self.set_default(self.select_button)     # Enter selects
+        self.live = live
 
     # --- building the window
 
@@ -196,10 +224,16 @@ class PipetteWindow(Gtk.ApplicationWindow):
         value_row.pack_start(self.format_combo, False, False, 0)
         column.pack_start(value_row, False, False, 0)
 
-        column.pack_start(heading(_("Recent")), False, False, 4)
-        self.recent_grid = swatches.SwatchGrid(config.RECENT_COUNT, cell=44, gap=7, name=_("Recent colors"),
-                                               on_use=self.use_swatch, on_menu=self.recent_menu, blanks=True)
-        column.pack_start(self.recent_grid, False, False, 0)
+        if self.standard:
+            column.pack_start(heading(_("Recent")), False, False, 4)
+            column.pack_start(self.recent_grid, False, False, 0)
+        elif self.alpha_on:
+            alpha = sliders.Group(self.state, "alpha")
+            grid = Gtk.Grid(column_spacing=6)
+            for row in alpha.rows:
+                row.attach(grid, 0)
+            self.state.connect(alpha.refresh)
+            column.pack_start(grid, False, False, 0)
         return column
 
     def make_right(self):
@@ -215,12 +249,12 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.model_buttons[model] = button
         switch = linked(*self.model_buttons.values())
         switch.set_halign(Gtk.Align.CENTER)
-        column.pack_start(switch, False, False, 0)
-
         self.sliders = sliders.Sliders(self.state, alpha=True)
-        column.pack_start(self.sliders, False, False, 0)
+        if self.standard:
+            column.pack_start(switch, False, False, 0)
+            column.pack_start(self.sliders, False, False, 0)
 
-        palette_row = Gtk.Box(spacing=6, margin_top=6)
+        palette_row = Gtk.Box(spacing=6, margin_top=6 if self.standard else 0)
         palette_row.pack_start(heading(_("Palette")), False, False, 0)
         self.lock = Gtk.Image.new_from_icon_name("changes-prevent-symbolic", Gtk.IconSize.MENU)
         self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
@@ -234,8 +268,10 @@ class PipetteWindow(Gtk.ApplicationWindow):
         palette_row.pack_end(self.rack_button, False, False, 0)
         column.pack_start(palette_row, False, False, 0)
 
-        self.palette_grid = swatches.SwatchGrid(palettes.COLUMNS, name=_("Palette"), on_use=self.use_swatch,
-                                                on_empty=self.fill_palette_slot, on_menu=self.palette_menu)
+        cell, gap = (34, 4) if self.standard else (24, 3)
+        self.palette_grid = swatches.SwatchGrid(palettes.COLUMNS, cell=cell, gap=gap, name=_("Palette"),
+                                                on_use=self.use_swatch, on_empty=self.fill_palette_slot,
+                                                on_menu=self.palette_menu)
         # Four rows show; a longer palette scrolls
         rows = 4
         height = rows * self.palette_grid.cell + (rows - 1) * self.palette_grid.gap + 2
@@ -248,17 +284,31 @@ class PipetteWindow(Gtk.ApplicationWindow):
         pantry_label = heading(_("Pantry"))
         pantry_label.set_tooltip_text(_("Pantry: colors you keep for later"))
         column.pack_start(pantry_label, False, False, 4)
-        self.pantry_grid = swatches.SwatchGrid(palettes.COLUMNS, name=_("Pantry"), on_use=self.use_swatch,
-                                               on_empty=self.fill_pantry, on_menu=self.pantry_menu)
+        self.pantry_grid = swatches.SwatchGrid(palettes.COLUMNS, cell=cell, gap=gap, name=_("Pantry"),
+                                               on_use=self.use_swatch, on_empty=self.fill_pantry,
+                                               on_menu=self.pantry_menu)
         self.pantry_grid.set_colors(self.pantry, editable=True)
         column.pack_start(self.pantry_grid, False, False, 0)
+        if self.mode == "helper":
+            column.pack_start(heading(_("Recent")), False, False, 4)
+            column.pack_start(self.recent_grid, False, False, 0)
         self.fill_palette_combo()
         self.set_palette(self.palette_id)
-        self.recent_grid.set_colors(self.recent + [None] * (config.RECENT_COUNT - len(self.recent)))
         return column
 
     def make_footer(self):
         box = Gtk.Box(spacing=6)
+        if not self.standard:
+            cancel = Gtk.Button.new_with_mnemonic(_("_Cancel"))
+            cancel.connect("clicked", lambda _b: self.finish(None))
+            select = Gtk.Button.new_with_mnemonic(_("_Select"))
+            select.set_can_default(True)
+            select.get_style_context().add_class("suggested-action")
+            select.connect("clicked", lambda _b: self.finish(self.output_value()))
+            box.pack_end(select, False, False, 0)
+            box.pack_end(cancel, False, False, 0)
+            self.select_button = select
+            return box
         close = Gtk.Button.new_with_mnemonic(_("_Close"))
         close.connect("clicked", lambda _b: self.close())
         copy = Gtk.Button.new_with_mnemonic(_("C_opy"))
@@ -269,9 +319,44 @@ class PipetteWindow(Gtk.ApplicationWindow):
         box.pack_end(close, False, False, 0)
         return box
 
+    # --- answering the program that asked (helper and barebones modes)
+
+    def output_value(self):
+        """The color as the program that asked wants it: "#rrggbb" unless --format says otherwise; with
+        Alpha only if --alpha."""
+        fmt = self.out_format
+        alpha = self.state.alpha if self.alpha_on else 1.0
+        value = colors.format_value(fmt, self.state.rgb, alpha, self.state.oklch if fmt == "oklch" else None,
+                                    self.state.h)
+        return value.lower() if fmt == "hex" else value
+
+    def finish(self, value):
+        if self.finished:
+            return
+        self.finished = True
+        if value is not None:
+            self.add_recent()
+        self.save()
+        if self.on_done:
+            self.on_done(value)
+        self.destroy()
+
+    def send_live(self):
+        """--live: the color after each change, no more often than every 50 ms."""
+        if self.live and not self.live_pending and not self.finished:
+            self.live_pending = True
+
+            def send():
+                self.live_pending = False
+                if not self.finished and self.on_done:
+                    self.on_done(self.output_value(), live=True)
+                return False
+            GLib.timeout_add(50, send)
+
     # --- the color
 
     def on_color_changed(self, source):
+        self.send_live()
         if source is not self.value_entry:
             self.show_value()
         current = self.state.hex.lower()
@@ -664,7 +749,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
     # --- keys
 
     def do_key_press_event(self, event):
-        if self.menus.key(event):
+        if self.standard and self.menus.key(event):
             return True
         focus = self.get_focus()
         if isinstance(focus, Gtk.Entry):
@@ -676,6 +761,9 @@ class PipetteWindow(Gtk.ApplicationWindow):
                                       not focus.get_selection_bounds())
             if not copy_without_selection and self.propagate_key_event(event):
                 return True
+        if not self.standard and event.keyval == Gdk.KEY_Escape:
+            self.finish(None)
+            return True
         return Gtk.ApplicationWindow.do_key_press_event(self, event)
 
     # --- palette dialogs
@@ -820,9 +908,11 @@ class PipetteWindow(Gtk.ApplicationWindow):
     # --- closing
 
     def save(self):
+        if self.standard:
+            self.settings["color"] = colors.hex_of(self.state.rgb, self.state.alpha).lower()
         self.settings.update({
             "view": self.view, "sliders": self.model_before_oklch if self.view == "oklch" else self.model,
-            "format": self.format, "color": colors.hex_of(self.state.rgb, self.state.alpha).lower(),
+            "format": self.format,
             "recent": self.recent, "pantry": self.pantry, "palette": self.palette_id,
             "above": self.menus.items["above"].get_active(),
         })
@@ -830,5 +920,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
 
     def on_delete(self, *_args):
         self.menus.close()
+        if not self.standard:
+            self.finish(None)
+            return True
         self.save()
         return False

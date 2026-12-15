@@ -148,6 +148,90 @@ class Window(unittest.TestCase):
 
 
 @unittest.skipUnless(DISPLAY, "needs a display: run under xvfb-run")
+class Helper(unittest.TestCase):
+
+    def make(self, **options):
+        self.answers = []
+        options.setdefault("mode", "helper")
+        w = window.PipetteWindow(None, config.load_settings(), color=colors.parse("#1c6872"),
+                                 on_done=lambda value, live=False: self.answers.append((value, live)), **options)
+        w.show()
+        settle()
+        return w
+
+    def test_select_answers_lowercase_hex(self):
+        w = self.make(title="Accent color")
+        self.assertEqual(w.get_title(), "Accent color")
+        w.select_button.clicked()
+        self.assertEqual(self.answers, [("#1c6872", False)])
+
+    def test_cancel_answers_none(self):
+        w = self.make()
+        w.state.set_rgb((255, 0, 0))
+        w.finish(None)
+        self.assertEqual(self.answers, [(None, False)])
+
+    def test_alpha_only_when_asked(self):
+        w = self.make()
+        w.state.set_alpha(0.5)
+        self.assertEqual(w.output_value(), "#1c6872")
+        w.destroy()
+        w = self.make(alpha=True)
+        w.state.set_alpha(0.5)
+        self.assertEqual(w.output_value(), "#1c687280")
+        w.destroy()
+
+    def test_other_formats(self):
+        w = self.make(out_format="rgb")
+        self.assertEqual(w.output_value(), "rgb(28 104 114)")
+        w.destroy()
+
+    def test_live_sends_changes_only(self):
+        w = self.make(live=True)
+        settle()
+        self.assertEqual(self.answers, [])
+        w.state.set_rgb((255, 0, 0))
+        w.state.set_rgb((0, 255, 0))
+        context = GLib.MainContext.default()
+        deadline = GLib.get_monotonic_time() + 1000000
+        while not self.answers and GLib.get_monotonic_time() < deadline:
+            context.iteration(False)
+        self.assertEqual(self.answers, [("#00ff00", True)])     # one message for changes close together
+        w.destroy()
+
+    def test_helper_has_no_sliders_and_barebones_no_palette(self):
+        w = self.make()
+        self.assertIsNone(w.sliders.get_parent())
+        self.assertIsNotNone(w.palette_grid.get_parent())
+        w.destroy()
+        w = self.make(mode="barebones")
+        self.assertFalse(w.palette_grid.get_toplevel() is w)
+        w.destroy()
+
+
+class CommandLine(unittest.TestCase):
+
+    def parse(self, *args):
+        import xl_pipette
+        return xl_pipette.parse_arguments(list(args))
+
+    @unittest.skipUnless(DISPLAY, "needs a display: run under xvfb-run")
+    def test_modes(self):
+        self.assertEqual(self.parse().mode, "standard")
+        self.assertEqual(self.parse("--color", "#1c6872", "--title", "Accent color").mode, "helper")
+        self.assertEqual(self.parse("--barebones", "--color", "red").mode, "barebones")
+        self.assertEqual(self.parse("--color", "red").color["rgb"], (255, 0, 0))
+
+    @unittest.skipUnless(DISPLAY, "needs a display: run under xvfb-run")
+    def test_bad_color_is_an_error(self):
+        import contextlib
+        import io
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stop:
+            self.parse("--color", "nope")
+        self.assertEqual(stop.exception.code, 2)
+
+
+@unittest.skipUnless(DISPLAY, "needs a display: run under xvfb-run")
 class Loupe(unittest.TestCase):
 
     def test_reads_the_pixel_under_the_point(self):

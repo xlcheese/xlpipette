@@ -27,6 +27,22 @@ xl-Pipette needs Python 3 and GTK 3 with PyGObject (on Linux Mint: `python3-gi`,
 python3 usr/lib/xl-pipette/xl_pipette.py
 ```
 
+## Asking for a color from another program
+
+```bash
+xl-pipette --color '#1c6872' --title 'Accent color'
+```
+
+xl-Pipette opens in helper mode (the palettes, without the sliders, with Cancel and Select). Select prints
+the color, such as `#1c6872`, and exits with 0; Cancel, Esc or closing the window prints nothing and exits
+with 1. Other options:
+
+- `--alpha`: an Alpha slider, and `#rrggbbaa` when the color isn't opaque.
+- `--live`: each change is printed too, one per line, for a live preview (no more than one every 50 ms).
+  The last line is the chosen color; on Cancel, go back to the color you started with.
+- `--format hex|rgb|hsl|oklch`: how the color is printed.
+- `--barebones`: only the color area and the value. `--standard`: everything, nothing printed.
+
 ## Tests
 
 The color tests need nothing else. The window tests need a display, and the eyedropper tests a D-Bus
