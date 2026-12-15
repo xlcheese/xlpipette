@@ -1,0 +1,4 @@
+# the default exclusions (.git and the like), and what the build does not use
+tar-ignore
+tar-ignore = "screenshots"
+tar-ignore = ".github"

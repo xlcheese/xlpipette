@@ -1,0 +1,31 @@
+Source: xl-pipette
+Section: graphics
+Priority: optional
+Maintainer: Wesley Hayslip <xl_cheese@hotmail.com>
+Build-Depends: debhelper-compat (= 13), dh-python, gettext, python3
+Standards-Version: 4.6.2
+Homepage: https://github.com/xlcheese/xlpipette
+Vcs-Git: https://github.com/xlcheese/xlpipette.git
+Vcs-Browser: https://github.com/xlcheese/xlpipette
+Rules-Requires-Root: no
+
+Package: xl-pipette
+Architecture: all
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         python3-gi,
+         python3-gi-cairo,
+         gir1.2-gtk-3.0,
+         gir1.2-pango-1.0
+Recommends: python3-numpy
+Description: color picker for Linux Mint, Cinnamon, MATE and XFCE
+ xl-Pipette picks colors from anywhere on the screen, on X11 and Wayland,
+ without GNOME's screenshot service: the screen is frozen and shown with a
+ magnifier, so you can pick the exact pixel.
+ .
+ Choose colors from a hue ring and triangle, a hue bar and square, a
+ spectrum, or OKLCH, with sliders for HSV, HSL, OKLCH, RGB and alpha. Copy
+ them as hex, rgb(), hsl() or oklch(), and keep them in palettes of your
+ own, the Pantry, or Recent. GIMP palettes can be imported and exported.
+ .
+ Other programs can ask it for a color: it prints the chosen color.

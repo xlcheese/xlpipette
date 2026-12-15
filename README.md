@@ -1,9 +1,13 @@
+<img src="usr/share/icons/hicolor/scalable/apps/io.github.xlcheese.XlPipette.svg" alt="" width="96" align="right">
+
 # xl-Pipette
 
-A color picker for Linux Mint and the Cinnamon, MATE and XFCE desktops, on X11 and Wayland.
+A color picker for Linux Mint and the Cinnamon, MATE and XFCE desktops, on X11 and Wayland. It is a
+color picker of its own, and a helper other programs (such as Theme Roller) call to ask for a color.
+Its menus are a [Buffet menu](https://github.com/xlcheese/buffet-menu): every menu at once, from one
+button in the title bar.
 
-xl-Pipette is a work in progress. It will be both a color picker of its own and a helper other programs
-(such as Theme Roller) call to ask for a color.
+![xl-Pipette](screenshots/main.png)
 
 - Four ways to choose a color: a hue ring and triangle, a hue bar and square, a spectrum, and an OKLCH
   area that shows which colors the screen can't show.
@@ -18,6 +22,28 @@ xl-Pipette is a work in progress. It will be both a color picker of its own and 
   service: the screen is frozen and shown with a magnifier, so you can pick the exact pixel.
 - All the menus at once in a Buffet menu.
 
+| ![The OKLCH area](screenshots/oklch.png) | ![The Buffet menu](screenshots/buffet-menu.png) |
+|:---:|:---:|
+| The OKLCH area: the faded part is beyond what the screen can show | The Buffet menu |
+
+![The eyedropper](screenshots/eyedropper.png)
+
+The eyedropper: the screen is frozen, and the loupe shows each pixel. Scroll to zoom, and the arrow keys
+move one pixel at a time.
+
+## Install
+
+### Linux Mint, Ubuntu, and Debian
+
+Download the `.deb` from the [latest release](https://github.com/xlcheese/xlpipette/releases/latest)
+and open it, or install it from a terminal:
+
+```bash
+sudo apt install ./xl-pipette_0.1_all.deb
+```
+
+xl-Pipette then appears in the menu under **Graphics**.
+
 ## Running it from the source folder
 
 xl-Pipette needs Python 3 and GTK 3 with PyGObject (on Linux Mint: `python3-gi`, `gir1.2-gtk-3.0` and
@@ -28,6 +54,8 @@ python3 usr/lib/xl-pipette/xl_pipette.py
 ```
 
 ## Asking for a color from another program
+
+![Helper mode](screenshots/helper.png)
 
 ```bash
 xl-pipette --color '#1c6872' --title 'Accent color'
@@ -56,6 +84,51 @@ python3 -m unittest discover -s tests
 ```bash
 dbus-run-session -- xvfb-run -a python3 -m unittest discover -s tests
 ```
+
+## Build the package
+
+```bash
+sudo apt install debhelper dh-python gettext
+```
+
+```bash
+dpkg-buildpackage -us -uc -b
+```
+
+The package is written to the folder above this one. `debian/rules` uses the Makefile, which can also be
+used on its own:
+
+- `make` compiles the translations and writes the menu entry
+- `make install` installs everything under `/usr` (or `PREFIX`, into `DESTDIR`)
+- `make pot` updates `po/xl-pipette.pot` after any text in the program changes
+
+The icon is drawn by `data/make_icon.py`: Theme Roller's color vortex, with the pipette on it. Run it
+again after changing it, and render the PNGs (16 px from `--small`, which draws a bolder pipette).
+
+## Translate
+
+xl-Pipette uses gettext. German, Spanish, French, Italian, Dutch, Brazilian Portuguese and Russian are
+included as drafts that still need a review by native speakers: corrections are very welcome.
+
+To start a new language, for example Polish:
+
+```bash
+msginit -i po/xl-pipette.pot -l pl -o po/pl.po
+```
+
+Translate the `msgstr` lines in `po/pl.po` (with Poedit, or any text editor), add `pl` to `po/LINGUAS`,
+and run `make`. To try it from the source folder:
+
+```bash
+make
+```
+
+```bash
+LANGUAGE=pl python3 usr/lib/xl-pipette/xl_pipette.py
+```
+
+Color notation stays as it is: Hex, RGB, HSL, OKLCH, `rgb(…)` and the like are the same in every
+language. Text such as `%s` or `{shortcut}` must be kept exactly.
 
 ## License
 

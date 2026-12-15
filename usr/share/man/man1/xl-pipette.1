@@ -1,0 +1,66 @@
+.TH XL-PIPETTE 1 "December 2026" "xl-Pipette 0.1" "User Commands"
+.SH NAME
+xl-pipette \- a color picker for Linux Mint, Cinnamon, MATE and XFCE
+.SH SYNOPSIS
+.B xl-pipette
+[\-\-color \fICOLOR\fR] [\-\-title \fITITLE\fR] [\-\-helper | \-\-barebones | \-\-standard]
+[\-\-alpha] [\-\-live] [\-\-format hex|rgb|hsl|oklch]
+.SH DESCRIPTION
+.B xl-Pipette
+is a color picker. Choose a color from a hue ring and triangle, a hue bar and square, a
+spectrum, or OKLCH; with sliders for HSV, HSL, OKLCH, RGB and alpha; from a palette, the
+Pantry or Recent; or from anywhere on the screen with its eyedropper, which works on X11 and
+Wayland. Help \(-> Keyboard Shortcuts lists the shortcut keys, and Help \(-> What Is OKLCH?
+explains OKLCH.
+.PP
+Started on its own, xl-Pipette opens with everything, and copies colors to the clipboard.
+Started by another program with \-\-color or \-\-title, it opens in helper mode, with Cancel
+and Select: Select prints the color on standard output, as #rrggbb unless \-\-format says
+otherwise, and exits with 0; Cancel, Esc or closing the window prints nothing and exits with 1.
+.SH OPTIONS
+.TP
+.BI \-\-color " COLOR"
+The color to start with: #rgb, #rrggbb, #rrggbbaa, rgb(), hsl(), oklch() or a CSS color name.
+.TP
+.BI \-\-title " TITLE"
+The window's title, such as "Accent color".
+.TP
+.B \-\-helper
+The picker another program asks for: the color area, the palettes and Recent, without the
+sliders. The default with \-\-color, \-\-title, \-\-alpha or \-\-live.
+.TP
+.B \-\-barebones
+Only the color area and the value, with Cancel and Select.
+.TP
+.B \-\-standard
+Everything, with nothing printed, even with \-\-color or \-\-title.
+.TP
+.B \-\-alpha
+An Alpha slider. A color that isn't opaque is printed as #rrggbbaa.
+.TP
+.B \-\-live
+Print each change as well, one per line, no more often than every 50 milliseconds, for a live
+preview. The last line is the color chosen; after Cancel, go back to the color you started with.
+.TP
+.BR \-\-format " hex|rgb|hsl|oklch"
+How the color is printed: #rrggbb (the default), rgb(r g b), hsl(h s% l%) or oklch(l% c h).
+.TP
+.B \-\-version
+Print the version and exit.
+.SH EXIT STATUS
+0 when a color was chosen, 1 when cancelled, 2 for a mistake in the options.
+.SH EXAMPLES
+.nf
+color=$(xl-pipette \-\-color '#1c6872' \-\-title 'Accent color') && echo "$color"
+.fi
+.SH FILES
+.TP
+.I ~/.config/xl-pipette/settings.json
+The color area, sliders and format last used, the Pantry and Recent.
+.TP
+.I ~/.config/xl-pipette/palettes.json
+Your own palettes.
+.SH AUTHOR
+Wesley Hayslip.
+.SH SEE ALSO
+https://github.com/xlcheese/xlpipette

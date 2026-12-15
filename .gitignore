@@ -1,4 +1,12 @@
 __pycache__/
 *.pyc
 *.mo
-/usr/share/locale/
+debian/xl-pipette/
+debian/.debhelper/
+debian/files
+debian/*.substvars
+debian/*.log
+debian/debhelper-build-stamp
+# built by make
+usr/share/locale/
+usr/share/applications/

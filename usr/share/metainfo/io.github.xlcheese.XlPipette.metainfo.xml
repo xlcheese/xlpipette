@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.xlcheese.XlPipette</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>xl-Pipette</name>
+  <summary>Pick colors from anywhere on the screen, and keep them in palettes</summary>
+  <description>
+    <p>
+      xl-Pipette is a color picker for Linux Mint and the Cinnamon, MATE and XFCE desktops. Its eyedropper
+      works on X11 and on Wayland without GNOME's screenshot service: the screen is frozen and shown with a
+      magnifier, so you can pick the exact pixel.
+    </p>
+    <ul>
+      <li>Four ways to choose a color: a hue ring and triangle, a hue bar and square, a spectrum, and OKLCH, which shows the colors the screen can't</li>
+      <li>Sliders for HSV, HSL, OKLCH, RGB and alpha, drawn in the colors they give</li>
+      <li>Values as hex, rgb(), hsl() or oklch(), ready for CSS</li>
+      <li>The Tango palette, a palette of grays, and palettes of your own, changed in place, with Undo and Redo</li>
+      <li>The Pantry for colors you keep, and your Recent colors</li>
+      <li>GIMP palettes imported and exported</li>
+      <li>Every menu at once, from one button in the title bar</li>
+    </ul>
+    <p>
+      Other programs can ask it for a color: it opens a smaller window, and prints the color chosen.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.xlcheese.XlPipette.desktop</launchable>
+  <developer id="io.github.xlcheese">
+    <name>Wesley Hayslip</name>
+  </developer>
+  <url type="homepage">https://github.com/xlcheese/xlpipette</url>
+  <url type="bugtracker">https://github.com/xlcheese/xlpipette/issues</url>
+  <url type="vcs-browser">https://github.com/xlcheese/xlpipette</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Choosing a color, with the Tango palette</caption>
+      <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/main.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>OKLCH: the faded part is past what the screen can show</caption>
+      <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/oklch.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Picking a color from the screen, with a magnifier</caption>
+      <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/eyedropper.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Every menu at once, from one button</caption>
+      <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/buffet-menu.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Asked for a color by another program</caption>
+      <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/helper.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#d9d9d9</color>
+    <color type="primary" scheme_preference="dark">#4a4a4a</color>
+  </branding>
+  <provides>
+    <binary>xl-pipette</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1" date="2026-12-15">
+      <description>
+        <p>The first release: four color areas, sliders for HSV, HSL, OKLCH, RGB and alpha, an eyedropper with a magnifier for X11 and Wayland, palettes of your own with Undo and Redo, GIMP palette import and export, and a helper mode for other programs.</p>
+      </description>
+    </release>
+  </releases>
+</component>

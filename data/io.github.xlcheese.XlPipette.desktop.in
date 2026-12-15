@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=xl-Pipette
+GenericName=Color Picker
+Comment=Pick colors from anywhere on the screen, and keep them in palettes
+# Translators: search words for the menu, separated by semicolons (keep the last one)
+Keywords=color;colour;picker;eyedropper;pipette;palette;hex;rgb;hsl;oklch;
+Exec=xl-pipette
+Icon=io.github.xlcheese.XlPipette
+Terminal=false
+Categories=GTK;Graphics;
+StartupNotify=true
+StartupWMClass=xl-pipette
