@@ -19,6 +19,7 @@ from gi.repository import Gdk, GLib, Gtk, Pango
 import areas
 import colors
 import config
+import eyedropper
 import menus
 import palettes
 import sliders
@@ -98,6 +99,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.model_before_oklch = self.model
         self.view = None
         self.syncing = False
+        self.picking = False
 
         self.header = Gtk.HeaderBar(show_close_button=True, title=config.APP_NAME)
         self.header.set_decoration_layout(":minimize,close")
@@ -277,7 +279,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         if parsed is None:
             self.value_entry.get_style_context().add_class("error")
             return False
-        self.jump(parsed, source=self.value_entry)
+        self.jump(parsed)       # and the box shows it again in the chosen format
         return False
 
     def on_value_key(self, entry, event):
@@ -486,17 +488,22 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.add_recent()
 
     def pick_from_screen(self):
-        try:
-            import eyedropper
-        except ImportError:
+        if self.picking:
             return
+        self.picking = True
+        self.pick_button.set_sensitive(False)
         eyedropper.pick(self, self.on_picked)
 
-    def on_picked(self, rgb):
-        if rgb is None:
+    def on_picked(self, color):
+        self.picking = False
+        self.pick_button.set_sensitive(True)
+        parsed = colors.parse(color) if color else None
+        if parsed is None:
             return
-        self.jump({"rgb": rgb, "alpha": 1.0})
+        parsed["alpha"] = 1.0
+        self.jump(parsed)
         self.add_recent()
+        self.present()
 
     # --- keys
 

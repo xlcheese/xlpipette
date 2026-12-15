@@ -11,6 +11,8 @@ xl-Pipette is a work in progress. It will be both a color picker of its own and 
 - The value as Hex, RGB, HSL or OKLCH, in CSS syntax. OKLCH values are written with the fewest digits
   that give back exactly the same color.
 - The Tango palette, a palette of grays, the Pantry (colors you keep) and your Recent colors.
+- An eyedropper that works on Cinnamon, MATE and XFCE, on X11 and Wayland, without GNOME's screenshot
+  service: the screen is frozen and shown with a magnifier, so you can pick the exact pixel.
 - All the menus at once in a Buffet menu.
 
 ## Running it from the source folder
@@ -24,8 +26,16 @@ python3 usr/lib/xl-pipette/xl_pipette.py
 
 ## Tests
 
+The color tests need nothing else. The window tests need a display, and the eyedropper tests a D-Bus
+session of their own (they put a fake Cinnamon screenshot service on it); without them, those tests are
+skipped.
+
 ```bash
 python3 -m unittest discover -s tests
+```
+
+```bash
+dbus-run-session -- xvfb-run -a python3 -m unittest discover -s tests
 ```
 
 ## License
