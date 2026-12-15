@@ -11,6 +11,9 @@ xl-Pipette is a work in progress. It will be both a color picker of its own and 
 - The value as Hex, RGB, HSL or OKLCH, in CSS syntax. OKLCH values are written with the fewest digits
   that give back exactly the same color.
 - The Tango palette, a palette of grays, the Pantry (colors you keep) and your Recent colors.
+- Palettes of your own, changed in place: click a "+" to keep the current color there, right-click a color
+  to replace, clear or remove it. Changes are saved as you go, and Undo and Redo take them back.
+- GIMP palettes (.gpl) can be imported and exported.
 - An eyedropper that works on Cinnamon, MATE and XFCE, on X11 and Wayland, without GNOME's screenshot
   service: the screen is frozen and shown with a magnifier, so you can pick the exact pixel.
 - All the menus at once in a Buffet menu.

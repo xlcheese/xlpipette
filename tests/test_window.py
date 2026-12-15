@@ -112,6 +112,41 @@ class Window(unittest.TestCase):
         self.assertEqual(w.value_entry.get_text(), "#FF000080")
 
 
+    def test_palette_edits_undo_and_redo(self):
+        w = self.window
+        w.palette_id = w.store.add("Mine")
+        w.refresh_palettes()
+        self.assertFalse(w.lock.get_visible())
+        w.state.set_rgb((10, 20, 30))
+        w.fill_palette_slot(0)
+        self.assertEqual(w.palette().colors[0], "#0a141e")
+        self.assertIn("Keep a color", w.undo_button.get_tooltip_text())
+        w.undo()
+        self.assertIsNone(w.palette().colors[0])
+        w.redo()
+        self.assertEqual(w.palette().colors[0], "#0a141e")
+        w.do_action("palette-delete")
+        self.assertNotIn("Mine", [w.store.get(k).name for k in w.store.keys()])
+        w.undo()
+        self.assertEqual(w.palette().name, "Mine")
+
+    def test_built_in_palette_is_locked(self):
+        w = self.window
+        w.set_palette("grays")
+        self.assertTrue(w.lock.get_visible())
+        self.assertFalse(w.palette_grid.editable)
+        self.assertFalse(w.menus.items["palette-rename"].get_sensitive())
+
+    def test_pantry_clear_can_be_undone(self):
+        w = self.window
+        w.state.set_rgb((1, 2, 3))
+        w.fill_pantry(0)
+        w.do_action("pantry-clear")
+        self.assertEqual(w.pantry, [None] * config.PANTRY_COUNT)
+        w.undo()
+        self.assertEqual(w.pantry[0], "#010203")
+
+
 @unittest.skipUnless(DISPLAY, "needs a display: run under xvfb-run")
 class Loupe(unittest.TestCase):
 

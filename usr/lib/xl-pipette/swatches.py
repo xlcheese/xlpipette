@@ -118,6 +118,19 @@ class SwatchGrid(Gtk.DrawingArea):
                 return index
         return None
 
+    def scroll_to(self, position):
+        """In a scrolled palette, brings the cell with the focus into view."""
+        scroller = getattr(self, "scroller", None)
+        if scroller is None:
+            return
+        adjustment = scroller.get_vadjustment()
+        _x, y, _w, h = self.cell_rect(position)
+        top, page = adjustment.get_value(), adjustment.get_page_size()
+        if y < top:
+            adjustment.set_value(y - 1)
+        elif y + h > top + page:
+            adjustment.set_value(y + h + 1 - page)
+
     def on_draw(self, _widget, cr):
         style = self.get_style_context()
         fg = style.get_color(self.get_state_flags())
@@ -239,11 +252,13 @@ class SwatchGrid(Gtk.DrawingArea):
                 return False    # off the edge: the focus moves on to the next widget
             self.focus_index = shown[target]
             self.queue_draw()
+            self.scroll_to(target)
             self.trigger_tooltip_query()
             return True
         if event.keyval in (Gdk.KEY_Home, Gdk.KEY_End):
             self.focus_index = shown[0 if event.keyval == Gdk.KEY_Home else -1]
             self.queue_draw()
+            self.scroll_to(0 if event.keyval == Gdk.KEY_Home else len(shown) - 1)
             return True
         if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space):
             self.activate_cell(self.focus_index)

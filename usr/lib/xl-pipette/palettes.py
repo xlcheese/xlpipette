@@ -9,7 +9,7 @@
 """The palettes that come with xl-Pipette. They can't be changed, but each can be copied into a palette
 of your own."""
 
-from i18n import N_
+from i18n import N_, _
 
 COLUMNS = 9     # colors in each row of the palette grid
 
@@ -29,3 +29,222 @@ BUILT_IN = {
     "tango": (N_("Tango"), TANGO),
     "grays": (N_("Grays"), GRAYS),
 }
+
+
+# --- your own palettes, kept in palettes.json in the settings folder
+
+import copy
+import json
+import os
+import re
+
+import colors
+
+NEW_SIZE = 36       # slots in a new palette: four rows
+
+
+class Palette:
+    def __init__(self, key, name, colors_, built_in=False):
+        self.key, self.name, self.colors, self.built_in = key, name, colors_, built_in
+
+
+class Store:
+    """The built-in palettes and your own. Yours can be changed; each change is saved right away. Each of
+    yours ends with at least one empty slot, so there's always somewhere to keep another color."""
+
+    def __init__(self, path):
+        self.path = path
+        self.user = []      # [{"id": "user-3", "name": "Kitchen", "colors": ["#rrggbb" or None, …]}]
+        self.load()
+
+    # --- reading and saving
+
+    def load(self):
+        try:
+            with open(self.path, encoding="utf-8") as file:
+                data = json.load(file)
+        except (OSError, ValueError):
+            data = []
+        self.user = []
+        for item in data if isinstance(data, list) else []:
+            if isinstance(item, dict) and isinstance(item.get("id"), str) and isinstance(item.get("name"), str) \
+                    and isinstance(item.get("colors"), list):
+                colors_ = [clean(c) for c in item["colors"]]
+                self.user.append({"id": item["id"], "name": item["name"], "colors": with_room(colors_)})
+
+    def save(self):
+        try:
+            os.makedirs(os.path.dirname(self.path), exist_ok=True)
+            temporary = self.path + ".new"
+            with open(temporary, "w", encoding="utf-8") as file:
+                json.dump(self.user, file, indent=1)
+            os.replace(temporary, self.path)
+        except OSError as error:
+            print(f"Couldn't save the palettes in {self.path}: {error}")
+
+    def snapshot(self):
+        return copy.deepcopy(self.user)
+
+    def restore(self, snapshot):
+        self.user = copy.deepcopy(snapshot)
+        self.save()
+
+    # --- looking up
+
+    def keys(self):
+        return list(BUILT_IN) + [item["id"] for item in self.user]
+
+    def get(self, key):
+        if key in BUILT_IN:
+            name, colors_ = BUILT_IN[key]
+            return Palette(key, name, list(colors_), built_in=True)
+        for item in self.user:
+            if item["id"] == key:
+                return Palette(key, item["name"], item["colors"])
+        return None
+
+    def _item(self, key):
+        return next(item for item in self.user if item["id"] == key)
+
+    def names(self):
+        return {item["name"] for item in self.user}
+
+    def unique_name(self, name):
+        """The name, or "Name 2", "Name 3"… if one of yours has it already."""
+        if name not in self.names():
+            return name
+        base = re.sub(r" \d+$", "", name)
+        number = 2
+        while f"{base} {number}" in self.names():
+            number += 1
+        return f"{base} {number}"
+
+    def _new_key(self):
+        used = {item["id"] for item in self.user}
+        number = 1
+        while f"user-{number}" in used:
+            number += 1
+        return f"user-{number}"
+
+    # --- changing
+
+    def add(self, name, colors_=None):
+        key = self._new_key()
+        colors_ = [clean(c) for c in colors_] if colors_ else [None] * NEW_SIZE
+        self.user.append({"id": key, "name": self.unique_name(name), "colors": with_room(colors_)})
+        self.save()
+        return key
+
+    def duplicate(self, key, name):
+        return self.add(name, [c for c in self.get(key).colors])
+
+    def rename(self, key, name):
+        item = self._item(key)
+        if name != item["name"]:
+            item["name"] = self.unique_name(name)
+            self.save()
+
+    def delete(self, key):
+        self.user = [item for item in self.user if item["id"] != key]
+        self.save()
+
+    def set_color(self, key, index, color):
+        item = self._item(key)
+        item["colors"][index] = clean(color)
+        item["colors"] = with_room(item["colors"])
+        self.save()
+
+    def remove_slot(self, key, index):
+        item = self._item(key)
+        del item["colors"][index]
+        item["colors"] = with_room(item["colors"])
+        self.save()
+
+    def sort(self, key, how):
+        item = self._item(key)
+        filled = [c for c in item["colors"] if c]
+        if how == "reverse":
+            filled.reverse()
+        else:
+            filled.sort(key=SORT_KEYS[how])
+        item["colors"] = with_room(filled + [None] * (len(item["colors"]) - len(filled)))
+        self.save()
+
+
+def clean(color):
+    """"#rrggbb", or None for an empty slot or anything that isn't a color."""
+    if not isinstance(color, str):
+        return None
+    parsed = colors.parse(color)
+    return colors.hex_of(parsed["rgb"]).lower() if parsed else None
+
+
+def with_room(colors_):
+    """The colors, with at least one empty slot (shown as "+") to keep another color in."""
+    colors_ = list(colors_)
+    if None not in colors_:
+        colors_.append(None)
+    return colors_
+
+
+def _oklch_of(color):
+    rgb = colors.parse(color)["rgb"]
+    return colors.rgb_to_oklch(*rgb)
+
+
+def _by_hue(color):
+    l, c, h = _oklch_of(color)
+    # grays last, from dark to light; colors around the wheel from red
+    return (1, 0, l) if c < 0.02 or h is None else (0, (h - 20) % 360, l)
+
+
+SORT_KEYS = {
+    "hue": _by_hue,
+    "lightness": lambda color: _oklch_of(color)[0],
+    "chroma": lambda color: -_oklch_of(color)[1],
+}
+
+
+# --- GIMP palettes (.gpl)
+
+class NotAPalette(ValueError):
+    pass
+
+
+def read_gpl(text, fallback_name):
+    """(name, colors) from the text of a GIMP palette. Raises NotAPalette."""
+    lines = text.splitlines()
+    if not lines or not lines[0].strip().startswith("GIMP Palette"):
+        raise NotAPalette(_("This isn't a GIMP palette: its first line isn't \"GIMP Palette\"."))
+    name = fallback_name
+    found = []
+    for line in lines[1:]:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.lower().startswith("name:"):
+            name = stripped[5:].strip() or name
+            continue
+        if stripped.lower().startswith("columns:"):
+            continue
+        parts = stripped.split(None, 3)
+        try:
+            rgb = tuple(int(p) for p in parts[:3])
+        except ValueError:
+            continue
+        if len(rgb) == 3 and all(0 <= c <= 255 for c in rgb):
+            found.append("#%02x%02x%02x" % rgb)
+    if not found:
+        raise NotAPalette(_("This GIMP palette has no colors in it."))
+    return name, found
+
+
+def write_gpl(name, colors_):
+    """The text of a GIMP palette: its empty slots are left out."""
+    lines = ["GIMP Palette", f"Name: {name}", f"Columns: {COLUMNS}", "#"]
+    for color in colors_:
+        if color:
+            rgb = colors.to_bytes(colors.parse(color)["rgb"])
+            label = colors.name_of(color) or color.lower()
+            lines.append("%3d %3d %3d\t%s" % (rgb + (label,)))
+    return "\n".join(lines) + "\n"

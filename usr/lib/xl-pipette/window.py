@@ -94,7 +94,9 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.recent = [c for c in settings["recent"] if isinstance(c, str) and colors.parse(c)][:config.RECENT_COUNT]
         pantry = [c if isinstance(c, str) and colors.parse(c) else None for c in settings["pantry"]]
         self.pantry = (pantry + [None] * config.PANTRY_COUNT)[:config.PANTRY_COUNT]
-        self.palette_id = settings["palette"] if settings["palette"] in palettes.BUILT_IN else "tango"
+        self.store = palettes.Store(os.path.join(config.CONFIG_DIR, "palettes.json"))
+        self.palette_id = settings["palette"] if settings["palette"] in self.store.keys() else "tango"
+        self.undo_stack, self.redo_stack = [], []     # palette and Pantry edits: (what, before, after)
         self.model = settings["sliders"] if settings["sliders"] in sliders.MODELS else "hsv"
         self.model_before_oklch = self.model
         self.view = None
@@ -106,12 +108,18 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.set_titlebar(self.header)
         self.menus = menus.Menus(self, self.header)
         self.header.pack_start(self.menus.button)
-        self.undo_button = icon_button("edit-undo-symbolic", _("Undo (Ctrl+Z)"), flat=True)
-        self.redo_button = icon_button("edit-redo-symbolic", _("Redo (Ctrl+Shift+Z)"), flat=True)
+        self.undo_button = icon_button("edit-undo-symbolic", "", flat=True)
+        self.redo_button = icon_button("edit-redo-symbolic", "", flat=True)
+        self.undo_button.connect("clicked", lambda _b: self.undo())
+        self.redo_button.connect("clicked", lambda _b: self.redo())
         for button in (self.undo_button, self.redo_button):
-            button.set_sensitive(False)     # palette edits come with the palettes
             button.set_focus_on_click(False)
             self.header.pack_start(button)
+        keys = Gtk.AccelGroup()
+        for accel, run in (("<Primary>z", self.undo), ("<Primary><Shift>z", self.redo), ("<Primary>y", self.redo)):
+            key, mods = Gtk.accelerator_parse(accel)
+            keys.connect(key, mods, 0, lambda *_a, run=run: run() or True)
+        self.add_accel_group(keys)
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=12)
         columns = Gtk.Box(spacing=18)
@@ -129,9 +137,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.menus.set_active("above")
             self.set_keep_above(True)
         self.on_color_changed(None)
-        for action in ("palette-new", "palette-duplicate", "palette-rename", "palette-delete", "palette-import",
-                       "palette-export", "sort", "rack"):
-            self.menus.set_sensitive(action, False)     # they come with the palettes
+        self.menus.set_sensitive("rack", False)     # the Palette Rack comes later
+        self.update_undo()
         self.connect("delete-event", self.on_delete)
         outer.show_all()
         self.header.show_all()
@@ -218,19 +225,25 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.lock = Gtk.Image.new_from_icon_name("changes-prevent-symbolic", Gtk.IconSize.MENU)
         self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
         palette_row.pack_start(self.lock, False, False, 0)
-        self.palette_combo = Gtk.ComboBoxText()
-        for key, (name, _colors) in palettes.BUILT_IN.items():
-            self.palette_combo.append(key, _(name))
-        self.palette_combo.connect("changed", lambda combo: self.set_palette(combo.get_active_id()))
+        self.palette_combo = Gtk.ComboBoxText(tooltip_text=_("The palette shown"))
+        self.palette_combo.set_row_separator_func(lambda model, it: model[it][1] == "sep")
+        self.palette_combo.connect("changed", self.on_palette_chosen)
         palette_row.pack_end(self.palette_combo, False, False, 0)
         self.rack_button = icon_button("xl-pipette-rack-symbolic", _("Palette Rack: see all your palettes (Ctrl+R)"))
         self.rack_button.set_sensitive(False)
         palette_row.pack_end(self.rack_button, False, False, 0)
         column.pack_start(palette_row, False, False, 0)
 
-        self.palette_grid = swatches.SwatchGrid(palettes.COLUMNS, name=_("Palette"),
-                                                on_use=self.use_swatch, on_menu=self.palette_menu)
-        column.pack_start(self.palette_grid, False, False, 0)
+        self.palette_grid = swatches.SwatchGrid(palettes.COLUMNS, name=_("Palette"), on_use=self.use_swatch,
+                                                on_empty=self.fill_palette_slot, on_menu=self.palette_menu)
+        # Four rows show; a longer palette scrolls
+        rows = 4
+        height = rows * self.palette_grid.cell + (rows - 1) * self.palette_grid.gap + 2
+        scroller = Gtk.ScrolledWindow(min_content_height=height, max_content_height=height,
+                                      hscrollbar_policy=Gtk.PolicyType.NEVER, overlay_scrolling=True)
+        scroller.add(self.palette_grid)
+        self.palette_grid.scroller = scroller
+        column.pack_start(scroller, False, False, 0)
 
         pantry_label = heading(_("Pantry"))
         pantry_label.set_tooltip_text(_("Pantry: colors you keep for later"))
@@ -239,7 +252,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
                                                on_empty=self.fill_pantry, on_menu=self.pantry_menu)
         self.pantry_grid.set_colors(self.pantry, editable=True)
         column.pack_start(self.pantry_grid, False, False, 0)
-        self.palette_combo.set_active_id(self.palette_id)
+        self.fill_palette_combo()
         self.set_palette(self.palette_id)
         self.recent_grid.set_colors(self.recent + [None] * (config.RECENT_COUNT - len(self.recent)))
         return column
@@ -354,13 +367,108 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.menus.set_active(f"format-{fmt}")
         self.show_value()
 
-    def set_palette(self, key):
-        if key not in palettes.BUILT_IN:
+    def fill_palette_combo(self):
+        """The palettes, then New and Import."""
+        self.syncing = True
+        self.palette_combo.remove_all()
+        for key in self.store.keys():
+            palette = self.store.get(key)
+            self.palette_combo.append(key, _(palette.name) if palette.built_in else palette.name)
+        self.palette_combo.append("sep", "")
+        self.palette_combo.append("new", _("New palette…"))
+        self.palette_combo.append("import", _("Import a GIMP palette…"))
+        self.palette_combo.set_active_id(self.palette_id)
+        self.syncing = False
+
+    def on_palette_chosen(self, combo):
+        if self.syncing:
             return
-        self.palette_id = key
-        self.palette_grid.set_colors(palettes.BUILT_IN[key][1], editable=False)
+        key = combo.get_active_id()
+        if key in ("new", "import"):
+            self.syncing = True
+            combo.set_active_id(self.palette_id)    # the palette shown stays chosen
+            self.syncing = False
+            GLib.idle_add(lambda: self.do_action("palette-" + key) and False)
+        elif key and key != "sep":
+            self.set_palette(key)
+
+    def set_palette(self, key):
+        palette = self.store.get(key) or self.store.get("tango")
+        self.palette_id = palette.key
+        self.palette_grid.set_colors(palette.colors, editable=not palette.built_in)
         self.palette_grid.set_current(self.state.hex.lower())
-        self.lock.set_visible(True)
+        self.lock.set_visible(palette.built_in)
+        if self.palette_combo.get_active_id() != palette.key:
+            self.syncing = True
+            self.palette_combo.set_active_id(palette.key)
+            self.syncing = False
+        for action in ("palette-rename", "palette-delete", "sort"):
+            self.menus.set_sensitive(action, not palette.built_in)
+
+    def palette(self):
+        return self.store.get(self.palette_id)
+
+    # --- edits, which can be undone
+
+    def snapshot(self):
+        return {"palettes": self.store.snapshot(), "pantry": list(self.pantry), "shown": self.palette_id}
+
+    def edit(self, what, change):
+        """Makes a change to the palettes or the Pantry that Undo can take back. what: its name, for the
+        Undo button's tooltip."""
+        before = self.snapshot()
+        change()
+        after = self.snapshot()
+        if after["palettes"] != before["palettes"] or after["pantry"] != before["pantry"]:
+            self.undo_stack.append((what, before, after))
+            del self.undo_stack[:-200]
+            self.redo_stack.clear()
+        self.refresh_palettes()
+
+    def refresh_palettes(self):
+        self.pantry_grid.set_colors(self.pantry)
+        self.fill_palette_combo()
+        self.set_palette(self.palette_id)
+        self.update_undo()
+        self.save()
+
+    def restore(self, snapshot):
+        self.store.restore(snapshot["palettes"])
+        self.pantry = list(snapshot["pantry"])
+        self.palette_id = snapshot["shown"]
+        self.refresh_palettes()
+
+    def undo(self):
+        if self.undo_stack:
+            step = self.undo_stack.pop()
+            self.redo_stack.append(step)
+            self.restore(step[1])
+
+    def redo(self):
+        if self.redo_stack:
+            step = self.redo_stack.pop()
+            self.undo_stack.append(step)
+            self.restore(step[2])
+
+    def update_undo(self):
+        self.undo_button.set_sensitive(bool(self.undo_stack))
+        self.redo_button.set_sensitive(bool(self.redo_stack))
+        self.undo_button.set_tooltip_text(_("Undo: %s (Ctrl+Z)") % self.undo_stack[-1][0] if self.undo_stack
+                                          else _("Undo (Ctrl+Z)"))
+        self.redo_button.set_tooltip_text(_("Redo: %s (Ctrl+Shift+Z)") % self.redo_stack[-1][0] if self.redo_stack
+                                          else _("Redo (Ctrl+Shift+Z)"))
+
+    # --- palette slots
+
+    def fill_palette_slot(self, index):
+        current = self.state.hex.lower()
+        self.edit(_("Keep a color"), lambda: self.store.set_color(self.palette_id, index, current))
+
+    def set_palette_slot(self, index, color, what):
+        self.edit(what, lambda: self.store.set_color(self.palette_id, index, color))
+
+    def remove_palette_slot(self, index):
+        self.edit(_("Remove a slot"), lambda: self.store.remove_slot(self.palette_id, index))
 
     # --- swatch menus
 
@@ -393,13 +501,25 @@ class PipetteWindow(Gtk.ApplicationWindow):
                                    colors.rgb_to_oklch(*parsed["rgb"]) if self.format == "oklch" else None)
 
     def palette_menu(self, index, event):
-        color = self.palette_grid.colors[index]
-        if color is None:
-            return
-        self.popup([(_("_Use This Color"), lambda: self.use_swatch(index, color)),
-                    (_("_Copy Its Value"), lambda: self.copy_text(self.swatch_value(color))),
-                    (None, None),
-                    (_("_Make an Editable Copy"), None)], event)
+        palette = self.palette()
+        color = palette.colors[index]
+        entries = []
+        if color:
+            entries += [(_("_Use This Color"), lambda: self.use_swatch(index, color)),
+                        (_("_Copy Its Value"), lambda: self.copy_text(self.swatch_value(color))),
+                        (_("_Keep in the Pantry"), lambda: self.keep_in_pantry(color))]
+        if palette.built_in:
+            entries += [(None, None), (_("_Make an Editable Copy"), lambda: self.do_action("palette-duplicate"))]
+        else:
+            current = self.state.hex.lower()
+            entries += [(None, None),
+                        (_("_Replace with Current Color") if color else _("_Keep the Current Color Here"),
+                         lambda: self.set_palette_slot(index, current, _("Replace a color") if color
+                                                       else _("Keep a color")))]
+            if color:
+                entries.append((_("C_lear"), lambda: self.set_palette_slot(index, None, _("Clear a color"))))
+            entries.append((_("_Remove Slot"), lambda: self.remove_palette_slot(index)))
+        self.popup(entries, event)
 
     def recent_menu(self, index, event):
         color = self.recent_grid.colors[index]
@@ -427,18 +547,22 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.set_pantry(index, self.state.hex.lower())
 
     def set_pantry(self, index, color):
-        self.pantry[index] = color
-        self.pantry_grid.set_colors(self.pantry)
-        self.save()
+        what = _("Clear a color") if color is None else _("Keep a color")
+
+        def change():
+            self.pantry[index] = color
+        self.edit(what, change)
 
     def keep_in_pantry(self, color):
         if color in self.pantry:
             return
-        if None in self.pantry:
-            self.set_pantry(self.pantry.index(None), color)
-        else:
-            self.pantry = self.pantry[1:] + [color]     # full: the oldest makes room
-            self.set_pantry(len(self.pantry) - 1, color)
+
+        def change():
+            if None in self.pantry:
+                self.pantry[self.pantry.index(None)] = color
+            else:
+                self.pantry = self.pantry[1:] + [color]     # full: the oldest makes room
+        self.edit(_("Keep a color"), change)
 
     def forget_recent(self, color):
         self.recent = [c for c in self.recent if c != color]
@@ -469,8 +593,40 @@ class PipetteWindow(Gtk.ApplicationWindow):
         elif action == "above":
             self.set_keep_above(self.menus.items["above"].get_active())
         elif action == "pantry-clear":
-            self.pantry = [None] * config.PANTRY_COUNT
-            self.pantry_grid.set_colors(self.pantry)
+            self.edit(_("Clear the Pantry"), lambda: setattr(self, "pantry", [None] * config.PANTRY_COUNT))
+        elif action == "palette-new":
+            name = self.ask_name(_("New Palette"), _("Name of the new palette:"), _("My palette"), _("C_reate"))
+            if name:
+                self.edit(_("New palette"), lambda: setattr(self, "palette_id", self.store.add(name)))
+        elif action == "palette-duplicate":
+            palette = self.palette()
+            original = _(palette.name) if palette.built_in else palette.name
+            name = self.ask_name(_("Duplicate Palette"), _("Name of the copy:"), _("%s (copy)") % original,
+                                 _("_Duplicate"))
+            if name:
+                self.edit(_("Duplicate a palette"),
+                          lambda: setattr(self, "palette_id", self.store.duplicate(self.palette_id, name)))
+        elif action == "palette-rename" and not self.palette().built_in:
+            name = self.ask_name(_("Rename Palette"), _("New name:"), self.palette().name, _("_Rename"))
+            if name:
+                self.edit(_("Rename a palette"), lambda: self.store.rename(self.palette_id, name))
+        elif action == "palette-delete" and not self.palette().built_in:
+            def change():
+                keys = self.store.keys()
+                index = keys.index(self.palette_id)
+                self.store.delete(self.palette_id)
+                keys = self.store.keys()
+                self.palette_id = keys[min(index, len(keys) - 1)]
+            self.edit(_("Delete a palette"), change)
+        elif action == "palette-import":
+            self.import_palette()
+        elif action == "palette-export":
+            self.export_palette()
+        elif action.startswith("sort-") and not self.palette().built_in:
+            names = {"hue": _("Sort by hue"), "lightness": _("Sort by lightness"), "chroma": _("Sort by chroma"),
+                     "reverse": _("Reverse the order")}
+            how = action[5:]
+            self.edit(names[how], lambda: self.store.sort(self.palette_id, how))
         elif action == "shortcuts":
             self.show_shortcuts()
         elif action == "oklch-help":
@@ -521,6 +677,81 @@ class PipetteWindow(Gtk.ApplicationWindow):
             if not copy_without_selection and self.propagate_key_event(event):
                 return True
         return Gtk.ApplicationWindow.do_key_press_event(self, event)
+
+    # --- palette dialogs
+
+    def ask_name(self, title, prompt, suggestion, button):
+        """A name typed in a small dialog, or None if cancelled."""
+        dialog = Gtk.Dialog(title=title, transient_for=self, modal=True, resizable=False)
+        dialog.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(button, Gtk.ResponseType.OK).get_style_context().add_class("suggested-action")
+        dialog.set_default_response(Gtk.ResponseType.OK)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin=12)
+        box.pack_start(Gtk.Label(label=prompt, xalign=0), False, False, 0)
+        entry = Gtk.Entry(text=suggestion, activates_default=True, width_chars=30)
+        box.pack_start(entry, False, False, 0)
+        dialog.get_content_area().add(box)
+        dialog.show_all()
+        entry.grab_focus()
+        answer = dialog.run()
+        name = entry.get_text().strip()
+        dialog.destroy()
+        return name if answer == Gtk.ResponseType.OK and name else None
+
+    def gpl_filter(self):
+        gpl = Gtk.FileFilter()
+        gpl.set_name(_("GIMP palettes"))
+        gpl.add_pattern("*.gpl")
+        gpl.add_pattern("*.GPL")
+        return gpl
+
+    def import_palette(self):
+        chooser = Gtk.FileChooserNative.new(_("Import a GIMP Palette"), self, Gtk.FileChooserAction.OPEN,
+                                            _("_Import"), _("_Cancel"))
+        chooser.add_filter(self.gpl_filter())
+        gimp = os.path.join(GLib.get_user_config_dir(), "GIMP")
+        if os.path.isdir(gimp):
+            chooser.set_current_folder(gimp)
+        answer = chooser.run()
+        path = chooser.get_filename()
+        chooser.destroy()
+        if answer != Gtk.ResponseType.ACCEPT or not path:
+            return
+        try:
+            with open(path, encoding="utf-8", errors="replace") as file:
+                name, found = palettes.read_gpl(file.read(), os.path.splitext(os.path.basename(path))[0])
+        except (OSError, palettes.NotAPalette) as error:
+            self.tell(_("Couldn't import the palette"), str(error.strerror if isinstance(error, OSError) else error))
+            return
+        self.edit(_("Import a palette"), lambda: setattr(self, "palette_id", self.store.add(name, found)))
+
+    def export_palette(self):
+        palette = self.palette()
+        name = _(palette.name) if palette.built_in else palette.name
+        chooser = Gtk.FileChooserNative.new(_("Export the Palette"), self, Gtk.FileChooserAction.SAVE,
+                                            _("_Export"), _("_Cancel"))
+        chooser.add_filter(self.gpl_filter())
+        chooser.set_do_overwrite_confirmation(True)
+        chooser.set_current_name(f"{name}.gpl")
+        answer = chooser.run()
+        path = chooser.get_filename()
+        chooser.destroy()
+        if answer != Gtk.ResponseType.ACCEPT or not path:
+            return
+        if not path.lower().endswith(".gpl"):
+            path += ".gpl"
+        try:
+            with open(path, "w", encoding="utf-8") as file:
+                file.write(palettes.write_gpl(name, palette.colors))
+        except OSError as error:
+            self.tell(_("Couldn't export the palette"), error.strerror or str(error))
+
+    def tell(self, text, detail):
+        dialog = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING,
+                                   buttons=Gtk.ButtonsType.CLOSE, text=text)
+        dialog.format_secondary_text(detail)
+        dialog.run()
+        dialog.destroy()
 
     # --- the Help menu
 
