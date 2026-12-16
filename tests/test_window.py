@@ -150,8 +150,12 @@ class Window(unittest.TestCase):
         w = self.window
         w.use_swatch(0, "#008080")
         self.assertEqual(w.name_label.get_text(), "teal")
-        w.use_swatch(0, "#1c6872")
-        self.assertEqual(w.name_label.get_text(), "close to teal")
+        self.assertEqual(w.plain_label.get_text(), "strong bluish green")
+        w.use_swatch(0, "#fe0102")
+        self.assertEqual(w.name_label.get_text(), "close to red")
+        self.assertEqual(w.plain_label.get_text(), "vivid reddish orange")
+        w.use_swatch(0, "#000000")
+        self.assertEqual(w.plain_label.get_text(), "")  # the same words as the name
 
     def test_contrast_marks_and_swap(self):
         w = self.window

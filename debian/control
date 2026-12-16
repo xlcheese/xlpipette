@@ -17,7 +17,7 @@ Depends: ${misc:Depends},
          python3-gi-cairo,
          gir1.2-gtk-3.0,
          gir1.2-pango-1.0
-Recommends: python3-numpy
+Recommends: python3-numpy, x11-common
 Description: color picker for Linux Mint, Cinnamon, MATE and XFCE
  xl-Pipette picks colors from anywhere on the screen, on X11 and Wayland,
  without GNOME's screenshot service: the screen is frozen and shown with a

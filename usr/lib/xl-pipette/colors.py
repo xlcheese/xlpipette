@@ -64,6 +64,42 @@ CSS_NAMES = {
     "white": "ffffff", "whitesmoke": "f5f5f5", "yellow": "ffff00", "yellowgreen": "9acd32",
 }
 
+# The CSS names with more than one word, as they read: "darkolivegreen" is "dark olive green"
+CSS_SPOKEN = {
+    "aliceblue": "alice blue", "antiquewhite": "antique white", "blanchedalmond": "blanched almond",
+    "blueviolet": "blue violet", "cadetblue": "cadet blue", "cornflowerblue": "cornflower blue",
+    "darkblue": "dark blue", "darkcyan": "dark cyan", "darkgoldenrod": "dark goldenrod",
+    "darkgray": "dark gray", "darkgreen": "dark green", "darkgrey": "dark grey", "darkkhaki": "dark khaki",
+    "darkmagenta": "dark magenta", "darkolivegreen": "dark olive green", "darkorange": "dark orange",
+    "darkorchid": "dark orchid", "darkred": "dark red", "darksalmon": "dark salmon",
+    "darkseagreen": "dark sea green", "darkslateblue": "dark slate blue",
+    "darkslategray": "dark slate gray", "darkslategrey": "dark slate grey",
+    "darkturquoise": "dark turquoise", "darkviolet": "dark violet", "deeppink": "deep pink",
+    "deepskyblue": "deep sky blue", "dimgray": "dim gray", "dimgrey": "dim grey",
+    "dodgerblue": "dodger blue", "floralwhite": "floral white", "forestgreen": "forest green",
+    "ghostwhite": "ghost white", "greenyellow": "green yellow", "hotpink": "hot pink",
+    "indianred": "indian red", "lavenderblush": "lavender blush", "lawngreen": "lawn green",
+    "lemonchiffon": "lemon chiffon", "lightblue": "light blue", "lightcoral": "light coral",
+    "lightcyan": "light cyan", "lightgoldenrodyellow": "light goldenrod yellow", "lightgray": "light gray",
+    "lightgreen": "light green", "lightgrey": "light grey", "lightpink": "light pink",
+    "lightsalmon": "light salmon", "lightseagreen": "light sea green", "lightskyblue": "light sky blue",
+    "lightslategray": "light slate gray", "lightslategrey": "light slate grey",
+    "lightsteelblue": "light steel blue", "lightyellow": "light yellow", "limegreen": "lime green",
+    "mediumaquamarine": "medium aquamarine", "mediumblue": "medium blue", "mediumorchid": "medium orchid",
+    "mediumpurple": "medium purple", "mediumseagreen": "medium sea green",
+    "mediumslateblue": "medium slate blue", "mediumspringgreen": "medium spring green",
+    "mediumturquoise": "medium turquoise", "mediumvioletred": "medium violet red",
+    "midnightblue": "midnight blue", "mintcream": "mint cream", "mistyrose": "misty rose",
+    "navajowhite": "navajo white", "oldlace": "old lace", "olivedrab": "olive drab",
+    "orangered": "orange red", "palegoldenrod": "pale goldenrod", "palegreen": "pale green",
+    "paleturquoise": "pale turquoise", "palevioletred": "pale violet red", "papayawhip": "papaya whip",
+    "peachpuff": "peach puff", "powderblue": "powder blue", "rebeccapurple": "rebecca purple",
+    "rosybrown": "rosy brown", "royalblue": "royal blue", "saddlebrown": "saddle brown",
+    "sandybrown": "sandy brown", "seagreen": "sea green", "skyblue": "sky blue", "slateblue": "slate blue",
+    "slategray": "slate gray", "slategrey": "slate grey", "springgreen": "spring green",
+    "steelblue": "steel blue", "whitesmoke": "white smoke", "yellowgreen": "yellow green",
+}
+
 FORMATS = ("hex", "rgb", "hsl", "oklch")   # what the value box shows and Copy copies
 
 
@@ -128,6 +164,53 @@ def to_bytes(rgb):
 _NAME_OF = {}
 for _name, _hex in CSS_NAMES.items():
     _NAME_OF.setdefault(_hex, _name)       # "aqua" before "cyan", "gray" before "grey"
+
+
+def spoken(name):
+    """A CSS name as it reads: "dark olive green"."""
+    return CSS_SPOKEN.get(name, name)
+
+
+# The X11 color names, from the X server's list: the CSS names came from it, and it has more, such as
+# "steel blue 3" and "gray 50". Read when first needed; a name that is also a CSS name keeps the CSS
+# color (X11's "gray" is lighter).
+X11_FILE = "/usr/share/X11/rgb.txt"
+_X11 = None
+
+
+def x11_names():
+    """{"steelblue3": "#4f94cd", …}, or {} where there's no X11 list."""
+    global _X11
+    if _X11 is None:
+        _X11 = {}
+        _X11_SPOKEN.clear()
+        try:
+            with open(X11_FILE, encoding="latin-1") as file:
+                lines = file.read().splitlines()
+        except OSError:
+            lines = []
+        for line in lines:
+            parts = line.split()
+            if len(parts) < 4 or line.startswith("!") or not all(p.isdigit() for p in parts[:3]):
+                continue
+            name = " ".join(parts[3:])
+            key = name.replace(" ", "").lower()
+            if key in CSS_NAMES or key.startswith("grey") or "grey" in key:
+                continue
+            _X11.setdefault(key, "#%02x%02x%02x" % tuple(min(255, int(p)) for p in parts[:3]))
+            # "SteelBlue3" reads "steel blue 3", "gray50" "gray 50"
+            words = name if " " in name else re.sub(r"(?<=[a-z])(?=[A-Z0-9])", " ", name)
+            if " " in name or key not in _X11_SPOKEN:
+                _X11_SPOKEN[key] = words.lower()
+    return _X11
+
+
+_X11_SPOKEN = {}
+
+
+def x11_spoken(key):
+    x11_names()
+    return _X11_SPOKEN.get(key, key)
 
 
 def name_of(color):
@@ -279,7 +362,8 @@ def parse(text):
     """A typed or pasted color → a dict with "rgb" (floats 0..255) and "alpha" (0..1), and for
     an oklch() value also "oklch" (l, c, h) as written, past the screen's limit or not.
     None if the text isn't a color. Reads #rgb, #rrggbb, #rrggbbaa (with or without #),
-    rgb(), rgba(), hsl(), hsla(), oklch() and the CSS color names."""
+    rgb(), rgba(), hsl(), hsla(), oklch(), the CSS color names and the X11 ones (with or
+    without spaces)."""
     t = text.strip().lower()
     if not t:
         return None
@@ -291,8 +375,11 @@ def parse(text):
         rgb = tuple(float(int(digits[i:i + 2], 16)) for i in (0, 2, 4))
         alpha = int(digits[6:8], 16) / 255.0 if len(digits) == 8 else 1.0
         return {"rgb": rgb, "alpha": alpha}
-    if t in CSS_NAMES:
-        return parse(CSS_NAMES[t])
+    squashed = re.sub(r"[\s_-]+", "", t)       # "dark olive green" is "darkolivegreen"
+    if squashed in CSS_NAMES:
+        return parse(CSS_NAMES[squashed])
+    if squashed in x11_names():
+        return parse(x11_names()[squashed])
     m = re.fullmatch(r"(rgba?|hsla?|oklch)\((.*)\)", t)
     if not m:
         return None

@@ -13,6 +13,21 @@ License: CC0-1.0
 Comment: AppStream asks for the metadata itself to be under CC0, so that software
  centres can use it freely.
 
+Files: usr/lib/xl-pipette/iscc_nbs.py
+Copyright: 2003 Voluntocracy
+License: Voluntocracy-NBS-ISCC
+Comment: The sRGB centroids of the ISCC-NBS colors are from Aubrey Jaffer's color dictionary
+ (http://tx4.us/nbs-iscc.htm). The names are from NBS Special Publication 440 (1976), a work of
+ the US government, as transcribed by Brian Streiff under CC0-1.0
+ (https://github.com/bstreiff/iscc-nbs-colors).
+
+License: Voluntocracy-NBS-ISCC
+ Copyright © 2003 Voluntocracy.  Permission is granted to copy and
+ distribute modified or unmodified versions of this color dictionary
+ provided the copyright notice and this permission notice are preserved
+ on all copies and the entire such work is distributed under the terms
+ of a permission notice identical to this one.
+
 License: GPL-3+
  This program is free software: you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by

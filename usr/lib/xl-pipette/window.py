@@ -181,7 +181,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
     # --- building the window
 
     def make_left(self):
-        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6 if self.standard else 8)
         column.set_size_request(areas.AREA_SIZE, -1)
         self.view_buttons = {}
         first = None
@@ -236,16 +236,22 @@ class PipetteWindow(Gtk.ApplicationWindow):
         # The color's name, or the nearest one
         self.name_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
         self.name_label.get_style_context().add_class("dim-label")
-        self.name_label.set_tooltip_text(_("The color's CSS or Tango name, or the nearest one. "
-                                           "CSS names can be typed into the value box."))
+        self.name_label.set_tooltip_text(_("The color's name, or the nearest one: CSS, Tango and X11 names. "
+                                           "CSS and X11 names can be typed into the value box."))
         value_box.pack_start(self.name_label, False, False, 0)
+        # and in plain words
+        self.plain_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        self.plain_label.get_style_context().add_class("dim-label")
+        self.plain_label.set_tooltip_text(_("The color in plain words, from the ISCC–NBS System of Color "
+                                            "Designation: 267 names made of a few simple words"))
+        value_box.pack_start(self.plain_label, False, False, 0)
 
         if self.standard:
-            column.pack_start(heading(_("Recent")), False, False, 4)
+            column.pack_start(heading(_("Recent")), False, False, 2)
             column.pack_start(self.recent_grid, False, False, 0)
             self.contrast = contrast.ContrastPanel(self.state, self.settings["against"], self.set_against,
                                                    lambda: self.swatch.previous, self.swap_with_background)
-            column.pack_start(self.contrast, False, False, 2)
+            column.pack_start(self.contrast, False, False, 0)
         elif self.alpha_on:
             alpha = sliders.Group(self.state, "alpha")
             grid = Gtk.Grid(column_spacing=6)
@@ -386,6 +392,9 @@ class PipetteWindow(Gtk.ApplicationWindow):
     def show_name(self):
         name, exact = names.describe(self.state.rgb)
         self.name_label.set_text(name if exact else _("close to %s") % name)
+        words = names.plain(self.state.rgb)
+        # not "black" twice; the line stays, empty, so the window keeps its size
+        self.plain_label.set_text(words if words.lower() != name.lower() else "")
 
     def set_against(self, color):
         self.settings["against"] = color

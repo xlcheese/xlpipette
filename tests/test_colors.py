@@ -131,6 +131,9 @@ class Contrast(unittest.TestCase):
         self.assertEqual(colors.over((0, 0, 0), 0.5, (255, 255, 255)), (127.5, 127.5, 127.5))
 
 
+X11 = os.path.exists(colors.X11_FILE)
+
+
 class Names(unittest.TestCase):
     def test_exact_names(self):
         import names
@@ -139,8 +142,44 @@ class Names(unittest.TestCase):
 
     def test_nearest_name(self):
         import names
-        self.assertEqual(names.describe((0x1c, 0x68, 0x72)), ("teal", False))
         self.assertEqual(names.describe((0xfe, 0x01, 0x02)), ("red", False))
+
+    def test_names_read_as_words(self):
+        import names
+        self.assertEqual(names.describe((0x55, 0x6b, 0x2f)), ("dark olive green", True))
+        self.assertEqual(colors.spoken("darkolivegreen"), "dark olive green")
+        self.assertEqual(colors.spoken("rebeccapurple"), "rebecca purple")
+        self.assertEqual(colors.spoken("red"), "red")
+
+    def test_spaced_names_parse(self):
+        rgb = lambda text: colors.to_bytes(colors.parse(text)["rgb"])  # noqa: E731
+        self.assertEqual(rgb("dark olive green"), (0x55, 0x6b, 0x2f))
+        self.assertEqual(rgb("Rebecca-Purple"), (0x66, 0x33, 0x99))
+
+    @unittest.skipUnless(X11, "no X11 rgb.txt")
+    def test_x11_names(self):
+        import names
+        self.assertEqual(colors.to_bytes(colors.parse("Steel Blue 3")["rgb"]), (0x4f, 0x94, 0xcd))
+        self.assertEqual(colors.x11_spoken("steelblue3"), "steel blue 3")
+        self.assertEqual(names.describe((0x4f, 0x94, 0xcd)), ("steel blue 3", True))
+        # X11's gray is not CSS's gray: the CSS one wins
+        self.assertEqual(colors.to_bytes(colors.parse("gray")["rgb"]), (128, 128, 128))
+
+    def test_plain_words(self):
+        import names
+        self.assertEqual(names.plain((0x55, 0x6b, 0x2f)), "deep yellow green")
+        self.assertEqual(names.plain((0, 0, 0)), "black")
+        self.assertEqual(names.plain((255, 255, 255)), "white")
+        self.assertEqual(names.plain((0x77, 0x77, 0x77)), "medium gray")
+        self.assertEqual(names.plain((0xd3, 0xd7, 0xcf)), "greenish white")
+
+    def test_every_iscc_nbs_centroid_names_itself(self):
+        import iscc_nbs
+        import names
+        self.assertEqual(len(iscc_nbs.CENTROIDS), 267)
+        for _number, modifier, hue, code in iscc_nbs.CENTROIDS:
+            rgb = colors.to_bytes(colors.parse(code)["rgb"])
+            self.assertEqual(names.plain_parts(rgb), (modifier, hue), code)
 
 
 if __name__ == "__main__":
