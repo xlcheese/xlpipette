@@ -42,6 +42,7 @@ DEFAULTS = {
     "above": False,             # View → Always on Top
     "rack_size": [],            # the Palette Rack's width and height, once it has been opened
     "rack_sort": "mine",
+    "rack_open": ["yours"],     # the Rack's open sections (the shown palette's opens with the Rack)
     "tips": True,               # a tip when the picker starts, until each has been seen once
     "tip_next": 0,              # the next tip to show        # the Rack's order: mine (your palettes first) or name
 }

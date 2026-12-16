@@ -9,8 +9,9 @@
 """The Palette Rack: every palette at once, in a window of its own beside the picker.
 
 Each palette is a strip of its colors. Hovering a color widens it and shows its value; clicking the
-strip shows that palette in the picker. The palettes flow into more columns as the window is made
-wider. New, Import, a search and a sort sit above them, and each palette has a menu for the rest.
+strip shows that palette in the picker. Your palettes come first, then each collection of built-in
+ones, each in a section that opens and closes. The palettes flow into more columns as the window is
+made wider. New, Import, a search and a sort sit above them, and each palette has a menu for the rest.
 
 Colors can be dragged out of a strip, and dropped on one of your own palettes to add them to it."""
 
@@ -24,13 +25,15 @@ from gi.repository import Gdk, Gtk, Pango, PangoCairo
 import colors
 import dnd
 import names
+import palettes
 import swatches
 from i18n import _, ngettext
 
 STRIP_HEIGHT = 56
 CARD_WIDTH = 260        # the narrowest a palette gets: a wider window fits more columns
 RING = 4                # room around a strip for the ring that marks the palette shown
-SORTS = {"mine": _("Mine first"), "name": _("By name")}
+SORTS = {"mine": _("Original order"), "name": _("By name")}
+YOURS = "yours"         # the section of your own palettes; the others are named after their collection
 
 
 def accent(widget):
@@ -312,6 +315,37 @@ class Card(Gtk.FlowBoxChild):
         return self.name.get_text()
 
 
+class Section(Gtk.Box):
+    """A heading that opens and closes, with the palettes of one collection (or your own) under it."""
+
+    def __init__(self, rack, key, title):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, margin_start=12, margin_end=12)
+        self.key = key
+        heading = Gtk.Box(spacing=8)
+        self.title = Gtk.Label(label=title, xalign=0)
+        self.title.get_style_context().add_class("xl-heading")
+        heading.pack_start(self.title, False, False, 0)
+        self.count = Gtk.Label(xalign=0)
+        self.count.get_style_context().add_class("dim-label")
+        self.count.get_style_context().add_class("xl-small")
+        heading.pack_start(self.count, False, False, 0)
+        self.expander = Gtk.Expander(label_widget=heading, margin_top=6, margin_bottom=6)
+        self.flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, valign=Gtk.Align.START,
+                                min_children_per_line=1, max_children_per_line=8, column_spacing=18,
+                                row_spacing=12, margin_top=8, margin_bottom=6, activate_on_single_click=False)
+        self.flow.set_sort_func(rack.order)
+        self.flow.set_filter_func(rack.matches)
+        self.flow.connect("child-activated", lambda _f, card: rack.load(card.key))
+        self.flow.get_accessible().set_name(title)
+        self.expander.add(self.flow)
+        self.expander.connect("notify::expanded", lambda *_a: rack.section_toggled(self))
+        self.pack_start(self.expander, False, False, 0)
+        self.cards = 0
+
+    def show_count(self, count):
+        self.count.set_text(ngettext("%d palette", "%d palettes", count) % count)
+
+
 class Rack(Gtk.Window):
     """The Rack, for a picker window: it reads and changes the picker's palettes through it, so each
     change can be undone there."""
@@ -326,6 +360,8 @@ class Rack(Gtk.Window):
         self.set_default_size(max(width, 340) if width else 460,
                               max(height, 300) if height else window.get_size()[1])
         self.sort = settings.get("rack_sort") if settings.get("rack_sort") in SORTS else "mine"
+        self.open = set(settings.get("rack_open") or [])    # the sections left open
+        self.searching = False
 
         header = Gtk.HeaderBar(title=_("Palette Rack"), show_close_button=True)
         self.set_titlebar(header)
@@ -352,16 +388,12 @@ class Rack(Gtk.Window):
         tools.pack_start(self.sort_combo, False, False, 0)
         outer.pack_start(tools, False, False, 0)
 
-        self.flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, valign=Gtk.Align.START,
-                                min_children_per_line=1, max_children_per_line=8, column_spacing=18,
-                                row_spacing=12, margin_start=12, margin_end=12, margin_bottom=12,
-                                activate_on_single_click=False)
-        self.flow.set_sort_func(self.order)
-        self.flow.set_filter_func(self.matches)
-        self.flow.connect("child-activated", lambda _f, card: self.load(card.key))
-        self.flow.get_accessible().set_name(_("Palettes"))
-        stack = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        stack.pack_start(self.flow, False, False, 0)
+        stack = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_bottom=12)
+        self.sections = {}
+        for key, title in [(YOURS, _("Your Palettes"))] + [(t, _(t)) for t, _keys in palettes.COLLECTIONS]:
+            section = self.sections[key] = Section(self, key, title)
+            section.expander.set_expanded(key in self.open)
+            stack.pack_start(section, False, False, 0)
         self.nothing = Gtk.Label(label=_("No palettes match."), margin=24)
         self.nothing.get_style_context().add_class("dim-label")
         self.nothing.set_no_show_all(True)
@@ -399,6 +431,7 @@ class Rack(Gtk.Window):
     def open_rack(self):
         if not self.get_visible():
             self.place()
+            self.open_section(self.section_of(self.window.palette_id))
         self.present()
 
     def close_rack(self):
@@ -431,30 +464,54 @@ class Rack(Gtk.Window):
 
     # --- the palettes
 
+    # --- the sections
+
+    @staticmethod
+    def section_of(key):
+        return palettes.COLLECTION_OF.get(key, YOURS)
+
+    def section_toggled(self, section):
+        if self.searching:
+            return      # a search opens the sections with matches; it doesn't change which are left open
+        if section.expander.get_expanded():
+            self.open.add(section.key)
+        else:
+            self.open.discard(section.key)
+        self.window.settings["rack_open"] = [key for key in self.sections if key in self.open]
+
+    def open_section(self, key):
+        if key in self.sections and not self.sections[key].expander.get_expanded():
+            self.sections[key].expander.set_expanded(True)
+
+    # --- the palettes
+
     def refresh(self):
         """Brings the cards up to date with the palettes: called whenever they change."""
         store = self.window.store
         keys = store.keys()
         for key in list(self.cards):
             if key not in keys:
-                self.flow.remove(self.cards.pop(key))
+                card = self.cards.pop(key)
+                card.get_parent().remove(card)
         for key in keys:
             card = self.cards.get(key)
             if card is None:
                 card = self.cards[key] = Card(self, key)
                 card.update(store.get(key), key == self.window.palette_id)     # before it's sorted
-                self.flow.add(card)
+                self.sections[self.section_of(key)].flow.add(card)
                 card.show()
             card.update(store.get(key), key == self.window.palette_id)
-        self.flow.invalidate_sort()
+        for section in self.sections.values():
+            section.flow.invalidate_sort()
         self.refilter()
 
     def order(self, one, other):
+        """Within a section: in the order they were made (or are listed in), or by name."""
         def place(card):
             index = self.window.store.keys().index(card.key)
             if self.sort == "name":
                 return (card.shown_name().casefold(), index)
-            return (card.palette.built_in, index)       # yours first, in the order you made them
+            return (index,)
         a, b = place(one), place(other)
         return (a > b) - (a < b)
 
@@ -471,16 +528,32 @@ class Rack(Gtk.Window):
         return False
 
     def refilter(self):
-        self.flow.invalidate_filter()
-        shown = sum(1 for card in self.cards.values() if self.matches(card))
-        self.nothing.set_visible(shown == 0)
+        """Shows the palettes that match the search. While searching, only the sections with a match
+        show, and they're open; afterwards, the sections are as they were."""
+        searching = bool(self.search.get_text().strip())
+        found = {key: 0 for key in self.sections}
+        total = {key: 0 for key in self.sections}
+        for card in self.cards.values():
+            key = self.section_of(card.key)
+            total[key] += 1
+            found[key] += self.matches(card)
+        self.searching = True
+        for key, section in self.sections.items():
+            section.flow.invalidate_filter()
+            section.show_count(found[key] if searching else total[key])
+            section.set_visible(found[key] > 0 if searching else total[key] > 0)
+            section.expander.set_expanded(searching or key in self.open)
+        self.searching = False
+        self.nothing.set_visible(sum(found.values()) == 0)
 
     def on_sort(self, combo):
         self.sort = combo.get_active_id() or "mine"
         self.window.settings["rack_sort"] = self.sort
-        self.flow.invalidate_sort()
+        for section in self.sections.values():
+            section.flow.invalidate_sort()
 
     def load(self, key):
+        self.open_section(self.section_of(key))
         self.window.set_palette(key)
         self.window.save()
 

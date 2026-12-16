@@ -34,9 +34,10 @@ button in the title bar.
 - Contrast: the color as text on a background of your choice, with the contrast ratio and whether it is
   enough for text (WCAG 2 AA and AAA) and for large text and icons. Swap the two to try it the other way.
 - The Palette Rack (Ctrl+R): every palette at once, in a window beside the picker. Each is a strip of its
-  colors; hover a color to see its value, click a strip to show that palette in the picker. Make the
-  window wider and the palettes flow into more columns. Search by name or by a color (`#3465a4`), sort
-  your palettes first or by name, and duplicate, rename, sort, export or delete any of them from its menu.
+  colors; hover a color to see its value, click a strip to show that palette in the picker. Your
+  palettes come first, then a section for each collection; open the ones you want, and the Rack
+  remembers. Make the window wider and the palettes flow into more columns. Search by name or by a color
+  (`#3465a4`) across every section, sort each section in its own order or by name, and duplicate, rename, sort, export or delete any of them from its menu.
   Drag a color to a new place in its strip to arrange a palette by hand, or drop one in just where you
   want it. Sorting a built-in palette makes a sorted copy.
 - Drag and drop: drag any swatch, the current or previous color, or the Contrast background, and drop it

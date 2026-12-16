@@ -292,10 +292,43 @@ class Window(unittest.TestCase):
         rack.search.set_text("no such palette")
         rack.refilter()
         self.assertTrue(rack.nothing.get_visible())
-        self.assertLess(rack.order(cards["Zebra"], cards["Tango"]), 0)    # yours first
+        self.assertLess(rack.order(cards["Tango"], cards["Grays"]), 0)    # in the order they're listed
         rack.sort_combo.set_active_id("name")
-        self.assertGreater(rack.order(cards["Zebra"], cards["Tango"]), 0)
+        self.assertGreater(rack.order(cards["Tango"], cards["Grays"]), 0)
         self.assertEqual(w.settings["rack_sort"], "name")
+
+    def test_rack_sections(self):
+        w = self.window
+        mine = w.store.add("Zebra", ["#2e4a62"])
+        w.set_palette("nes")
+        w.toggle_rack()
+        settle()
+        rack = w.rack
+        sections = rack.sections
+        self.assertEqual(list(sections)[0], "yours")
+        self.assertIs(rack.cards[mine].get_parent(), sections["yours"].flow)
+        self.assertIs(rack.cards["nes"].get_parent(), sections["Retro & Web"].flow)
+        self.assertEqual(sections["The Kitchen"].count.get_text(), "28 palettes")
+        # yours and the shown palette's collection open; the rest closed, and remembered
+        self.assertTrue(sections["yours"].expander.get_expanded())
+        self.assertTrue(sections["Retro & Web"].expander.get_expanded())
+        self.assertFalse(sections["ColorBrewer"].expander.get_expanded())
+        sections["yours"].expander.set_expanded(False)
+        self.assertEqual(w.settings["rack_open"], ["Retro & Web"])
+        # a search opens and shows only the sections with a match, then puts them back
+        rack.search.set_text("Cheese")
+        rack.refilter()
+        self.assertTrue(sections["The Kitchen"].expander.get_expanded())
+        self.assertEqual(sections["The Kitchen"].count.get_text(), "1 palette")
+        self.assertFalse(sections["ColorBrewer"].get_visible())
+        self.assertEqual(w.settings["rack_open"], ["Retro & Web"])
+        rack.search.set_text("")
+        rack.refilter()
+        self.assertFalse(sections["The Kitchen"].expander.get_expanded())
+        self.assertTrue(sections["ColorBrewer"].get_visible())
+        # showing a palette from the Rack opens its section
+        rack.load("viridis")
+        self.assertTrue(sections["Charts"].expander.get_expanded())
 
     def test_rack_drops_and_deletes(self):
         w = self.window

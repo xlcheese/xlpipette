@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Pipette 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlpipette/issues\n"
-"POT-Creation-Date: 2026-12-16 03:20+0000\n"
+"POT-Creation-Date: 2026-12-16 03:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -774,11 +774,11 @@ msgstr ""
 msgid "_Duplicate"
 msgstr ""
 
-#: usr/lib/xl-pipette/menus.py:47 usr/lib/xl-pipette/rack.py:495
+#: usr/lib/xl-pipette/menus.py:47 usr/lib/xl-pipette/rack.py:568
 msgid "_Rename…"
 msgstr ""
 
-#: usr/lib/xl-pipette/menus.py:48 usr/lib/xl-pipette/rack.py:502
+#: usr/lib/xl-pipette/menus.py:48 usr/lib/xl-pipette/rack.py:575
 msgid "De_lete"
 msgstr ""
 
@@ -790,23 +790,23 @@ msgstr ""
 msgid "_Export Palette…"
 msgstr ""
 
-#: usr/lib/xl-pipette/menus.py:53 usr/lib/xl-pipette/rack.py:498
+#: usr/lib/xl-pipette/menus.py:53 usr/lib/xl-pipette/rack.py:571
 msgid "_Sort Colors"
 msgstr ""
 
-#: usr/lib/xl-pipette/menus.py:54 usr/lib/xl-pipette/rack.py:496
+#: usr/lib/xl-pipette/menus.py:54 usr/lib/xl-pipette/rack.py:569
 msgid "By _Hue"
 msgstr ""
 
-#: usr/lib/xl-pipette/menus.py:55 usr/lib/xl-pipette/rack.py:496
+#: usr/lib/xl-pipette/menus.py:55 usr/lib/xl-pipette/rack.py:569
 msgid "By _Lightness"
 msgstr ""
 
-#: usr/lib/xl-pipette/menus.py:56 usr/lib/xl-pipette/rack.py:496
+#: usr/lib/xl-pipette/menus.py:56 usr/lib/xl-pipette/rack.py:569
 msgid "By _Chroma"
 msgstr ""
 
-#: usr/lib/xl-pipette/menus.py:57 usr/lib/xl-pipette/rack.py:497
+#: usr/lib/xl-pipette/menus.py:57 usr/lib/xl-pipette/rack.py:570
 msgid "_Reverse"
 msgstr ""
 
@@ -922,102 +922,109 @@ msgstr ""
 msgid "This GIMP palette has no colors in it."
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:33
-msgid "Mine first"
+#: usr/lib/xl-pipette/rack.py:35
+msgid "Original order"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:33
+#: usr/lib/xl-pipette/rack.py:35
 msgid "By name"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:141
+#: usr/lib/xl-pipette/rack.py:144
 msgid "Empty: drop colors here"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:276 usr/lib/xl-pipette/window.py:298
+#: usr/lib/xl-pipette/rack.py:279 usr/lib/xl-pipette/window.py:298
 msgid "Built in: make a copy to change it"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:279
+#: usr/lib/xl-pipette/rack.py:282
 msgid "Shown"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:279
+#: usr/lib/xl-pipette/rack.py:282
 msgid "The palette shown in the picker"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:304 usr/lib/xl-pipette/window.py:559
+#: usr/lib/xl-pipette/rack.py:307 usr/lib/xl-pipette/window.py:559
 #, python-format
 msgid "%d color"
 msgid_plural "%d colors"
 msgstr[0] ""
 msgstr[1] ""
 
-#: usr/lib/xl-pipette/rack.py:305 usr/lib/xl-pipette/rack.py:306
+#: usr/lib/xl-pipette/rack.py:308 usr/lib/xl-pipette/rack.py:309
 #, python-format
 msgid "More for %s"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:320 usr/lib/xl-pipette/rack.py:330
+#: usr/lib/xl-pipette/rack.py:346
+#, python-format
+msgid "%d palette"
+msgid_plural "%d palettes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: usr/lib/xl-pipette/rack.py:354 usr/lib/xl-pipette/rack.py:366
 msgid "Palette Rack"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:335
+#: usr/lib/xl-pipette/rack.py:371
 msgid "_New…"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:336
+#: usr/lib/xl-pipette/rack.py:372
 msgid "A new, empty palette (Ctrl+N)"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:339
+#: usr/lib/xl-pipette/rack.py:375
 msgid "_Import…"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:340
+#: usr/lib/xl-pipette/rack.py:376
 msgid "Import a GIMP palette (Ctrl+O)"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:343
+#: usr/lib/xl-pipette/rack.py:379
 msgid "Search"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:344
+#: usr/lib/xl-pipette/rack.py:380
 msgid "Find a palette by its name, or by a color in it: #3465a4 (Ctrl+F)"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:347
+#: usr/lib/xl-pipette/rack.py:383
 msgid "The order of the palettes"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:362
-msgid "Palettes"
+#: usr/lib/xl-pipette/rack.py:393
+msgid "Your Palettes"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:365
+#: usr/lib/xl-pipette/rack.py:397
 msgid "No palettes match."
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:374
+#: usr/lib/xl-pipette/rack.py:406
 msgid ""
 "Click a palette to show it in the picker. Hover a color to see its value; "
 "drag it to a new place in its palette, onto another, the Pantry or the "
 "picker."
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:492
+#: usr/lib/xl-pipette/rack.py:565
 msgid "_Show in the Picker"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:493
+#: usr/lib/xl-pipette/rack.py:566
 msgid "_Duplicate…"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:498
+#: usr/lib/xl-pipette/rack.py:571
 msgid "Sort a _Copy"
 msgstr ""
 
-#: usr/lib/xl-pipette/rack.py:500
+#: usr/lib/xl-pipette/rack.py:573
 msgid "_Export as a GIMP Palette…"
 msgstr ""
 
