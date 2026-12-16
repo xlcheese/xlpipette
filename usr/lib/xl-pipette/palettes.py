@@ -48,8 +48,8 @@ def _collections():
               ("css", N_("CSS Named Colors"), _css_named()), ("web-safe", N_("Web Safe"), WEB_SAFE),
               ("iscc-nbs", N_("ISCC–NBS Colors"), _iscc_nbs())]
     return [(N_("Basics"), basics), (N_("The Kitchen"), library.KITCHEN), (N_("Linux Mint"), library.LINUX_MINT),
-            (N_("Charts"), library.CHARTS),
-            (N_("Retro & Web"), library.RETRO_WEB), ("ColorBrewer", library.COLORBREWER)]
+            (N_("Charts"), library.CHARTS), ("ColorBrewer", library.COLORBREWER),
+            (N_("Retro & Web"), library.RETRO_WEB)]
 
 
 # The built-in palettes, in collections: [(collection, [key, …])], and each by its key: (name, colors)

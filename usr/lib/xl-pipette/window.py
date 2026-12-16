@@ -37,6 +37,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 CSS = b"""
 .xl-step { min-width: 0; min-height: 0; padding: 1px 0; }
+.xl-spin { min-width: 0; min-height: 0; padding: 0 3px; border-radius: 0; }
+.linked.vertical > .xl-spin:first-child { border-top-left-radius: 4px; border-top-right-radius: 4px; }
+.linked.vertical > .xl-spin:last-child { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; }
 .xl-value { font-family: "Ubuntu Mono", monospace; padding-left: 6px; padding-right: 4px; }
 .xl-format { padding-left: 6px; padding-right: 4px; }
 .xl-format button { padding-left: 6px; padding-right: 4px; }
@@ -53,8 +56,6 @@ CSS = b"""
 .xl-tip-title { font-weight: bold; font-size: 11pt; }
 .xl-starred { color: #e5a50a; }
 .xl-palette-button { padding-left: 6px; padding-right: 4px; }
-.xl-drop-before { box-shadow: inset 0 3px @theme_selected_bg_color; }
-.xl-drop-after { box-shadow: inset 0 -3px @theme_selected_bg_color; }
 """
 
 VIEW_NAMES = {"triangle": _("Triangle: a hue ring and a saturation/value triangle"),
@@ -306,13 +307,12 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.lock = Gtk.Image.new_from_icon_name("changes-prevent-symbolic", Gtk.IconSize.MENU)
         self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
         self.lock.set_no_show_all(True)     # shown only for a built-in palette, whatever show_all() does
-        self.star_button = Gtk.Button(relief=Gtk.ReliefStyle.NONE, focus_on_click=False, valign=Gtk.Align.CENTER)
-        self.star_button.set_image(Gtk.Image.new_from_icon_name("non-starred-symbolic", Gtk.IconSize.BUTTON))
-        self.star_button.get_style_context().add_class("xl-chip")
-        self.star_button.connect("clicked", lambda _b: self.do_action("palette-mine"))
-        palette_row.pack_start(self.star_button, False, False, 0)
-        palette_row.pack_start(self.lock, False, False, 0)
-        self.count_label = Gtk.Label(xalign=0)
+        lock_room = Gtk.Box()          # the same room with or without the lock, so the window keeps its width
+        lock_room.set_size_request(16, -1)
+        lock_room.pack_start(self.lock, False, False, 0)
+        palette_row.pack_start(lock_room, False, False, 0)
+        widest = ngettext("%d color", "%d colors", 888) % 888
+        self.count_label = Gtk.Label(xalign=0, width_chars=len(widest), max_width_chars=len(widest))
         self.count_label.get_style_context().add_class("dim-label")
         self.count_label.get_style_context().add_class("xl-small")
         palette_row.pack_start(self.count_label, False, False, 0)
@@ -322,8 +322,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
         inside = Gtk.Box(spacing=6)
         self.palette_strip = swatches.MiniStrip(36, 14, most=8)
         inside.pack_start(self.palette_strip, False, False, 0)
-        self.palette_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, width_chars=6,
-                                       max_width_chars=9)
+        self.palette_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, width_chars=9,
+                                       max_width_chars=9)      # always this wide: names don't move things
         inside.pack_start(self.palette_label, True, True, 0)
         inside.pack_start(Gtk.Image.new_from_icon_name("pan-down-symbolic", Gtk.IconSize.BUTTON), False, False, 0)
         self.palette_button.add(inside)
@@ -583,8 +583,14 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.mine = order
         self.mine_changed()
 
+    def set_mine_order(self, order):
+        """My Palettes in a new order: from dragging one in the Rack."""
+        if sorted(order) == sorted(self.my_palettes()):
+            self.mine = list(order)
+            self.mine_changed()
+
     def mine_changed(self):
-        self.show_star(self.palette())
+        self.show_in_mine(self.palette())
         if self.rack:
             self.rack.refresh()
         self.save()
@@ -595,21 +601,10 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.rack = rack.Rack(self)
         self.rack.open_rack(rack.LIBRARY)
 
-    def show_star(self, palette):
-        starred = self.in_mine(palette.key)
-        self.star_button.get_image().set_from_icon_name("starred-symbolic" if starred else "non-starred-symbolic",
-                                                        Gtk.IconSize.BUTTON)
-        style = self.star_button.get_style_context()
-        (style.add_class if starred else style.remove_class)("xl-starred")
-        self.star_button.set_sensitive(palette.built_in)
-        if not palette.built_in:
-            tip = _("Yours: always in My Palettes")
-        else:
-            tip = _("Remove from My Palettes") if starred else _("Add to My Palettes")
-        self.star_button.set_tooltip_text(tip)
-        self.star_button.get_accessible().set_name(tip)
-        self.menus.set_sensitive("palette-mine", palette.built_in)    # yours are always in My Palettes
-        self.menus.set_active("palette-mine", starred)
+    def show_in_mine(self, palette):
+        """Palette > In My Palettes: ticked for one of My Palettes, and greyed out for yours (always there)."""
+        self.menus.set_sensitive("palette-mine", palette.built_in)
+        self.menus.set_active("palette-mine", self.in_mine(palette.key))
 
     def show_count(self, palette):
         count = sum(1 for c in palette.colors if c)
@@ -631,7 +626,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
                 :RECENT_PALETTES]
         for action in ("palette-rename", "palette-delete"):
             self.menus.set_sensitive(action, not palette.built_in)
-        self.show_star(palette)
+        self.show_in_mine(palette)
         if self.rack:
             self.rack.refresh()
 

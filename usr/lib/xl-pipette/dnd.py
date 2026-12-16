@@ -150,6 +150,14 @@ class Source:
         self.dragged = None
 
 
+def offered(widget, context):
+    """The kind of data a drag offers that the widget takes, or None."""
+    target = widget.drag_dest_find_target(context, None)
+    if target is None or target.name() == "NONE":
+        return None
+    return target
+
+
 class Target:
     """Lets a color be dropped on a widget. on_drop(parsed, x, y, source) is called with the color, where
     it fell, and the Source it came from if it came from this window (else None); it returns whether it
@@ -173,8 +181,9 @@ class Target:
         return getattr(widget, "dnd_source", None) if widget else None
 
     def on_motion(self, widget, context, x, y, time):
-        if widget.drag_dest_find_target(context, None) == Gdk.Atom.intern("NONE", False) or (
-                self.accepts and not self.accepts(x, y, self.source_of(context))):
+        if not offered(widget, context):
+            return False        # not a color (a palette dragged by its handle, say): for the widget around it
+        if self.accepts and not self.accepts(x, y, self.source_of(context)):
             Gdk.drag_status(context, 0, time)
             if self.on_hover:
                 self.on_hover(None, None)
@@ -197,8 +206,8 @@ class Target:
         return False
 
     def on_drop_signal(self, widget, context, x, y, time):
-        target = widget.drag_dest_find_target(context, None)
-        if target == Gdk.Atom.intern("NONE", False):
+        target = offered(widget, context)
+        if not target:
             return False
         widget.drag_get_data(context, target, time)
         return True

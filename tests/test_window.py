@@ -69,10 +69,9 @@ class Window(unittest.TestCase):
         self.assertEqual(w.palette_label.get_text(), "Materialize CSS")
         self.assertEqual(w.count_label.get_text(), "256 colors")
         self.assertEqual(w.recent_palettes, ["materialize-css", "tango"])
-        # the star: not in My Palettes yet; starring it puts it at the end, and it's remembered
+        # not in My Palettes yet; adding it puts it at the end, and it's remembered
         self.assertFalse(w.in_mine("materialize-css"))
-        self.assertEqual(w.star_button.get_tooltip_text(), "Add to My Palettes")
-        w.star_button.clicked()
+        w.set_in_mine("materialize-css", True)
         self.assertEqual(w.my_palettes()[-1], "materialize-css")
         self.assertTrue(w.menus.items["palette-mine"].get_active())
         self.assertEqual(config.load_settings()["my_palettes"], ["tango", "grays", mine, "materialize-css"])
@@ -80,7 +79,6 @@ class Window(unittest.TestCase):
         self.assertNotIn("materialize-css", w.my_palettes())
         # yours are always in My Palettes
         w.set_palette(mine)
-        self.assertFalse(w.star_button.get_sensitive())
         self.assertFalse(w.menus.items["palette-mine"].get_sensitive())
         w.set_in_mine(mine, False)
         self.assertIn(mine, w.my_palettes())
@@ -92,6 +90,25 @@ class Window(unittest.TestCase):
         # "Browse the Extended Library…" opens the Rack there
         w.switcher.browse()
         self.assertEqual(w.rack.page(), "library")
+
+    def test_first_start_shows_tango_with_grays_in_my_palettes(self):
+        w = self.window
+        self.assertEqual(w.palette_id, "tango")
+        self.assertEqual(w.my_palettes(), ["tango", "grays"])
+
+    def test_number_boxes_have_arrows(self):
+        w = self.window
+        red = w.sliders.groups["rgb"].rows[0]
+        w.state.set_parsed(colors.parse("#3465a4"))
+        settle()
+        up, down = red.stepper.get_children()
+        self.assertTrue(red.stepper.get_visible())
+        red.stepper.on_pressed(up, 1)
+        red.stepper.stop()
+        self.assertEqual(red.entry.get_text(), "53")
+        red.stepper.on_pressed(down, -1)
+        red.stepper.stop()
+        self.assertEqual(red.entry.get_text(), "52")
 
     def test_favorites_become_my_palettes(self):
         with open(config.SETTINGS_FILE, "w", encoding="utf-8") as file:
@@ -403,17 +420,32 @@ class Window(unittest.TestCase):
         settle()
         rack = w.rack
         rows = rack.mine_rows
+        # dragged up past the middle of the one above, they change places; not before the middle
+        rack.begin_palette_drag(mine)
+        grays = rows["grays"].get_allocation()
+        rack.make_way(grays.y + grays.height * 0.75)
+        self.assertEqual(rack.preview_order(), ["tango", "grays", mine])
+        rack.make_way(grays.y + grays.height * 0.25)
+        self.assertEqual(rack.preview_order(), ["tango", mine, "grays"])
+        self.assertEqual(w.my_palettes(), ["tango", "grays", mine])     # nothing kept until it's dropped
+        rack.end_palette_drag()                                           # let go elsewhere: back as it was
+        self.assertEqual(rack.preview_order(), ["tango", "grays", mine])
+        # dropped: kept
+        rack.begin_palette_drag(mine)
+        settle()
         tango = rows["tango"].get_allocation()
-        row, side = rack.drop_at(tango.y + 2)
-        self.assertEqual((row.key, side), ("tango", "before"))
-        rack.show_drop_place((row, side))
-        self.assertTrue(row.get_style_context().has_class("xl-drop-before"))
-        rack.show_drop_place(None)
-        self.assertFalse(row.get_style_context().has_class("xl-drop-before"))
-        self.assertEqual(rack.drop_at(10000)[0].key, mine)          # below the last: after it
-        w.move_in_mine(mine, "tango")
-        self.assertEqual(rack.mine_index[mine], 0)
+        rack.make_way(tango.y + 2)
+        self.assertEqual(rack.preview_order(), [mine, "tango", "grays"])
+        w.set_mine_order(rack.preview_order())
+        rack.dragging = None
+        self.assertEqual(w.my_palettes(), [mine, "tango", "grays"])
         self.assertLess(rows[mine].get_index(), rows["tango"].get_index())
+        # near the bottom, the list scrolls by itself
+        rack.dragging = mine
+        rack.pointer_moved(rack.mine_scroller.get_allocated_height() - 2)
+        self.assertIsNotNone(rack.scrolling)
+        rack.end_palette_drag()
+        self.assertIsNone(rack.scrolling)
 
     def test_rack_drops_and_deletes(self):
         w = self.window
@@ -440,8 +472,10 @@ class Window(unittest.TestCase):
         settle()
         strip = w.rack.cards["tango"].strip
         self.assertEqual(len(strip.colors), 36)
-        self.assertEqual(strip.grown(), 9.0)         # a long palette: room for the value
+        strip.set_hover(0)
+        strip.weights = strip.targets()
         x, width = strip.stripes()[0]
+        self.assertGreaterEqual(width, strip.value_width() - 0.5)       # room for the value, however long the palette
         self.assertEqual(strip.index_at(x + 1, strip.get_allocated_height() / 2), 0)
         rgb, alpha, detail = strip.color_at(x + 1, strip.get_allocated_height() / 2)
         self.assertEqual((colors.to_bytes(rgb), detail), ((0xef, 0x29, 0x29), ("tango", 0)))

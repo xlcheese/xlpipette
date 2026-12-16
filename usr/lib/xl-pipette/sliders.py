@@ -19,7 +19,7 @@ import cairo
 import gi
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, Gtk
+from gi.repository import Gdk, GLib, Gtk
 
 import colors
 from i18n import N_, _
@@ -232,8 +232,49 @@ class Track(Gtk.DrawingArea):
         return False
 
 
+class Stepper(Gtk.Box):
+    """Up and down arrows beside a number box, as a spin box has: a click steps by one, Shift by ten, and
+    held down they repeat."""
+
+    def __init__(self, row):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        self.row = row
+        self.repeat = None
+        self.get_style_context().add_class("linked")
+        name = _(row.channel.name)
+        for icon, direction, tip in (("pan-up-symbolic", 1, _("%s up (Shift: ten steps)")),
+                                     ("pan-down-symbolic", -1, _("%s down (Shift: ten steps)"))):
+            button = Gtk.Button(tooltip_text=tip % name, focus_on_click=False, can_focus=False)
+            image = Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.MENU)
+            image.set_pixel_size(10)
+            button.set_image(image)
+            button.get_style_context().add_class("xl-spin")
+            button.connect("pressed", self.on_pressed, direction)
+            button.connect("released", lambda _b: self.stop())
+            button.connect("leave-notify-event", lambda *_a: self.stop() or False)
+            self.pack_start(button, False, False, 0)
+        self.connect("destroy", lambda _w: self.stop())
+
+    def on_pressed(self, _button, direction):
+        found, state = Gtk.get_current_event_state()
+        state = state if found else Gdk.ModifierType(0)
+        self.row.read_entry()
+        self.row.nudge(direction, state)
+
+        def again():
+            self.row.nudge(direction, state)
+            return True
+        self.stop()
+        self.repeat = GLib.timeout_add(400, lambda: setattr(self, "repeat", GLib.timeout_add(60, again)) or False)
+
+    def stop(self):
+        if self.repeat:
+            GLib.source_remove(self.repeat)
+            self.repeat = None
+
+
 class Row:
-    """A slider's letter, track and number box, in a grid row."""
+    """A slider's letter, track and number box with its arrows, in a grid row."""
 
     def __init__(self, owner, group, index, channel):
         self.owner, self.group, self.index, self.channel = owner, group, index, channel
@@ -246,6 +287,10 @@ class Row:
         self.entry.connect("focus-out-event", lambda *_a: self.read_entry() and False)
         self.entry.connect("key-press-event", self.on_entry_key)
         self.entry.connect("scroll-event", self.track.on_scroll)
+        self.stepper = Stepper(self)
+        self.number = Gtk.Box(spacing=2)
+        self.number.pack_start(self.entry, True, True, 0)
+        self.number.pack_start(self.stepper, False, False, 0)
         self.unit = Gtk.Label(label=channel.unit, xalign=0, width_chars=1)
         self.unit.get_style_context().add_class("dim-label")
 
@@ -256,11 +301,11 @@ class Row:
     def attach(self, grid, line):
         grid.attach(self.label, 0, line, 1, 1)
         grid.attach(self.track, 1, line, 1, 1)
-        grid.attach(self.entry, 2, line, 1, 1)
+        grid.attach(self.number, 2, line, 1, 1)
         grid.attach(self.unit, 3, line, 1, 1)
 
     def widgets(self):
-        return (self.label, self.track, self.entry, self.unit)
+        return (self.label, self.track, self.number, self.unit)
 
     def show_value(self):
         text = self.channel.text(self.value)

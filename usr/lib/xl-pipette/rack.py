@@ -22,7 +22,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 gi.require_version("Pango", "1.0")
 gi.require_version("PangoCairo", "1.0")
-from gi.repository import Gdk, Gtk, Pango, PangoCairo
+from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo
 
 import cairo
 
@@ -37,6 +37,7 @@ from i18n import _, ngettext
 MINE, LIBRARY = "mine", "library"       # the Rack's two pages
 STRIP = {MINE: (48, 220), LIBRARY: (36, 150)}  # a strip's height and narrowest width, on each page
 RING = 4                # room around a strip for the ring that marks the palette shown
+VALUE_FONT = "Ubuntu Mono, monospace 10"   # a hovered color's value
 PALETTE_TARGET = "XL_PIPETTE_PALETTE"   # a palette dragged by its handle, to a new place in My Palettes
 
 
@@ -69,6 +70,7 @@ class Strip(Gtk.DrawingArea):
         self.connect("leave-notify-event", lambda *_a: self.set_hover(None) or False)
         self.connect("query-tooltip", self.on_tooltip)
         self.dnd = dnd.Source(self, self.color_at)
+        self.connect("drag-begin", lambda *_a: self.set_hover(None))   # the color has left: no value to show
         dnd.Target(self, self.dropped, lambda *_a: not self.card.palette.built_in, self.drop_hover)
 
     def set_colors(self, colors_):
@@ -81,9 +83,26 @@ class Strip(Gtk.DrawingArea):
 
     # --- the stripes, and the one that grows
 
+    def value_width(self):
+        """The room a color's value takes, drawn in its stripe, with a little to spare."""
+        if Strip.value_room is None:
+            layout = self.create_pango_layout("888888")
+            layout.set_font_description(Pango.FontDescription.from_string(VALUE_FONT))
+            Strip.value_room = layout.get_pixel_size()[0] + 14
+        return Strip.value_room
+
+    value_room = None
+
     def grown(self):
-        """How much wider the color under the pointer gets: more in a long palette, so its value fits."""
-        return 9.0 if len(self.colors) > 12 else 2.2
+        """How much the color under the pointer grows: just enough for its value to fit, whatever the length
+        of the palette, or a little if it fits already."""
+        others = sum(swatches.MARK_WEIGHT if c in self.marked else 1.0
+                     for i, c in enumerate(self.colors) if i != self.hover) or 1.0
+        width = self.get_allocated_width() - 2 * RING
+        want = self.value_width()
+        if width <= want * 1.2:
+            return 4 * others       # too narrow to fit: most of the strip
+        return max(want * others / (width - want), 1.6)
 
     def set_marked(self, marked):
         marked = set(marked)
@@ -210,7 +229,7 @@ class Strip(Gtk.DrawingArea):
         layout = PangoCairo.create_layout(cr)
         font = self.get_style_context().get_font(Gtk.StateFlags.NORMAL)
         if mono:
-            font = Pango.FontDescription.from_string("Ubuntu Mono, monospace 10")
+            font = Pango.FontDescription.from_string(VALUE_FONT)
         layout.set_font_description(font)
         layout.set_text(text, -1)
         w, h = layout.get_pixel_size()
@@ -399,7 +418,7 @@ class MineRow(Gtk.ListBoxRow):
         self.grip.connect("drag-begin", self.on_drag_begin)
         self.grip.connect("drag-data-get", lambda _w, _c, data, _i, _t: data.set(
             Gdk.Atom.intern(PALETTE_TARGET, False), 8, self.key.encode()))
-        self.grip.connect("drag-end", lambda *_a: self.set_opacity(1))
+        self.grip.connect("drag-end", lambda *_a: self.set_opacity(1) or self.rack.end_palette_drag())
         box.pack_start(self.grip, False, False, 0)
         self.card = Card(rack, key, MINE)
         box.pack_start(self.card, True, True, 0)
@@ -420,6 +439,7 @@ class MineRow(Gtk.ListBoxRow):
         surface.set_device_offset(-x, -y)
         Gtk.drag_set_icon_surface(context, surface)
         self.set_opacity(0.45)
+        self.rack.begin_palette_drag(self.key)
 
 
 class Rack(Gtk.Window):
@@ -475,16 +495,19 @@ class Rack(Gtk.Window):
         self.mine_list.get_style_context().add_class("xl-rack-list")
         self.mine_list.set_sort_func(self.mine_order)
         self.mine_list.get_accessible().set_name(_("My Palettes"))
-        self.mine_list.drag_dest_set(0, [Gtk.TargetEntry.new(PALETTE_TARGET, Gtk.TargetFlags.SAME_APP, 0)],
-                                     Gdk.DragAction.MOVE)
-        self.mine_list.connect("drag-motion", self.on_mine_motion)
-        self.mine_list.connect("drag-leave", lambda *_a: self.show_drop_place(None))
-        self.mine_list.connect("drag-drop", self.on_mine_drop)
-        self.mine_list.connect("drag-data-received", self.on_mine_data)
-        self.drop_place = None      # (row, "before" or "after") while a palette is dragged over the list
         mine.pack_start(self.mine_list, False, False, 0)
         self.mine_scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
         self.mine_scroller.add(mine)
+        # A palette dragged by its handle: the others make way as it moves, and the list scrolls near its ends
+        self.mine_scroller.drag_dest_set(0, [Gtk.TargetEntry.new(PALETTE_TARGET, Gtk.TargetFlags.SAME_APP, 0)],
+                                         Gdk.DragAction.MOVE)
+        self.mine_scroller.connect("drag-motion", self.on_mine_motion)
+        self.mine_scroller.connect("drag-leave", lambda *_a: self.set_scrolling(None))
+        self.mine_scroller.connect("drag-drop", self.on_mine_drop)
+        self.mine_scroller.connect("drag-data-received", self.on_mine_data)
+        self.dragging = None        # the key of the palette being dragged by its handle
+        self.pointer_y = None       # where it is, in the scroller, while the list scrolls by itself
+        self.scrolling = None
         self.stack.add_titled(self.mine_scroller, MINE, _("My Palettes"))
 
         # The Extended Library: every built-in palette, in two columns, with a search
@@ -687,48 +710,96 @@ class Rack(Gtk.Window):
 
     # --- dragging a palette to a new place in My Palettes
 
-    def drop_at(self, y):
-        """Where a palette dropped at y goes: (the row it lands by, "before" or "after")."""
-        row = self.mine_list.get_row_at_y(int(y))
-        if row is None:
-            rows = sorted(self.mine_rows.values(), key=lambda r: self.mine_index[r.key])
-            return (rows[-1], "after") if rows else None
-        allocation = row.get_allocation()
-        return (row, "before" if y < allocation.y + allocation.height / 2 else "after")
+    def preview_order(self):
+        return sorted(self.mine_index, key=self.mine_index.get)
 
-    def show_drop_place(self, place):
-        if place == self.drop_place:
+    def begin_palette_drag(self, key):
+        self.dragging = key
+
+    def end_palette_drag(self):
+        """After a drop, or a drag let go elsewhere: then the palettes go back where they were."""
+        self.set_scrolling(None)
+        if self.dragging is not None:
+            self.dragging = None
+            self.mine_index = {key: i for i, key in enumerate(self.window.my_palettes())}
+            self.mine_list.invalidate_sort()
+
+    def make_way(self, y):
+        """Moves the dragged palette to where the pointer is, at y in the list: the one it passes moves
+        aside once the pointer is past its middle."""
+        row = self.mine_list.get_row_at_y(int(y))
+        if self.dragging is None or row is None or row.key == self.dragging:
             return
-        if self.drop_place:
-            self.drop_place[0].get_style_context().remove_class("xl-drop-" + self.drop_place[1])
-        self.drop_place = place
-        if place:
-            place[0].get_style_context().add_class("xl-drop-" + place[1])
+        order = self.preview_order()
+        here, there = order.index(self.dragging), order.index(row.key)
+        allocation = row.get_allocation()
+        middle = allocation.y + allocation.height / 2
+        if (there < here and y < middle) or (there > here and y > middle):
+            order.remove(self.dragging)
+            order.insert(order.index(row.key) + (1 if there > here else 0), self.dragging)
+            self.mine_index = {key: i for i, key in enumerate(order)}
+            self.mine_list.invalidate_sort()
+
+    def pointer_moved(self, y):
+        """y in the scroller: the palettes make way, and near the top or bottom the list scrolls."""
+        self.pointer_y = y
+        _x, list_y = self.mine_scroller.translate_coordinates(self.mine_list, 0, int(y))
+        self.make_way(list_y)
+        edge = min(56, self.mine_scroller.get_allocated_height() / 4)
+        height = self.mine_scroller.get_allocated_height()
+        if y < edge:
+            self.set_scrolling(-(edge - y) / edge)
+        elif y > height - edge:
+            self.set_scrolling((y - (height - edge)) / edge)
+        else:
+            self.set_scrolling(None)
+
+    def set_scrolling(self, speed):
+        """Scrolls the list by itself while a palette is held near its top or bottom: faster nearer the edge."""
+        self.scroll_speed = speed
+        if speed and self.scrolling is None:
+            self.scrolling = GLib.timeout_add(16, self.on_scroll_tick)
+        elif not speed and self.scrolling is not None:
+            GLib.source_remove(self.scrolling)
+            self.scrolling = None
+
+    def on_scroll_tick(self):
+        adjustment = self.mine_scroller.get_vadjustment()
+        top = adjustment.get_upper() - adjustment.get_page_size()
+        value = min(max(adjustment.get_value() + self.scroll_speed * 18, 0), top)
+        if value != adjustment.get_value():
+            adjustment.set_value(value)
+            if self.pointer_y is not None:
+                _x, list_y = self.mine_scroller.translate_coordinates(self.mine_list, 0, int(self.pointer_y))
+                self.make_way(list_y)
+        return True
 
     def on_mine_motion(self, widget, context, _x, y, time):
-        if widget.drag_dest_find_target(context, None).name() != PALETTE_TARGET:
+        target = dnd.offered(widget, context)
+        if target is None or target.name() != PALETTE_TARGET:
             Gdk.drag_status(context, 0, time)
             return False
-        self.show_drop_place(self.drop_at(y))
+        self.pointer_moved(y)
         Gdk.drag_status(context, Gdk.DragAction.MOVE, time)
         return True
 
     def on_mine_drop(self, widget, context, _x, _y, time):
-        target = widget.drag_dest_find_target(context, None)
-        if target.name() != PALETTE_TARGET:
+        target = dnd.offered(widget, context)
+        if target is None or target.name() != PALETTE_TARGET:
             return False
         widget.drag_get_data(context, target, time)
         return True
 
-    def on_mine_data(self, _widget, context, _x, y, data, _info, time):
+    def on_mine_data(self, _widget, context, _x, _y, data, _info, time):
+        """The drop: the order the palettes made way into is kept."""
+        self.set_scrolling(None)
         key = bytes(data.get_data() or b"").decode("utf-8", "replace")
-        place = self.drop_at(y)
-        self.show_drop_place(None)
-        if key not in self.mine_index or place is None:
+        if key != self.dragging:
             Gtk.drag_finish(context, False, False, time)
             return
-        row, side = place
-        self.window.move_in_mine(key, row.key, after=side == "after")
+        order = self.preview_order()
+        self.dragging = None
+        self.window.set_mine_order(order)
         Gtk.drag_finish(context, True, False, time)
 
     # --- a palette's menu

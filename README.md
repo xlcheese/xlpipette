@@ -11,18 +11,19 @@ button in the title bar.
 
 - Four ways to choose a color: a hue ring and triangle, a hue bar and square, a spectrum, and an OKLCH
   area that shows which colors the screen can't show.
-- Sliders drawn as GIMP draws them: HSV, HSL or OKLCH, then RGB and Alpha.
+- Sliders drawn as GIMP draws them: HSV, HSL or OKLCH, then RGB and Alpha, each with a number box and
+  up and down arrows (Shift: ten steps).
 - The value as Hex, RGB, HSL or OKLCH, in CSS syntax. OKLCH values are written with the fewest digits
   that give back exactly the same color.
 - 99 built-in palettes in collections: Basics (Tango, grays, CSS named colors, web-safe and ISCC–NBS
   colors), The Kitchen (28 of xl-Pipette's own), Linux Mint's Mint-Y and Mint-X accents, Charts
-  (Okabe–Ito, Viridis and friends, colorblind-friendly colors), Retro & Web (old computers and consoles,
-  desktops and web frameworks, from Robert-96/gimp-color-palettes) and ColorBrewer. The Pantry keeps
+  (Okabe–Ito, Viridis and friends, colorblind-friendly colors), ColorBrewer, and Retro & Web (old
+  computers and consoles, desktops and web frameworks, from Robert-96/gimp-color-palettes). The Pantry keeps
   colors for later, and Recent shows your last colors.
 - My Palettes, your bookmarks: the palettes you made and the built-in ones you starred (Tango and Grays to
   start). The button beside the Palette heading shows the palette shown as a strip of its colors; click it
   to choose another from Recent or My Palettes, or search them and the Extended Library by name or color.
-  The star beside the heading adds the palette shown to My Palettes, or takes it out.
+  Palette → In My Palettes adds the palette shown to My Palettes, or takes it out.
 - The Palette Rack (Ctrl+R) has two pages, switched in its title bar. My Palettes is in your order: drag a
   palette by its handle to move it. The Extended Library is every built-in palette, in two columns, with
   a search by name and by color: a word such as blue, pastel or warm, or a code such as #e63946. The
