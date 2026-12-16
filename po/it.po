@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Pipette 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlpipette/issues\n"
-"POT-Creation-Date: 2026-12-16 03:04+0000\n"
+"POT-Creation-Date: 2026-12-16 03:20+0000\n"
 "PO-Revision-Date: 2026-12-15 19:24+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -70,8 +70,8 @@ msgstr "Chiudi il menu"
 msgid "Preferences"
 msgstr "Preferenze"
 
-#: usr/lib/xl-pipette/buffet.py:1293 usr/lib/xl-pipette/window.py:351
-#: usr/lib/xl-pipette/window.py:1038
+#: usr/lib/xl-pipette/buffet.py:1293 usr/lib/xl-pipette/window.py:360
+#: usr/lib/xl-pipette/window.py:1071
 msgid "_Close"
 msgstr "_Chiudi"
 
@@ -623,6 +623,130 @@ msgstr "grigio violaceo"
 msgid "purplish black"
 msgstr "nero violaceo"
 
+#: usr/lib/xl-pipette/library.py:24
+msgid "Summer Rain"
+msgstr "Pioggia d’estate"
+
+#: usr/lib/xl-pipette/library.py:28
+msgid "Cheese Board"
+msgstr "Tagliere di formaggi"
+
+#: usr/lib/xl-pipette/library.py:31
+msgid "Mint Morning"
+msgstr "Mattino alla menta"
+
+#: usr/lib/xl-pipette/library.py:34
+msgid "Night Shift"
+msgstr "Turno di notte"
+
+#: usr/lib/xl-pipette/library.py:37
+msgid "Desert Road"
+msgstr "Strada nel deserto"
+
+#: usr/lib/xl-pipette/library.py:40
+msgid "Berry Jam"
+msgstr "Marmellata di frutti di bosco"
+
+#: usr/lib/xl-pipette/library.py:43
+msgid "Lemon Tart"
+msgstr "Crostata al limone"
+
+#: usr/lib/xl-pipette/library.py:46
+msgid "Espresso"
+msgstr "Espresso"
+
+#: usr/lib/xl-pipette/library.py:49
+msgid "Matcha Latte"
+msgstr "Matcha latte"
+
+#: usr/lib/xl-pipette/library.py:52
+msgid "Tomato Garden"
+msgstr "Orto di pomodori"
+
+#: usr/lib/xl-pipette/library.py:55
+msgid "Blueberry Muffin"
+msgstr "Muffin ai mirtilli"
+
+#: usr/lib/xl-pipette/library.py:58
+msgid "Peach Cobbler"
+msgstr "Cobbler di pesche"
+
+#: usr/lib/xl-pipette/library.py:61
+msgid "Plum Wine"
+msgstr "Vino di prugne"
+
+#: usr/lib/xl-pipette/library.py:64
+msgid "Sea Salt"
+msgstr "Sale marino"
+
+#: usr/lib/xl-pipette/library.py:67
+msgid "Campfire"
+msgstr "Falò"
+
+#: usr/lib/xl-pipette/library.py:70
+msgid "Ice Cream Shop"
+msgstr "Gelateria"
+
+#: usr/lib/xl-pipette/library.py:73
+msgid "Autumn Harvest"
+msgstr "Raccolto d’autunno"
+
+#: usr/lib/xl-pipette/library.py:76
+msgid "Spring Picnic"
+msgstr "Picnic di primavera"
+
+#: usr/lib/xl-pipette/library.py:79
+msgid "Midnight Snack"
+msgstr "Spuntino di mezzanotte"
+
+#: usr/lib/xl-pipette/library.py:82
+msgid "Cotton Candy"
+msgstr "Zucchero filato"
+
+#: usr/lib/xl-pipette/library.py:85
+msgid "Chili Pepper"
+msgstr "Peperoncino"
+
+#: usr/lib/xl-pipette/library.py:88
+msgid "Herb Garden"
+msgstr "Orto di erbe"
+
+#: usr/lib/xl-pipette/library.py:91
+msgid "Butter and Toast"
+msgstr "Burro e pane tostato"
+
+#: usr/lib/xl-pipette/library.py:94
+msgid "Ocean Floor"
+msgstr "Fondale marino"
+
+#: usr/lib/xl-pipette/library.py:97
+msgid "Raspberry Lemonade"
+msgstr "Limonata al lampone"
+
+#: usr/lib/xl-pipette/library.py:100
+msgid "Gingerbread"
+msgstr "Pan di zenzero"
+
+#: usr/lib/xl-pipette/library.py:103
+msgid "Lavender Fields"
+msgstr "Campi di lavanda"
+
+#: usr/lib/xl-pipette/library.py:106
+msgid "Retro Diner"
+msgstr "Tavola calda rétro"
+
+#: usr/lib/xl-pipette/library.py:112
+msgid "Mint-Y Accents"
+msgstr "Accenti Mint-Y"
+
+#: usr/lib/xl-pipette/library.py:116
+msgid "Mint-X Accents"
+msgstr "Accenti Mint-X"
+
+#: usr/lib/xl-pipette/library.py:126
+msgid "15 Colorblind-Friendly Colors"
+msgstr "15 colori adatti ai daltonici"
+
 #: usr/lib/xl-pipette/menus.py:33
 msgid "_Color"
 msgstr "_Colore"
@@ -667,7 +791,7 @@ msgstr "_Tavolozza"
 msgid "_New Palette…"
 msgstr "_Nuova tavolozza…"
 
-#: usr/lib/xl-pipette/menus.py:46 usr/lib/xl-pipette/window.py:919
+#: usr/lib/xl-pipette/menus.py:46 usr/lib/xl-pipette/window.py:952
 msgid "_Duplicate"
 msgstr "_Duplica"
 
@@ -771,20 +895,52 @@ msgstr "I_nformazioni su xl-Pipette"
 msgid "Menu (F10)"
 msgstr "Menu (F10)"
 
-#: usr/lib/xl-pipette/palettes.py:29
+#: usr/lib/xl-pipette/palettes.py:47
 msgid "Tango"
 msgstr "Tango"
 
-#: usr/lib/xl-pipette/palettes.py:30
+#: usr/lib/xl-pipette/palettes.py:47
 msgid "Grays"
 msgstr "Grigi"
 
-#: usr/lib/xl-pipette/palettes.py:245
+#: usr/lib/xl-pipette/palettes.py:48
+msgid "CSS Named Colors"
+msgstr "Colori con nome CSS"
+
+#: usr/lib/xl-pipette/palettes.py:48
+msgid "Web Safe"
+msgstr "Colori web sicuri"
+
+#: usr/lib/xl-pipette/palettes.py:49
+msgid "ISCC–NBS Colors"
+msgstr "Colori ISCC–NBS"
+
+#: usr/lib/xl-pipette/palettes.py:50
+msgid "Basics"
+msgstr "Essenziali"
+
+#: usr/lib/xl-pipette/palettes.py:50
+msgid "The Kitchen"
+msgstr "La cucina"
+
+#: usr/lib/xl-pipette/palettes.py:50
+msgid "Linux Mint"
+msgstr "Linux Mint"
+
+#: usr/lib/xl-pipette/palettes.py:51
+msgid "Charts"
+msgstr "Grafici"
+
+#: usr/lib/xl-pipette/palettes.py:52
+msgid "Retro & Web"
+msgstr "Rétro e web"
+
+#: usr/lib/xl-pipette/palettes.py:280
 msgid "This isn't a GIMP palette: its first line isn't \"GIMP Palette\"."
 msgstr ""
 "Questa non è una tavolozza GIMP: la sua prima riga non è «GIMP Palette»."
 
-#: usr/lib/xl-pipette/palettes.py:265
+#: usr/lib/xl-pipette/palettes.py:300
 msgid "This GIMP palette has no colors in it."
 msgstr "Questa tavolozza GIMP non contiene colori."
 
@@ -812,7 +968,7 @@ msgstr "Mostrata"
 msgid "The palette shown in the picker"
 msgstr "La tavolozza mostrata nel selettore"
 
-#: usr/lib/xl-pipette/rack.py:304
+#: usr/lib/xl-pipette/rack.py:304 usr/lib/xl-pipette/window.py:559
 #, python-format
 msgid "%d color"
 msgid_plural "%d colors"
@@ -919,21 +1075,21 @@ msgstr "Blu"
 msgid "Alpha"
 msgstr "Alfa"
 
-#: usr/lib/xl-pipette/swatches.py:288
+#: usr/lib/xl-pipette/swatches.py:321
 msgid "Empty: click to keep the current color here, or drop a color on it"
 msgstr ""
 "Vuoto: fai clic per tenere qui il colore attuale o rilasciaci sopra un colore"
 
-#: usr/lib/xl-pipette/swatches.py:417
+#: usr/lib/xl-pipette/swatches.py:451
 #, python-format
 msgid "Previous color, %s: click to go back, or drag it"
 msgstr "Colore precedente, %s: fai clic per tornarci o trascinalo"
 
-#: usr/lib/xl-pipette/swatches.py:419
+#: usr/lib/xl-pipette/swatches.py:453
 msgid "Outside sRGB: shown as the nearest color"
 msgstr "Fuori da sRGB: mostrato come il colore più vicino"
 
-#: usr/lib/xl-pipette/swatches.py:421
+#: usr/lib/xl-pipette/swatches.py:455
 #, python-format
 msgid "Current color, %s: drag it to keep it, or drop a color here"
 msgstr "Colore attuale, %s: trascinalo per tenerlo o rilascia qui un colore"
@@ -1100,7 +1256,7 @@ msgstr ""
 msgid "Color value"
 msgstr "Valore del colore"
 
-#: usr/lib/xl-pipette/window.py:236 usr/lib/xl-pipette/window.py:355
+#: usr/lib/xl-pipette/window.py:236 usr/lib/xl-pipette/window.py:364
 msgid "Copy the value (Ctrl+C)"
 msgstr "Copia il valore (Ctrl+C)"
 
@@ -1124,7 +1280,7 @@ msgstr ""
 "Il colore in parole semplici, secondo il sistema ISCC–NBS di designazione "
 "dei colori: 267 nomi fatti di poche parole semplici"
 
-#: usr/lib/xl-pipette/window.py:263 usr/lib/xl-pipette/window.py:332
+#: usr/lib/xl-pipette/window.py:263 usr/lib/xl-pipette/window.py:341
 msgid "Recent"
 msgstr "Recenti"
 
@@ -1133,335 +1289,335 @@ msgstr "Recenti"
 msgid "Show the %s sliders"
 msgstr "Mostra i cursori %s"
 
-#: usr/lib/xl-pipette/window.py:296 usr/lib/xl-pipette/window.py:311
+#: usr/lib/xl-pipette/window.py:296 usr/lib/xl-pipette/window.py:320
 msgid "Palette"
 msgstr "Tavolozza"
 
-#: usr/lib/xl-pipette/window.py:301
+#: usr/lib/xl-pipette/window.py:307
 msgid "The palette shown"
 msgstr "La tavolozza mostrata"
 
-#: usr/lib/xl-pipette/window.py:305
+#: usr/lib/xl-pipette/window.py:314
 msgid "Palette Rack: see all your palettes (Ctrl+R)"
 msgstr "Scaffale delle tavolozze: vedi tutte le tue tavolozze (Ctrl+R)"
 
-#: usr/lib/xl-pipette/window.py:323 usr/lib/xl-pipette/window.py:326
+#: usr/lib/xl-pipette/window.py:332 usr/lib/xl-pipette/window.py:335
 msgid "Pantry"
 msgstr "Dispensa"
 
-#: usr/lib/xl-pipette/window.py:324
+#: usr/lib/xl-pipette/window.py:333
 msgid "Pantry: colors you keep for later"
 msgstr "Dispensa: i colori che tieni per dopo"
 
-#: usr/lib/xl-pipette/window.py:341 usr/lib/xl-pipette/window.py:948
-#: usr/lib/xl-pipette/window.py:972 usr/lib/xl-pipette/window.py:994
+#: usr/lib/xl-pipette/window.py:350 usr/lib/xl-pipette/window.py:981
+#: usr/lib/xl-pipette/window.py:1005 usr/lib/xl-pipette/window.py:1027
 msgid "_Cancel"
 msgstr "_Annulla"
 
-#: usr/lib/xl-pipette/window.py:343
+#: usr/lib/xl-pipette/window.py:352
 msgid "_Select"
 msgstr "_Seleziona"
 
-#: usr/lib/xl-pipette/window.py:353
+#: usr/lib/xl-pipette/window.py:362
 msgid "C_opy"
 msgstr "C_opia"
 
-#: usr/lib/xl-pipette/window.py:410
+#: usr/lib/xl-pipette/window.py:419
 #, python-format
 msgid "close to %s"
 msgstr "vicino a %s"
 
-#: usr/lib/xl-pipette/window.py:536
+#: usr/lib/xl-pipette/window.py:552
 msgid "New palette…"
 msgstr "Nuova tavolozza…"
 
-#: usr/lib/xl-pipette/window.py:537
+#: usr/lib/xl-pipette/window.py:553
 msgid "Import a GIMP palette…"
 msgstr "Importa una tavolozza GIMP…"
 
-#: usr/lib/xl-pipette/window.py:618
+#: usr/lib/xl-pipette/window.py:651
 #, python-format
 msgid "Undo: %s (Ctrl+Z)"
 msgstr "Annulla: %s (Ctrl+Z)"
 
-#: usr/lib/xl-pipette/window.py:619
+#: usr/lib/xl-pipette/window.py:652
 msgid "Undo (Ctrl+Z)"
 msgstr "Annulla (Ctrl+Z)"
 
-#: usr/lib/xl-pipette/window.py:620
+#: usr/lib/xl-pipette/window.py:653
 #, python-format
 msgid "Redo: %s (Ctrl+Shift+Z)"
 msgstr "Ripeti: %s (Ctrl+Maiusc+Z)"
 
-#: usr/lib/xl-pipette/window.py:621
+#: usr/lib/xl-pipette/window.py:654
 msgid "Redo (Ctrl+Shift+Z)"
 msgstr "Ripeti (Ctrl+Maiusc+Z)"
 
-#: usr/lib/xl-pipette/window.py:627 usr/lib/xl-pipette/window.py:639
-#: usr/lib/xl-pipette/window.py:655 usr/lib/xl-pipette/window.py:658
-#: usr/lib/xl-pipette/window.py:733 usr/lib/xl-pipette/window.py:765
-#: usr/lib/xl-pipette/window.py:791
+#: usr/lib/xl-pipette/window.py:660 usr/lib/xl-pipette/window.py:672
+#: usr/lib/xl-pipette/window.py:688 usr/lib/xl-pipette/window.py:691
+#: usr/lib/xl-pipette/window.py:766 usr/lib/xl-pipette/window.py:798
+#: usr/lib/xl-pipette/window.py:824
 msgid "Keep a color"
 msgstr "Tieni un colore"
 
-#: usr/lib/xl-pipette/window.py:639 usr/lib/xl-pipette/window.py:732
+#: usr/lib/xl-pipette/window.py:672 usr/lib/xl-pipette/window.py:765
 msgid "Replace a color"
 msgstr "Sostituisci un colore"
 
-#: usr/lib/xl-pipette/window.py:644 usr/lib/xl-pipette/window.py:646
-#: usr/lib/xl-pipette/window.py:665 usr/lib/xl-pipette/window.py:780
+#: usr/lib/xl-pipette/window.py:677 usr/lib/xl-pipette/window.py:679
+#: usr/lib/xl-pipette/window.py:698 usr/lib/xl-pipette/window.py:813
 msgid "Move a color"
 msgstr "Sposta un colore"
 
-#: usr/lib/xl-pipette/window.py:673
+#: usr/lib/xl-pipette/window.py:706
 msgid "Sort by hue"
 msgstr "Ordina per tonalità"
 
-#: usr/lib/xl-pipette/window.py:673
+#: usr/lib/xl-pipette/window.py:706
 msgid "Sort by lightness"
 msgstr "Ordina per luminosità"
 
-#: usr/lib/xl-pipette/window.py:673
+#: usr/lib/xl-pipette/window.py:706
 msgid "Sort by chroma"
 msgstr "Ordina per croma"
 
-#: usr/lib/xl-pipette/window.py:674
+#: usr/lib/xl-pipette/window.py:707
 msgid "Reverse the order"
 msgstr "Inverti l'ordine"
 
-#: usr/lib/xl-pipette/window.py:680
+#: usr/lib/xl-pipette/window.py:713
 #, python-format
 msgid "%s (sorted)"
 msgstr "%s (ordinata)"
 
-#: usr/lib/xl-pipette/window.py:686
+#: usr/lib/xl-pipette/window.py:719
 msgid "Remove a slot"
 msgstr "Rimuovi una casella"
 
-#: usr/lib/xl-pipette/window.py:723 usr/lib/xl-pipette/window.py:743
-#: usr/lib/xl-pipette/window.py:754
+#: usr/lib/xl-pipette/window.py:756 usr/lib/xl-pipette/window.py:776
+#: usr/lib/xl-pipette/window.py:787
 msgid "_Use This Color"
 msgstr "_Usa questo colore"
 
-#: usr/lib/xl-pipette/window.py:724 usr/lib/xl-pipette/window.py:744
-#: usr/lib/xl-pipette/window.py:755
+#: usr/lib/xl-pipette/window.py:757 usr/lib/xl-pipette/window.py:777
+#: usr/lib/xl-pipette/window.py:788
 msgid "_Copy Its Value"
 msgstr "_Copia il suo valore"
 
-#: usr/lib/xl-pipette/window.py:725 usr/lib/xl-pipette/window.py:745
+#: usr/lib/xl-pipette/window.py:758 usr/lib/xl-pipette/window.py:778
 msgid "_Keep in the Pantry"
 msgstr "_Metti nella dispensa"
 
-#: usr/lib/xl-pipette/window.py:727
+#: usr/lib/xl-pipette/window.py:760
 msgid "_Make an Editable Copy"
 msgstr "Fai una copia _modificabile"
 
-#: usr/lib/xl-pipette/window.py:731 usr/lib/xl-pipette/window.py:751
+#: usr/lib/xl-pipette/window.py:764 usr/lib/xl-pipette/window.py:784
 msgid "_Replace with Current Color"
 msgstr "_Sostituisci con il colore attuale"
 
-#: usr/lib/xl-pipette/window.py:731 usr/lib/xl-pipette/window.py:751
+#: usr/lib/xl-pipette/window.py:764 usr/lib/xl-pipette/window.py:784
 msgid "_Keep the Current Color Here"
 msgstr "_Metti qui il colore attuale"
 
-#: usr/lib/xl-pipette/window.py:735 usr/lib/xl-pipette/window.py:758
+#: usr/lib/xl-pipette/window.py:768 usr/lib/xl-pipette/window.py:791
 msgid "C_lear"
 msgstr "S_vuota"
 
-#: usr/lib/xl-pipette/window.py:735 usr/lib/xl-pipette/window.py:765
+#: usr/lib/xl-pipette/window.py:768 usr/lib/xl-pipette/window.py:798
 msgid "Clear a color"
 msgstr "Svuota un colore"
 
-#: usr/lib/xl-pipette/window.py:736
+#: usr/lib/xl-pipette/window.py:769
 msgid "_Remove Slot"
 msgstr "_Rimuovi la casella"
 
-#: usr/lib/xl-pipette/window.py:747
+#: usr/lib/xl-pipette/window.py:780
 msgid "_Forget"
 msgstr "_Dimentica"
 
-#: usr/lib/xl-pipette/window.py:822
+#: usr/lib/xl-pipette/window.py:855
 msgid "Clear the Pantry"
 msgstr "Svuota la dispensa"
 
-#: usr/lib/xl-pipette/window.py:913
+#: usr/lib/xl-pipette/window.py:946
 msgid "New Palette"
 msgstr "Nuova tavolozza"
 
-#: usr/lib/xl-pipette/window.py:913
+#: usr/lib/xl-pipette/window.py:946
 msgid "Name of the new palette:"
 msgstr "Nome della nuova tavolozza:"
 
-#: usr/lib/xl-pipette/window.py:913
+#: usr/lib/xl-pipette/window.py:946
 msgid "My palette"
 msgstr "La mia tavolozza"
 
-#: usr/lib/xl-pipette/window.py:913
+#: usr/lib/xl-pipette/window.py:946
 msgid "C_reate"
 msgstr "C_rea"
 
-#: usr/lib/xl-pipette/window.py:915
+#: usr/lib/xl-pipette/window.py:948
 msgid "New palette"
 msgstr "Nuova tavolozza"
 
-#: usr/lib/xl-pipette/window.py:918
+#: usr/lib/xl-pipette/window.py:951
 msgid "Duplicate Palette"
 msgstr "Duplica la tavolozza"
 
-#: usr/lib/xl-pipette/window.py:918
+#: usr/lib/xl-pipette/window.py:951
 msgid "Name of the copy:"
 msgstr "Nome della copia:"
 
-#: usr/lib/xl-pipette/window.py:919
+#: usr/lib/xl-pipette/window.py:952
 #, python-format
 msgid "%s (copy)"
 msgstr "%s (copia)"
 
-#: usr/lib/xl-pipette/window.py:921
+#: usr/lib/xl-pipette/window.py:954
 msgid "Duplicate a palette"
 msgstr "Duplica una tavolozza"
 
-#: usr/lib/xl-pipette/window.py:927
+#: usr/lib/xl-pipette/window.py:960
 msgid "Rename Palette"
 msgstr "Rinomina la tavolozza"
 
-#: usr/lib/xl-pipette/window.py:927
+#: usr/lib/xl-pipette/window.py:960
 msgid "New name:"
 msgstr "Nuovo nome:"
 
-#: usr/lib/xl-pipette/window.py:927
+#: usr/lib/xl-pipette/window.py:960
 msgid "_Rename"
 msgstr "_Rinomina"
 
-#: usr/lib/xl-pipette/window.py:929
+#: usr/lib/xl-pipette/window.py:962
 msgid "Rename a palette"
 msgstr "Rinomina una tavolozza"
 
-#: usr/lib/xl-pipette/window.py:943
+#: usr/lib/xl-pipette/window.py:976
 msgid "Delete a palette"
 msgstr "Elimina una tavolozza"
 
-#: usr/lib/xl-pipette/window.py:965
+#: usr/lib/xl-pipette/window.py:998
 msgid "GIMP palettes"
 msgstr "Tavolozze GIMP"
 
-#: usr/lib/xl-pipette/window.py:971
+#: usr/lib/xl-pipette/window.py:1004
 msgid "Import a GIMP Palette"
 msgstr "Importa una tavolozza GIMP"
 
-#: usr/lib/xl-pipette/window.py:972
+#: usr/lib/xl-pipette/window.py:1005
 msgid "_Import"
 msgstr "_Importa"
 
-#: usr/lib/xl-pipette/window.py:986
+#: usr/lib/xl-pipette/window.py:1019
 msgid "Couldn't import the palette"
 msgstr "Impossibile importare la tavolozza"
 
-#: usr/lib/xl-pipette/window.py:988
+#: usr/lib/xl-pipette/window.py:1021
 msgid "Import a palette"
 msgstr "Importa una tavolozza"
 
-#: usr/lib/xl-pipette/window.py:993
+#: usr/lib/xl-pipette/window.py:1026
 msgid "Export the Palette"
 msgstr "Esporta la tavolozza"
 
-#: usr/lib/xl-pipette/window.py:994
+#: usr/lib/xl-pipette/window.py:1027
 msgid "_Export"
 msgstr "_Esporta"
 
-#: usr/lib/xl-pipette/window.py:1009
+#: usr/lib/xl-pipette/window.py:1042
 msgid "Couldn't export the palette"
 msgstr "Impossibile esportare la tavolozza"
 
-#: usr/lib/xl-pipette/window.py:1022
+#: usr/lib/xl-pipette/window.py:1055
 msgid "Copy the value"
 msgstr "Copia il valore"
 
-#: usr/lib/xl-pipette/window.py:1022
+#: usr/lib/xl-pipette/window.py:1055
 msgid "Paste a color"
 msgstr "Incolla un colore"
 
-#: usr/lib/xl-pipette/window.py:1023
+#: usr/lib/xl-pipette/window.py:1056
 msgid "Pick a color from the screen"
 msgstr "Preleva un colore dallo schermo"
 
-#: usr/lib/xl-pipette/window.py:1024
+#: usr/lib/xl-pipette/window.py:1057
 msgid "Write the value as Hex, RGB, HSL or OKLCH"
 msgstr "Scrivi il valore come Hex, RGB, HSL o OKLCH"
 
-#: usr/lib/xl-pipette/window.py:1025
+#: usr/lib/xl-pipette/window.py:1058
 msgid "Triangle, Square, Spectrum or OKLCH area"
 msgstr "Area triangolo, quadrato, spettro o OKLCH"
 
-#: usr/lib/xl-pipette/window.py:1026
+#: usr/lib/xl-pipette/window.py:1059
 msgid "Move the marker in the color area"
 msgstr "Sposta l'indicatore nell'area del colore"
 
-#: usr/lib/xl-pipette/window.py:1026
+#: usr/lib/xl-pipette/window.py:1059
 msgid "Arrow keys"
 msgstr "Frecce"
 
-#: usr/lib/xl-pipette/window.py:1027
+#: usr/lib/xl-pipette/window.py:1060
 msgid "Move it ten times as far"
 msgstr "Spostalo dieci volte di più"
 
-#: usr/lib/xl-pipette/window.py:1027
+#: usr/lib/xl-pipette/window.py:1060
 msgid "Shift+Arrow keys"
 msgstr "Maiusc+frecce"
 
-#: usr/lib/xl-pipette/window.py:1028
+#: usr/lib/xl-pipette/window.py:1061
 msgid "Change a slider"
 msgstr "Cambia un cursore"
 
-#: usr/lib/xl-pipette/window.py:1028
+#: usr/lib/xl-pipette/window.py:1061
 msgid "Arrow keys, or scroll"
 msgstr "Frecce, o la rotellina"
 
-#: usr/lib/xl-pipette/window.py:1029
+#: usr/lib/xl-pipette/window.py:1062
 msgid "Use a swatch"
 msgstr "Usa un campione"
 
-#: usr/lib/xl-pipette/window.py:1029
+#: usr/lib/xl-pipette/window.py:1062
 msgid "Enter or Space"
 msgstr "Invio o Spazio"
 
-#: usr/lib/xl-pipette/window.py:1030
+#: usr/lib/xl-pipette/window.py:1063
 msgid "A swatch's menu"
 msgstr "Il menu di un campione"
 
-#: usr/lib/xl-pipette/window.py:1030
+#: usr/lib/xl-pipette/window.py:1063
 msgid "Menu key or Shift+F10"
 msgstr "Tasto Menu o Maiusc+F10"
 
-#: usr/lib/xl-pipette/window.py:1031
+#: usr/lib/xl-pipette/window.py:1064
 msgid "Copy a dragged color instead of moving it"
 msgstr "Copiare un colore trascinato invece di spostarlo"
 
-#: usr/lib/xl-pipette/window.py:1031
+#: usr/lib/xl-pipette/window.py:1064
 msgid "Ctrl while dropping"
 msgstr "Ctrl mentre si rilascia"
 
-#: usr/lib/xl-pipette/window.py:1032
+#: usr/lib/xl-pipette/window.py:1065
 msgid "Undo or redo a change to the palettes"
 msgstr "Annullare o ripetere una modifica alle tavolozze"
 
-#: usr/lib/xl-pipette/window.py:1033
+#: usr/lib/xl-pipette/window.py:1066
 msgid "Open or close the Palette Rack"
 msgstr "Aprire o chiudere lo scaffale delle tavolozze"
 
-#: usr/lib/xl-pipette/window.py:1034
+#: usr/lib/xl-pipette/window.py:1067
 msgid "Find a palette in the Rack"
 msgstr "Trovare una tavolozza nello scaffale"
 
-#: usr/lib/xl-pipette/window.py:1035
+#: usr/lib/xl-pipette/window.py:1068
 msgid "Open the menu"
 msgstr "Apri il menu"
 
-#: usr/lib/xl-pipette/window.py:1037
+#: usr/lib/xl-pipette/window.py:1070
 msgid "Keyboard Shortcuts"
 msgstr "Scorciatoie da tastiera"
 
-#: usr/lib/xl-pipette/window.py:1052
+#: usr/lib/xl-pipette/window.py:1085
 msgid ""
 "OKLCH describes a color the way people see it, with three numbers:\n"
 "\n"
@@ -1500,20 +1656,20 @@ msgstr ""
 "ad ampia gamma (Display P3) e oklch() nei CSS possono usare il croma "
 "richiesto."
 
-#: usr/lib/xl-pipette/window.py:1065
+#: usr/lib/xl-pipette/window.py:1098
 msgid "What Is OKLCH?"
 msgstr "Che cos'è OKLCH?"
 
-#: usr/lib/xl-pipette/window.py:1076
+#: usr/lib/xl-pipette/window.py:1109
 #: data/io.github.xlcheese.XlPipette.desktop.in:6
 msgid "Pick colors from anywhere on the screen, and keep them in palettes"
 msgstr "Preleva colori da qualsiasi punto dello schermo e tienili in tavolozze"
 
-#: usr/lib/xl-pipette/window.py:1079
+#: usr/lib/xl-pipette/window.py:1112
 msgid "translator-credits"
 msgstr ""
 
-#: usr/lib/xl-pipette/window.py:1082
+#: usr/lib/xl-pipette/window.py:1115
 msgid "Thanks"
 msgstr "Ringraziamenti"
 

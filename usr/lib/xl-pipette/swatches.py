@@ -64,12 +64,19 @@ class SwatchGrid(Gtk.DrawingArea):
     on_use(index, color): a color was clicked. on_empty(index): an empty slot was clicked.
     on_menu(index, event): a right-click (event may be None, from the keyboard).
     on_drop(index, color, moved_from): a color was dropped on a slot, from another app or another grid
-    (moved_from is None), or from a slot of this grid (moved_from is that slot's index)."""
+    (moved_from is None), or from a slot of this grid (moved_from is that slot's index).
+
+    fit_rows: the grid keeps the size of that many rows of cells, and when more colors than that are
+    shown, the cells get smaller and the rows longer, so that all of them fit (down to MIN_CELL)."""
+
+    MIN_CELL = 6
 
     def __init__(self, columns, cell=34, gap=4, name="", on_use=None, on_empty=None, on_menu=None, blanks=False,
-                 on_drop=None):
+                 on_drop=None, fit_rows=None):
         super().__init__(can_focus=True, has_tooltip=True, halign=Gtk.Align.START)
         self.columns, self.cell, self.gap = columns, cell, gap
+        self.fit_rows = fit_rows
+        self.layout = (columns, cell, cell, gap)   # as laid out: columns, cell width and height, gap
         self.on_use, self.on_empty, self.on_menu, self.on_drop = on_use, on_empty, on_menu, on_drop
         self.colors = []
         self.editable = False
@@ -144,13 +151,37 @@ class SwatchGrid(Gtk.DrawingArea):
 
     def resize(self):
         count = max(len(self.shown()), 1)
-        rows = -(-count // self.columns)
-        width = self.columns * self.cell + (self.columns - 1) * self.gap
-        self.set_size_request(width + 2, rows * self.cell + (rows - 1) * self.gap + 2)
+        self.layout = self.fit(count)
+        columns, width, height, gap = self.layout
+        rows = -(-count // columns)
+        self.set_size_request(round(columns * width + (columns - 1) * gap) + 2,
+                              round(rows * height + (rows - 1) * gap) + 2)
+
+    def fit(self, count):
+        """(columns, cell width, cell height, gap) for count cells."""
+        if not self.fit_rows or count <= self.columns * self.fit_rows:
+            return self.columns, self.cell, self.cell, self.gap
+        box_w = self.columns * self.cell + (self.columns - 1) * self.gap
+        box_h = self.fit_rows * self.cell + (self.fit_rows - 1) * self.gap
+        for size in range(self.cell - 1, self.MIN_CELL - 1, -1):
+            gap = max(1, round(self.gap * size / self.cell))
+            columns = (box_w + gap) // (size + gap)
+            rows = -(-count // columns)
+            if rows * (size + gap) - gap <= box_h:
+                # the biggest square cells that fit, then stretched a little to fill the box
+                return (columns, (box_w - (columns - 1) * gap) / columns,
+                        (box_h - (rows - 1) * gap) / rows, gap)
+        gap = 1
+        columns = (box_w + gap) // (self.MIN_CELL + gap)
+        return columns, (box_w - (columns - 1) * gap) / columns, self.MIN_CELL, gap   # too many: it scrolls
 
     def cell_rect(self, position):
-        row, col = divmod(position, self.columns)
-        return (1 + col * (self.cell + self.gap), 1 + row * (self.cell + self.gap), self.cell, self.cell)
+        columns, width, height, gap = self.layout
+        row, col = divmod(position, columns)
+        if width == int(width) and height == int(height):
+            return (1 + col * (width + gap), 1 + row * (height + gap), width, height)
+        x, y = round(1 + col * (width + gap)), round(1 + row * (height + gap))
+        return (x, y, round(1 + (col + 1) * (width + gap) - gap) - x, round(1 + (row + 1) * (height + gap) - gap) - y)
 
     def index_at(self, x, y):
         shown = self.shown()
@@ -176,18 +207,20 @@ class SwatchGrid(Gtk.DrawingArea):
     def on_draw(self, _widget, cr):
         style = self.get_style_context()
         fg = style.get_color(self.get_state_flags())
+        small = min(self.layout[1], self.layout[2])
+        radius = min(4, small / 4)
         for position, index in enumerate(self.shown()):
             x, y, w, h = self.cell_rect(position)
             color = self.colors[index]
             if color is None and not self.editable:
-                rounded(cr, x + 0.5, y + 0.5, w - 1, h - 1, 4)
+                rounded(cr, x + 0.5, y + 0.5, w - 1, h - 1, radius)
                 cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.15)
                 cr.set_line_width(1)
                 cr.set_dash([3, 2])
                 cr.stroke()
                 cr.set_dash([])
             elif color is None:
-                rounded(cr, x + 0.5, y + 0.5, w - 1, h - 1, 4)
+                rounded(cr, x + 0.5, y + 0.5, w - 1, h - 1, radius)
                 cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.35 if index == self.hover else 0.2)
                 cr.set_line_width(1)
                 cr.set_dash([3, 2])
@@ -195,33 +228,33 @@ class SwatchGrid(Gtk.DrawingArea):
                 cr.set_dash([])
                 cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.55 if index == self.hover else 0.35)
                 cr.set_line_width(1.5)
-                cx, cy = x + w / 2, y + h / 2
-                cr.move_to(cx - 5, cy)
-                cr.line_to(cx + 5, cy)
-                cr.move_to(cx, cy - 5)
-                cr.line_to(cx, cy + 5)
+                cx, cy, arm = x + w / 2, y + h / 2, min(5, small / 4)
+                cr.move_to(cx - arm, cy)
+                cr.line_to(cx + arm, cy)
+                cr.move_to(cx, cy - arm)
+                cr.line_to(cx, cy + arm)
                 cr.stroke()
             else:
                 rgb = rgb_of_hex(color)
-                rounded(cr, x, y, w, h, 4)
+                rounded(cr, x, y, w, h, radius)
                 cr.set_source_rgb(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255)
                 cr.fill()
-                rounded(cr, x + 0.5, y + 0.5, w - 1, h - 1, 4)
+                rounded(cr, x + 0.5, y + 0.5, w - 1, h - 1, radius)
                 cr.set_source_rgba(0, 0, 0, 0.18)
                 cr.set_line_width(1)
                 cr.stroke()
-                if index == self.hover:
-                    rounded(cr, x + 1.5, y + 1.5, w - 3, h - 3, 3)
+                if index == self.hover and small >= 10:
+                    rounded(cr, x + 1.5, y + 1.5, w - 3, h - 3, min(3, radius))
                     cr.set_source_rgba(1, 1, 1, 0.6)
                     cr.stroke()
                 if self.current and color.lower() == self.current.lower():
                     ink = (0, 0, 0) if sum(c * k for c, k in zip(rgb, (0.299, 0.587, 0.114))) > 140 else (1, 1, 1)
-                    cr.arc(x + w / 2, y + h / 2, 4, 0, 2 * math.pi)
+                    cr.arc(x + w / 2, y + h / 2, min(4, small / 4), 0, 2 * math.pi)
                     cr.set_source_rgb(*ink)
                     cr.fill()
             if index == self.drop_index:
                 found, accent = style.lookup_color("theme_selected_bg_color")
-                rounded(cr, x - 1, y - 1, w + 2, h + 2, 5)
+                rounded(cr, x - 1, y - 1, w + 2, h + 2, radius + 1)
                 cr.set_source_rgb(*((accent.red, accent.green, accent.blue) if found else (0.2, 0.4, 0.8)))
                 cr.set_line_width(3)
                 cr.stroke()
@@ -301,7 +334,8 @@ class SwatchGrid(Gtk.DrawingArea):
         if not shown:
             return False
         position = shown.index(self.focus_index) if self.focus_index in shown else 0
-        moves = {Gdk.KEY_Left: -1, Gdk.KEY_Right: 1, Gdk.KEY_Up: -self.columns, Gdk.KEY_Down: self.columns}
+        columns = self.layout[0]
+        moves = {Gdk.KEY_Left: -1, Gdk.KEY_Right: 1, Gdk.KEY_Up: -columns, Gdk.KEY_Down: columns}
         if event.keyval in moves:
             target = position + moves[event.keyval]
             if not 0 <= target < len(shown):

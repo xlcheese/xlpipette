@@ -17,6 +17,7 @@ if DISPLAY:
     import colors
     import config
     import eyedropper
+    import palettes
     import window
 
 
@@ -39,6 +40,43 @@ class Window(unittest.TestCase):
         # each test starts from fresh settings and palettes
         for name in os.listdir(config.CONFIG_DIR) if os.path.isdir(config.CONFIG_DIR) else ():
             os.remove(os.path.join(config.CONFIG_DIR, name))
+
+    def test_palette_list_finds_a_palette_in_a_collection(self):
+        w = self.window
+        w.set_palette("materialize-css")
+        self.assertEqual(w.palette_combo.get_active_id(), "materialize-css")
+        self.assertEqual(w.count_label.get_text(), "256 colors")
+        w.choose_in_combo("group:Charts")     # a collection's own row puts the palette back
+        settle()
+        self.assertEqual(w.palette_id, "materialize-css")
+        self.assertEqual(w.palette_combo.get_active_id(), "materialize-css")
+
+    def test_long_palette_fits_in_four_rows(self):
+        w = self.window
+        w.set_palette("tango")
+        settle()
+        grid = w.palette_grid
+        width, height = grid.get_size_request()
+        self.assertEqual(grid.layout[0], 9)
+        for key in ("materialize-css", "iscc-nbs", "bootstrap"):
+            w.set_palette(key)
+            columns, cell_w, cell_h, _gap = grid.layout
+            self.assertGreater(columns, 9, key)
+            self.assertGreaterEqual(min(cell_w, cell_h), grid.MIN_CELL, key)
+            self.assertEqual(grid.get_size_request(), (width, height), key)    # all of it, in the same room
+            count = len(palettes.BUILT_IN[key][1])
+            last = grid.cell_rect(count - 1)
+            self.assertLessEqual(last[1] + last[3], height, key)
+            self.assertEqual(grid.index_at(last[0] + 1, last[1] + 1), count - 1)
+
+    def test_sorting_a_library_palette_makes_a_copy(self):
+        w = self.window
+        w.set_palette("nes")
+        w.sort_palette("nes", "hue")
+        palette = w.store.get(w.palette_id)
+        self.assertFalse(palette.built_in)
+        self.assertEqual(palette.name, "NES (sorted)")
+        self.assertEqual(sorted(c for c in palette.colors if c), sorted(palettes.BUILT_IN["nes"][1]))
 
     def test_value_box_reads_any_format(self):
         w = self.window

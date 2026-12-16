@@ -14,10 +14,16 @@ button in the title bar.
 - Sliders drawn as GIMP draws them: HSV, HSL or OKLCH, then RGB and Alpha.
 - The value as Hex, RGB, HSL or OKLCH, in CSS syntax. OKLCH values are written with the fewest digits
   that give back exactly the same color.
-- The Tango palette, a palette of grays, the Pantry (colors you keep) and your Recent colors.
+- 99 built-in palettes in collections: Basics (Tango, grays, CSS named colors, web-safe and ISCC–NBS
+  colors), The Kitchen (28 of xl-Pipette's own), Linux Mint's Mint-Y and Mint-X accents, Charts
+  (Okabe–Ito, Viridis and friends, colorblind-friendly colors), Retro & Web (old computers and consoles,
+  desktops and web frameworks, from Robert-96/gimp-color-palettes) and ColorBrewer. The Pantry keeps
+  colors for later, and Recent shows your last colors.
+- A palette always takes the same room in the window: a long one gets smaller swatches, so even 256 colors
+  show at once. The number of colors shows beside its name.
 - Palettes of your own, changed in place: click a "+" to keep the current color there, right-click a color
   to replace, clear or remove it. Changes are saved as you go, and Undo and Redo take them back.
-- GIMP palettes (.gpl) can be imported and exported.
+- GIMP palettes (.gpl) of any length can be imported and exported.
 - An eyedropper that works on Cinnamon, MATE and XFCE, on X11 and Wayland, without GNOME's screenshot
   service: the screen is frozen and shown with a magnifier, so you can pick the exact pixel.
 - The color's name: its CSS, Tango or X11 name, or the nearest one ("Close to Steel Blue 3"), judged

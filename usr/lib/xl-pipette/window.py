@@ -29,7 +29,7 @@ import rack
 import sliders
 import swatches
 import tips
-from i18n import _
+from i18n import _, ngettext
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -298,15 +298,19 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
         self.lock.set_no_show_all(True)     # shown only for a built-in palette, whatever show_all() does
         palette_row.pack_start(self.lock, False, False, 0)
+        self.count_label = Gtk.Label(xalign=0)
+        self.count_label.get_style_context().add_class("dim-label")
+        self.count_label.get_style_context().add_class("xl-small")
+        palette_row.pack_start(self.count_label, False, False, 0)
         # Your palettes, then each collection of built-in ones in a submenu: (label, id)
         self.palette_combo = Gtk.ComboBox(model=Gtk.TreeStore(str, str), id_column=1,
                                           tooltip_text=_("The palette shown"))
-        cell = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END, width_chars=14)
+        cell = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END, width_chars=8, max_width_chars=11)
         self.palette_combo.pack_start(cell, True)
         self.palette_combo.add_attribute(cell, "text", 0)
         self.palette_combo.set_row_separator_func(lambda model, it: model[it][1] == "sep")
         self.palette_combo.connect("changed", self.on_palette_chosen)
-        palette_row.pack_end(self.palette_combo, False, False, 0)
+        palette_row.pack_end(self.palette_combo, True, True, 0)
         self.rack_button = icon_button("xl-pipette-rack-symbolic", _("Palette Rack: see all your palettes (Ctrl+R)"))
         self.rack_button.connect("clicked", lambda _b: self.do_action("rack"))
         palette_row.pack_end(self.rack_button, False, False, 0)
@@ -315,8 +319,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
         cell, gap = (34, 4) if self.standard else (24, 3)
         self.palette_grid = swatches.SwatchGrid(palettes.COLUMNS, cell=cell, gap=gap, name=_("Palette"),
                                                 on_use=self.use_swatch, on_empty=self.fill_palette_slot,
-                                                on_menu=self.palette_menu, on_drop=self.palette_drop)
-        # Four rows show; a longer palette scrolls
+                                                on_menu=self.palette_menu, on_drop=self.palette_drop, fit_rows=4)
+        # Four rows' room: a longer palette gets smaller swatches, and only a huge one scrolls
         rows = 4
         height = rows * self.palette_grid.cell + (rows - 1) * self.palette_grid.gap + 2
         scroller = Gtk.ScrolledWindow(min_content_height=height, max_content_height=height,
@@ -550,6 +554,10 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.choose_in_combo(self.palette_id)
         self.syncing = False
 
+    def show_count(self, palette):
+        count = sum(1 for c in palette.colors if c)
+        self.count_label.set_text(ngettext("%d color", "%d colors", count) % count)
+
     def choose_in_combo(self, key):
         """Like set_active_id, which in GTK 3 looks only at the top rows, but finds a palette in a collection."""
         found = []
@@ -580,6 +588,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.palette_grid.set_colors(palette.colors, editable=not palette.built_in)
         self.palette_grid.set_current(self.state.hex.lower())
         self.lock.set_visible(palette.built_in)
+        self.show_count(palette)
         if self.palette_combo.get_active_id() != palette.key:
             self.syncing = True
             self.choose_in_combo(palette.key)

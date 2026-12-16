@@ -18,6 +18,20 @@ class BuiltIn(unittest.TestCase):
         self.assertEqual(palettes.GRAYS[-1], "#ffffff")
         self.assertEqual(len(palettes.GRAYS), 36)
 
+    def test_collections(self):
+        titles = [title for title, _keys in palettes.COLLECTIONS]
+        self.assertEqual(titles[0], "Basics")
+        self.assertIn("Retro & Web", titles)
+        keys = [key for _title, members in palettes.COLLECTIONS for key in members]
+        self.assertEqual(len(keys), len(set(keys)))     # each key is in one collection only
+        self.assertEqual(set(keys), set(palettes.BUILT_IN))
+        for key, (name, colors_) in palettes.BUILT_IN.items():
+            self.assertTrue(name and colors_, key)
+            for color in colors_:
+                self.assertRegex(color, "^#[0-9a-f]{6}$", key)
+        self.assertEqual(len(palettes.BUILT_IN["materialize-css"][1]), 256)
+        self.assertEqual(palettes.COLLECTION_OF["nes"], "Retro & Web")
+
 
 class Store(unittest.TestCase):
 
