@@ -32,7 +32,11 @@ The plain pick comes from Theme Roller (cheeselooks/eyedropper.py); the frozen s
 xl-Screenshot (xlscreenshot/selection.py and cinnamon_service.py), by the same author and under the
 same license. Copied, not shared: xl-Pipette doesn't need either program.
 
-Either way, done("#rrggbb") is called once, or done(None) when cancelled or nothing could pick."""
+Either way, done("#rrggbb") is called once, or done(None) when cancelled or nothing could pick.
+
+A box (pick_region()), for a palette from the screen: the same frozen screen and magnifier, and a box
+is dragged (or Enter at one corner, then the other). done(pixbuf) with the picture inside it,
+done(None) when cancelled, or done(False) when no still picture of the screen can be had."""
 
 import itertools
 import math
@@ -113,25 +117,41 @@ def wayland_session():
 def pick(widget, done):
     """Let the user pick a color from a still picture of the screen, with a magnifier; if no picture can
     be had, the plain pick. done("#rrggbb") or done(None)."""
-    def got_still(still):
+    def got_still(still, own_grab):
         if still is None:
             pick_plain(widget, done)
         else:
-            show_loupe(still, own_grab=False, done=done)
+            show_loupe(still, own_grab=own_grab, done=done)
+    take_still(widget, got_still)
 
+
+def pick_region(widget, done):
+    """Let the user draw a box on a still picture of the screen, with the magnifier for its corners.
+    done(pixbuf) with the picture in the box, or done(None) when cancelled; done(False) if no picture of
+    the screen can be had."""
+    def got_still(still, own_grab):
+        if still is None:
+            GLib.idle_add(lambda: done(False) and False)
+        else:
+            show_loupe(still, own_grab=own_grab, done=done, region=True)
+    take_still(widget, got_still)
+
+
+def take_still(widget, got_still):
+    """A still picture of the whole screen: got_still(pixbuf, own_grab), or got_still(None, False)."""
     if can_grab():
         root = Gdk.get_default_root_window()
         still = Gdk.pixbuf_get_from_window(root, 0, 0, root.get_width(), root.get_height())
         if still is not None:
-            show_loupe(still, own_grab=True, done=done)
+            got_still(still, True)
             return
     bus = _bus()
     if bus is None:
-        pick_plain(widget, done)
+        got_still(None, False)
     elif _has_name(bus, CINNAMON[0]):
-        _cinnamon_still(bus, widget, got_still)
+        _cinnamon_still(bus, widget, lambda still: got_still(still, False))
     else:
-        _portal_still(bus, widget, got_still)
+        _portal_still(bus, widget, lambda still: got_still(still, False))
 
 
 def _tempfile():
@@ -333,10 +353,11 @@ def monitors():
     return [display.get_monitor(i).get_geometry() for i in range(display.get_n_monitors())]
 
 
-def show_loupe(still, own_grab, done):
+def show_loupe(still, own_grab, done, region=False):
     """Shows the still picture with the magnifier: on X11 one window over every monitor; else one
-    full-screen window per monitor (a program can't place its windows on Wayland)."""
-    session = LoupeSession(still, done)
+    full-screen window per monitor (a program can't place its windows on Wayland). region: a box is
+    drawn, not a pixel picked."""
+    session = LoupeSession(still, done, region)
     if own_grab:
         session.windows.append(LoupeWindow(session, None))
     else:
@@ -350,8 +371,11 @@ def show_loupe(still, own_grab, done):
 class LoupeSession:
     """What the loupe windows share: the picture, the point being looked at, the zoom, and the ending."""
 
-    def __init__(self, still, done):
+    def __init__(self, still, done, region=False):
         self.still = still
+        self.region = region
+        self.anchor = None          # a box: the corner it was started from, and the opposite one
+        self.corner = None
         self.surface = Gdk.cairo_surface_create_from_pixbuf(still, 1, None)
         self.pixels = still.get_pixels()
         self.rowstride = still.get_rowstride()
@@ -387,6 +411,24 @@ class LoupeSession:
             for window in self.windows:
                 window.queue_draw()
 
+    def box(self):
+        """The box drawn, in picture pixels: (x, y, width, height), or None."""
+        if self.anchor is None or self.corner is None:
+            return None
+        (x1, y1), (x2, y2) = self.anchor, self.corner
+        x, y = min(x1, x2), min(y1, y2)
+        return x, y, abs(x2 - x1) + 1, abs(y2 - y1) + 1
+
+    def take_box(self):
+        """Ends with the picture in the box, if it's big enough to hold a few colors."""
+        box = self.box()
+        if box is None or box[2] < 3 or box[3] < 3:
+            self.anchor = self.corner = None
+            for window in self.windows:
+                window.queue_draw()
+            return
+        self.end(self.still.new_subpixbuf(*box).copy())
+
     def end(self, color):
         if self.ended:
             return
@@ -404,7 +446,7 @@ class LoupeWindow(Gtk.Window):
         self.own_grab = monitor is None
         super().__init__(type=Gtk.WindowType.POPUP if self.own_grab else Gtk.WindowType.TOPLEVEL)
         self.session = session
-        self.set_title(_("Pick a color"))
+        self.set_title(_("Draw a box around the colors") if session.region else _("Pick a color"))
         self.set_app_paintable(True)
         self.set_decorated(False)
         self.set_keep_above(True)
@@ -421,12 +463,14 @@ class LoupeWindow(Gtk.Window):
             self.origin = (geometry.x, geometry.y)
             self.set_default_size(geometry.width, geometry.height)
             self.fullscreen_on_monitor(self.get_screen(), monitor)
-        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.POINTER_MOTION_MASK
+        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
+                        | Gdk.EventMask.POINTER_MOTION_MASK
                         | Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK | Gdk.EventMask.KEY_PRESS_MASK)
         self.scroll_left = 0.0
         self.connect("draw", self.on_draw)
         self.connect("motion-notify-event", self.on_motion)
         self.connect("button-press-event", self.on_press)
+        self.connect("button-release-event", self.on_release)
         self.connect("scroll-event", self.on_scroll)
         self.connect("key-press-event", self.on_key)
         self.connect("realize", self.on_realize)
@@ -465,17 +509,35 @@ class LoupeWindow(Gtk.Window):
         return (x + self.origin[0]) * scale, (y + self.origin[1]) * scale
 
     def on_motion(self, _widget, event):
-        self.session.move_to(*self.to_picture(event.x, event.y))
+        session = self.session
+        session.move_to(*self.to_picture(event.x, event.y))
+        if session.region and session.anchor is not None and event.state & Gdk.ModifierType.BUTTON1_MASK:
+            session.corner = session.point
         return True
 
     def on_press(self, _widget, event):
         if event.type != Gdk.EventType.BUTTON_PRESS:
+            return True
+        session = self.session
+        if session.region and event.button == 1:
+            session.move_to(*self.to_picture(event.x, event.y))
+            session.anchor = session.corner = session.point
+            for window in session.windows:
+                window.queue_draw()
             return True
         if event.button == 1:
             self.session.move_to(*self.to_picture(event.x, event.y))
             self.session.end(self.session.color_at(*self.session.point))
         else:
             self.session.end(None)
+        return True
+
+    def on_release(self, _widget, event):
+        session = self.session
+        if session.region and event.button == 1 and session.anchor is not None:
+            session.move_to(*self.to_picture(event.x, event.y))
+            session.corner = session.point
+            session.take_box()
         return True
 
     def on_scroll(self, _widget, event):
@@ -500,11 +562,22 @@ class LoupeWindow(Gtk.Window):
             step = 10 if event.state & Gdk.ModifierType.SHIFT_MASK else 1
             dx, dy = moves[event.keyval]
             session.move_to(session.point[0] + dx * step, session.point[1] + dy * step)
+            if session.region and session.anchor is not None:
+                session.corner = session.point
             self.warp_pointer()
         elif event.keyval in (Gdk.KEY_plus, Gdk.KEY_KP_Add, Gdk.KEY_equal):
             session.set_zoom(1)
         elif event.keyval in (Gdk.KEY_minus, Gdk.KEY_KP_Subtract):
             session.set_zoom(-1)
+        elif event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space) and session.region:
+            # by keyboard: the first press sets a corner, the next takes the box to where the point is now
+            if session.anchor is None and session.point is not None:
+                session.anchor = session.corner = session.point
+                for window in session.windows:
+                    window.queue_draw()
+            elif session.anchor is not None:
+                session.corner = session.point
+                session.take_box()
         elif event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space) and session.point is not None:
             session.end(session.color_at(*session.point))
         elif event.keyval == Gdk.KEY_Escape:
@@ -530,6 +603,8 @@ class LoupeWindow(Gtk.Window):
         cr.set_source_surface(session.surface, -self.origin[0] * scale, -self.origin[1] * scale)
         cr.paint()
         cr.restore()
+        if session.region:
+            self.draw_box(cr)
         if session.point is None:
             return True
         # The point, in this window's units
@@ -540,6 +615,42 @@ class LoupeWindow(Gtk.Window):
         if -LOUPE_SIZE <= px <= width + LOUPE_SIZE and -LOUPE_SIZE <= py <= height + LOUPE_SIZE:
             self.draw_loupe(cr, px, py, width, height)
         return True
+
+    def draw_box(self, cr):
+        """Outside the box, the screen is dimmed; the box has a white and dark outline, and its size."""
+        session = self.session
+        scale = session.scale
+        width, height = self.get_allocated_width(), self.get_allocated_height()
+        box = session.box()
+        cr.save()
+        cr.rectangle(0, 0, width, height)
+        if box:
+            x, y = box[0] / scale - self.origin[0], box[1] / scale - self.origin[1]
+            w, h = box[2] / scale, box[3] / scale
+            cr.rectangle(x + w, y, -w, h)       # the other way around: a hole in the dimming
+        cr.set_fill_rule(cairo.FILL_RULE_WINDING)
+        cr.set_source_rgba(0, 0, 0, 0.38)
+        cr.fill()
+        cr.restore()
+        if not box:
+            return
+        cr.rectangle(x - 0.5, y - 0.5, w + 1, h + 1)
+        cr.set_source_rgba(0, 0, 0, 0.6)
+        cr.set_line_width(3)
+        cr.stroke()
+        cr.rectangle(x - 0.5, y - 0.5, w + 1, h + 1)
+        cr.set_source_rgb(1, 1, 1)
+        cr.set_line_width(1)
+        cr.stroke()
+        size = self.layout(cr, f"{box[2]} × {box[3]}", "Sans 9")
+        sw, sh = size.get_pixel_size()
+        label_y = y - sh - 12 if y - sh - 12 > 0 else y + h + 6
+        self.pill(cr, x, label_y, sw + 14, sh + 6, (sh + 6) / 2)
+        cr.set_source_rgba(0.12, 0.12, 0.12, 0.88)
+        cr.fill()
+        cr.move_to(x + 7, label_y + 3)
+        cr.set_source_rgb(1, 1, 1)
+        PangoCairo.show_layout(cr, size)
 
     def monitor_of(self, px, py):
         """The monitor the point is on, in this window's units."""
@@ -565,7 +676,10 @@ class LoupeWindow(Gtk.Window):
 
     def draw_hint(self, cr, px, py):
         mx, my, mw, _mh = self.monitor_of(px, py)
-        text = _("Click to pick · Scroll to zoom · Arrow keys move one pixel · Esc to cancel")
+        if self.session.region:
+            text = _("Drag a box around the colors · Scroll to zoom · Esc to cancel")
+        else:
+            text = _("Click to pick · Scroll to zoom · Arrow keys move one pixel · Esc to cancel")
         layout = self.layout(cr, text)
         tw, th = layout.get_pixel_size()
         x, y = mx + (mw - tw) / 2, my + 12

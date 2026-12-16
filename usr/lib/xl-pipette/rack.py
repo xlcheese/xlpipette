@@ -11,7 +11,8 @@
 Two pages, switched in the title bar. My Palettes is a bookmark list: the palettes you made and the
 built-in ones you starred, in the order of the picker's palette list; drag one by its handle to move it.
 The Extended Library is every palette that comes with xl-Pipette, in two columns, with a search by name
-and by color. New, Generate and Import sit above both.
+and by color. New, Generate (from the picker's color, an image or the screen) and Import sit above
+both.
 
 Each palette is a strip of its colors. Hovering a color widens it and shows its value; clicking the strip
 shows that palette in the picker. Colors can be dragged out of a strip, and dropped on one of your own
@@ -472,9 +473,22 @@ class Rack(Gtk.Window):
         new.set_tooltip_text(_("A new, empty palette (Ctrl+N)"))
         new.connect("clicked", lambda _b: self.window.new_palette(self))
         tools.pack_start(new, False, False, 0)
-        made = Gtk.Button.new_with_mnemonic(_("_Generate…"))
-        made.set_tooltip_text(_("A palette made from the picker's color by a color harmony (Ctrl+G)"))
-        made.connect("clicked", lambda _b: self.window.generate_palette(self))
+        made = Gtk.MenuButton(use_underline=True, label=_("_Generate"), always_show_image=True,
+                              image_position=Gtk.PositionType.RIGHT,
+                              image=Gtk.Image.new_from_icon_name("pan-down-symbolic", Gtk.IconSize.BUTTON))
+        made.set_tooltip_text(_("A palette from the picker's color, from an image, or from the screen"))
+        ways = Gtk.Menu()
+        for label, accel, run in (
+                (_("From the Picker's _Color…"), "<Primary>g", lambda: self.window.generate_palette(self)),
+                (_("From an _Image…"), None, lambda: self.window.picture_palette(self, "image")),
+                (_("From the _Screen…"), "<Primary><Shift>d", lambda: self.window.picture_palette(self, "screen"))):
+            item = Gtk.MenuItem.new_with_mnemonic(label)
+            if accel:
+                item.get_child().set_accel(*Gtk.accelerator_parse(accel))
+            item.connect("activate", lambda _i, run=run: run())
+            ways.append(item)
+        ways.show_all()
+        made.set_popup(ways)
         tools.pack_start(made, False, False, 0)
         imports = Gtk.Button.new_with_mnemonic(_("_Import…"))
         imports.set_tooltip_text(_("Import a GIMP palette (Ctrl+O)"))
@@ -566,6 +580,7 @@ class Rack(Gtk.Window):
                            ("<Primary>w", self.close_rack), ("<Primary>f", self.find),
                            ("<Primary>n", lambda: self.window.new_palette(self)),
                            ("<Primary>g", lambda: self.window.generate_palette(self)),
+                           ("<Primary><Shift>d", lambda: self.window.picture_palette(self, "screen")),
                            ("<Primary>o", lambda: self.window.import_palette(self))):
             key, mods = Gtk.accelerator_parse(accel)
             keys.connect(key, mods, 0, lambda *_a, run=run: run() or True)

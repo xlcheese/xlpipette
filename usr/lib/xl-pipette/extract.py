@@ -1,0 +1,258 @@
+# xl-Pipette: a color picker for Linux Mint, Cinnamon, MATE and XFCE.
+# Copyright (C) 2026 Wesley Hayslip
+#
+# This program is free software: you can redistribute it and/or modify it under the
+# terms of the GNU General Public License as published by the Free Software Foundation,
+# either version 3 of the License, or (at your option) any later version.
+# It is distributed WITHOUT ANY WARRANTY; see <https://www.gnu.org/licenses/>.
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Finding a palette in a picture: an image file, or a box drawn on the screen.
+
+Two ways, for two kinds of picture:
+
+swatches(): a palette shown as blocks of flat color, on a web page or in an image of one. Each color
+that fills a block of its own is kept exactly, and they come in reading order: left to right, then top
+to bottom. The background (the color around the edge of the picture) is left out, and so are text and
+the soft edges between colors, which fill no block.
+
+main_colors(): a photo or a painting, where no two pixels are quite the same. The pixels are grouped
+by how alike they look (k-means, in OKLab), and each group gives a color: the most common colors, or,
+with vivid, the most colorful ones, as a few bright spots count for more. They come sorted by hue.
+
+A picture is given as its pixels: (data, width, height, rowstride, channels), as a GdkPixbuf has them.
+Everything runs on the local machine: no picture goes anywhere."""
+
+import math
+import random
+
+import colors
+
+MOST = 36                   # the most colors either way gives
+SWATCH_SAMPLES = 300_000    # pixels looked at, at most, for swatches: a big picture is sampled evenly
+BLOCK_FILL = 0.35           # a swatch fills at least this much of the box around it (text fills far less)
+BLOCK_SHARE = 0.002         # and at least this much of the picture
+SAME = 0.02                 # colors nearer than this (OKLab) are one color: a picture's slight noise
+BACKGROUND_EDGE = 0.4       # a color on this much of the edge is the background
+
+
+class Picture:
+    def __init__(self, data, width, height, rowstride, channels):
+        self.data, self.width, self.height = data, width, height
+        self.rowstride, self.channels = rowstride, channels
+
+    @classmethod
+    def from_pixbuf(cls, pixbuf):
+        return cls(pixbuf.get_pixels(), pixbuf.get_width(), pixbuf.get_height(), pixbuf.get_rowstride(),
+                   pixbuf.get_n_channels())
+
+    def step_for(self, most):
+        """Every step-th pixel, across and down, to look at no more than about `most` of them."""
+        return max(1, math.ceil(math.sqrt(self.width * self.height / most)))
+
+    def rows(self, step):
+        """(y, [(x, (r, g, b)), …]) for every step-th row and column."""
+        data, channels = self.data, self.channels
+        for y in range(0, self.height, step):
+            start = y * self.rowstride
+            row = data[start:start + self.width * channels]
+            yield y, [(x, (row[i], row[i + 1], row[i + 2]))
+                      for x, i in zip(range(0, self.width, step), range(0, self.width * channels, step * channels))]
+
+
+def to_hex(rgb):
+    return "#%02x%02x%02x" % tuple(int(round(c)) for c in rgb)
+
+
+def _lab(rgb):
+    return colors.rgb_to_oklab(*rgb)
+
+
+# --- swatches: flat blocks of color, in reading order
+
+class _Block:
+    """Where one exact color is in the picture."""
+
+    def __init__(self, x, y):
+        self.count = 0
+        self.left = self.right = x
+        self.top = self.bottom = y
+        self.sum_x = self.sum_y = 0
+        self.edge = 0           # its pixels on the picture's edge
+
+    def add(self, x, y, on_edge):
+        self.count += 1
+        self.sum_x += x
+        self.sum_y += y
+        self.edge += on_edge
+        if x < self.left:
+            self.left = x
+        elif x > self.right:
+            self.right = x
+        if y > self.bottom:
+            self.bottom = y
+
+    def merge(self, other):
+        """Counts a nearly-same color's pixels as this one's. Where they are doesn't change this block:
+        a few of them far away (a soft edge elsewhere) mustn't stretch it."""
+        self.count += other.count
+        self.edge += other.edge
+
+    def center(self):
+        return self.sum_x / self.count, self.sum_y / self.count
+
+    def fill(self, step):
+        """How much of the box around it the color fills."""
+        area = (self.right - self.left + step) * (self.bottom - self.top + step)
+        return self.count * step * step / max(1, area)
+
+
+def swatches(picture, most=MOST, background=False):
+    """The flat colors of a picture, as "#rrggbb", in reading order; the background too if asked."""
+    step = picture.step_for(SWATCH_SAMPLES)
+    blocks = {}
+    last_x = (picture.width - 1) // step * step
+    last_y = (picture.height - 1) // step * step
+    edge_total = 0
+    for y, pixels in picture.rows(step):
+        edge_row = y in (0, last_y)
+        for x, rgb in pixels:
+            on_edge = edge_row or x in (0, last_x)
+            edge_total += on_edge
+            block = blocks.get(rgb)
+            if block is None:
+                block = blocks[rgb] = _Block(x, y)
+            block.add(x, y, on_edge)
+    total = sum(block.count for block in blocks.values()) or 1
+    # one color for each set of nearly the same: the most common of them stands for the rest
+    kept = []
+    for rgb, block in sorted(blocks.items(), key=lambda item: -item[1].count):
+        if block.count < 3:
+            break
+        lab = _lab(rgb)
+        for other in kept:
+            if math.dist(lab, other[1]) < SAME:
+                other[2].merge(block)
+                break
+        else:
+            kept.append((rgb, lab, block))
+    found = []
+    for rgb, _lab_, block in kept:
+        if block.count / total < BLOCK_SHARE or block.fill(step) < BLOCK_FILL:
+            continue
+        if not background and edge_total and block.edge / edge_total > BACKGROUND_EDGE:
+            continue
+        found.append((rgb, block))
+    found = sorted(found, key=lambda item: -item[1].count)[:most]
+    return [to_hex(rgb) for rgb, _block in reading_order(found)]
+
+
+def reading_order(found):
+    """Left to right, then top to bottom: blocks whose middles are within half a block's height of each
+    other are on one line."""
+    lines = []
+    for item in sorted(found, key=lambda item: item[1].center()[1]):
+        _x, y = item[1].center()
+        height = item[1].bottom - item[1].top + 1
+        if lines and abs(y - lines[-1][0]) <= max(height, lines[-1][1]) / 2:
+            lines[-1][2].append(item)
+        else:
+            lines.append([y, height, [item]])
+    return [item for _y, _h, line in lines for item in sorted(line, key=lambda item: item[1].center()[0])]
+
+
+def coverage(picture, found):
+    """How much of the picture the found colors fill (exactly, or nearly): near 1 for an image of a
+    palette, low for a photo."""
+    step = picture.step_for(40_000)
+    wanted = [_lab(colors.parse(c)["rgb"]) for c in found]
+    exact = {colors.parse(c)["rgb"] for c in found}
+    hit = seen = 0
+    near = {}
+    for _y, pixels in picture.rows(step):
+        for _x, rgb in pixels:
+            seen += 1
+            if rgb in exact:
+                hit += 1
+                continue
+            if rgb not in near:
+                lab = _lab(rgb)
+                near[rgb] = any(math.dist(lab, w) < SAME for w in wanted)
+            hit += near[rgb]
+    return hit / max(1, seen)
+
+
+# --- main colors: k-means in OKLab
+
+def main_colors(picture, count, vivid=False, seed=1):
+    """count colors that stand for a picture, as "#rrggbb", sorted by hue (grays last)."""
+    count = max(1, min(MOST, count))
+    # alike pixels share a bin (16 levels a channel); each bin keeps the true average of its pixels
+    bins = {}
+    for _y, pixels in picture.rows(picture.step_for(120_000)):
+        for _x, (r, g, b) in pixels:
+            key = (r >> 4, g >> 4, b >> 4)
+            found = bins.get(key)
+            if found is None:
+                bins[key] = [1, r, g, b]
+            else:
+                found[0] += 1
+                found[1] += r
+                found[2] += g
+                found[3] += b
+    points = []
+    for n, r, g, b in bins.values():
+        rgb = (r / n, g / n, b / n)
+        lab = _lab(rgb)
+        weight = n
+        if vivid:
+            chroma = math.hypot(lab[1], lab[2])
+            weight = n * (0.02 + chroma) ** 2      # a colorful bin counts for much more than a dull one
+        points.append((lab, weight, n, rgb))
+    if not points:
+        return []
+    centers = _seeds(points, min(count, len(points)), random.Random(seed))
+    groups = []
+    for _round in range(14):
+        groups = [[] for _c in centers]
+        for point in points:
+            lab = point[0]
+            best = min(range(len(centers)), key=lambda i: _distance2(lab, centers[i]))
+            groups[best].append(point)
+        moved = []
+        for center, group in zip(centers, groups):
+            total = sum(p[1] for p in group)
+            if total <= 0:
+                moved.append(center)
+                continue
+            moved.append(tuple(sum(p[0][k] * p[1] for p in group) / total for k in range(3)))
+        if all(_distance2(a, b) < 1e-8 for a, b in zip(moved, centers)):
+            break
+        centers = moved
+    found = []
+    for group in groups:
+        if not group:
+            continue
+        # the group's color: the average of its pixels, weighted the same way the group was found
+        total = sum(p[1] for p in group)
+        found.append(to_hex(tuple(sum(p[3][k] * p[1] for p in group) / total for k in range(3))))
+    import palettes
+    return sorted(dict.fromkeys(found), key=palettes.SORT_KEYS["hue"])
+
+
+def _distance2(a, b):
+    return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2
+
+
+def _seeds(points, count, rng):
+    """k-means++: the first center by weight, each next one far from those chosen, so small but
+    distinct colors get a center of their own."""
+    centers = [rng.choices(points, weights=[p[1] for p in points])[0][0]]
+    nearest = [_distance2(p[0], centers[0]) for p in points]
+    while len(centers) < count:
+        weights = [d * p[1] for d, p in zip(nearest, points)]
+        if sum(weights) <= 0:
+            break
+        center = rng.choices(points, weights=weights)[0][0]
+        centers.append(center)
+        nearest = [min(d, _distance2(p[0], center)) for d, p in zip(nearest, points)]
+    return centers

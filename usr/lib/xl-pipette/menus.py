@@ -44,6 +44,8 @@ def menu_layout():
         (_("_Palette"), [
             ("palette-new", _("_New Palette…"), "<Primary>n", "item"),
             ("palette-generate", _("_Generate a Palette…"), "<Primary>g", "item"),
+            ("palette-image", _("Palette _from an Image…"), None, "item"),
+            ("palette-screen", _("Palette from _the Screen…"), "<Primary><Shift>d", "item"),
             ("palette-duplicate", _("_Duplicate"), None, "item"),
             ("palette-rename", _("_Rename…"), "F2", "item"),
             ("palette-delete", _("De_lete"), None, "item"),

@@ -30,7 +30,7 @@ HARMONIES = {
     "triadic": (N_("Triadic"), [0, 120, 240]),
     "square": (N_("Square"), [0, 90, 180, 270]),
 }
-MOST = 12           # the most colors a generated palette has
+MOST = 36           # the most colors a generated palette has: four rows of the picker's nine
 GRAY = 0.02         # under this chroma, a color counts as gray: its harmonies are grays too
 
 
@@ -157,7 +157,7 @@ class GenerateDialog(Gtk.Dialog):
         label.set_mnemonic_widget(self.count)
         grid.attach(self.count, 1, 2, 1, 1)
 
-        self.preview = swatches.SwatchGrid(MOST, cell=30, gap=3, name=_("The new palette"))
+        self.preview = swatches.SwatchGrid(9, cell=30, gap=3, name=_("The new palette"))     # as the picker shows it
         grid.attach(self.preview, 0, 3, 2, 1)
 
         label = Gtk.Label(label=_("_Name:"), use_underline=True, xalign=1)

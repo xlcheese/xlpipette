@@ -15,13 +15,14 @@ button in the title bar.
   up and down arrows (Shift: ten steps).
 - The value as Hex, RGB, HSL or OKLCH, in CSS syntax. OKLCH values are written with the fewest digits
   that give back exactly the same color.
-- 99 built-in palettes in collections: Basics (Tango, grays, CSS named colors, web-safe and ISCC–NBS
-  colors), The Kitchen (28 of xl-Pipette's own), Linux Mint's Mint-Y and Mint-X accents, Charts
-  (Okabe–Ito, Viridis and friends, colorblind-friendly colors), ColorBrewer, and Retro & Web (old
+- 119 built-in palettes in collections: Basics (Tango, grays, Gruvbox, Material, CSS named colors, web-safe
+  and ISCC–NBS colors), The Kitchen (28 of xl-Pipette's own), Linux Mint's Mint-Y and Mint-X accents,
+  Charts (Okabe–Ito, Viridis and friends, colorblind-friendly colors), Material Design (Google's Baseline
+  and Static tonal palettes), ColorBrewer, and Retro & Web (old
   computers and consoles, desktops and web frameworks, from Robert-96/gimp-color-palettes). The Pantry keeps
   colors for later, and Recent shows your last colors.
-- My Palettes, your bookmarks: the palettes you made and the built-in ones you starred (Tango and Grays to
-  start). The button beside the Palette heading shows the palette shown as a strip of its colors; click it
+- My Palettes, your bookmarks: the palettes you made and the built-in ones you starred (Tango, Grays,
+  Gruvbox and Material to start, 36 colors each). The button beside the Palette heading shows the palette shown as a strip of its colors; click it
   to choose another from Recent or My Palettes, or search them and the Extended Library by name or color.
   Palette → In My Palettes adds the palette shown to My Palettes, or takes it out.
 - The Palette Rack (Ctrl+R) has two pages, switched in its title bar. My Palettes is in your order: drag a
@@ -34,8 +35,12 @@ button in the title bar.
   to replace, clear or remove it. Changes are saved as you go, and Undo and Redo take them back.
 - GIMP palettes (.gpl) of any length can be imported and exported.
 - Generate a palette from the current color (Ctrl+G, or Generate in the Rack): Shades, Analogous,
-  Complementary, Split Complementary, Triadic or Square, 2 to 12 colors, worked out in OKLCH so the steps
+  Complementary, Split Complementary, Triadic or Square, 2 to 36 colors, worked out in OKLCH so the steps
   look even. The color itself is always in it; Shuffle varies the hues, lightness and chroma a little.
+- A palette from a picture: draw a box around colors anywhere on the screen (Ctrl+Shift+D), such as a
+  palette on a web page, or open an image file. A picture of a palette gives its swatches, in order,
+  leaving out the background and the text; a photo gives its most common or most vivid colors, up to 36.
+  xl-Pipette guesses which suits the picture. Everything is worked out on your computer.
 - An eyedropper that works on Cinnamon, MATE and XFCE, on X11 and Wayland, without GNOME's screenshot
   service: the screen is frozen and shown with a magnifier, so you can pick the exact pixel.
 - The color's name: its CSS, Tango or X11 name, or the nearest one ("Close to Steel Blue 3"), judged

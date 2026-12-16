@@ -45,10 +45,12 @@ def _iscc_nbs():
 def _collections():
     import library
     basics = [("tango", N_("Tango"), TANGO), ("grays", N_("Grays"), GRAYS),
+              ("gruvbox", N_("Gruvbox"), library.GRUVBOX), ("material", N_("Material"), library.MATERIAL_36),
               ("css", N_("CSS Named Colors"), _css_named()), ("web-safe", N_("Web Safe"), WEB_SAFE),
               ("iscc-nbs", N_("ISCC–NBS Colors"), _iscc_nbs())]
     return [(N_("Basics"), basics), (N_("The Kitchen"), library.KITCHEN), (N_("Linux Mint"), library.LINUX_MINT),
-            (N_("Charts"), library.CHARTS), ("ColorBrewer", library.COLORBREWER),
+            (N_("Charts"), library.CHARTS), (N_("Material Design"), library.MATERIAL),
+            ("ColorBrewer", library.COLORBREWER),
             (N_("Retro & Web"), library.RETRO_WEB)]
 
 

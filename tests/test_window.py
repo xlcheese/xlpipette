@@ -19,7 +19,9 @@ if DISPLAY:
     import config
     import eyedropper
     import palettes
+    import picture
     import window
+    from test_extract import SWATCHES, palette_page, photo
 
 
 def settle():
@@ -44,6 +46,7 @@ class Window(unittest.TestCase):
 
     def test_my_palettes_and_the_switcher(self):
         w = self.window
+        w.mine = ["tango", "grays"]     # just two, to keep the lists short
         mine = w.store.add("Mine", ["#112233"])
         w.refresh_palettes()
         self.assertEqual(w.my_palettes(), ["tango", "grays", mine])      # a new one of yours goes at the end
@@ -91,10 +94,12 @@ class Window(unittest.TestCase):
         w.switcher.browse()
         self.assertEqual(w.rack.page(), "library")
 
-    def test_first_start_shows_tango_with_grays_in_my_palettes(self):
+    def test_first_start_shows_tango_with_the_36_color_palettes_in_my_palettes(self):
         w = self.window
         self.assertEqual(w.palette_id, "tango")
-        self.assertEqual(w.my_palettes(), ["tango", "grays"])
+        self.assertEqual(w.my_palettes(), ["tango", "grays", "gruvbox", "material"])
+        for key in w.my_palettes():
+            self.assertEqual(len(w.store.get(key).colors), 36, key)
 
     def test_number_boxes_have_arrows(self):
         w = self.window
@@ -376,7 +381,7 @@ class Window(unittest.TestCase):
         rack.search.set_text("blue")                    # by a color word: the bluest first
         rack.refilter()
         best = min(rack.found, key=lambda key: (-rack.found[key].score, rack.library_index[key]))
-        self.assertEqual(best, "brewer-blues")
+        self.assertEqual(best, "material-blue")
         rack.search.set_text("no such palette")
         rack.refilter()
         self.assertTrue(rack.nothing.get_visible())
@@ -386,6 +391,7 @@ class Window(unittest.TestCase):
 
     def test_rack_pages_and_stars(self):
         w = self.window
+        w.mine = ["tango", "grays"]     # just two, to keep the lists short
         mine = w.store.add("Zebra", ["#2e4a62"])
         w.refresh_palettes()
         w.set_palette("nes")
@@ -414,6 +420,7 @@ class Window(unittest.TestCase):
 
     def test_rack_drag_by_the_handle(self):
         w = self.window
+        w.mine = ["tango", "grays"]     # just two, to keep the lists short
         mine = w.store.add("Zebra", ["#2e4a62"])
         w.refresh_palettes()
         w.toggle_rack()
@@ -696,6 +703,113 @@ class Loupe(unittest.TestCase):
         for _ in range(20):
             session.set_zoom(-1)
         self.assertEqual(session.zoom, eyedropper.ZOOMS[0])
+
+
+def pixbuf_of(canvas):
+    return GdkPixbuf.Pixbuf.new_from_bytes(GLib.Bytes.new(bytes(canvas.data)), GdkPixbuf.Colorspace.RGB, False, 8,
+                                           canvas.width, canvas.height, canvas.width * 3)
+
+
+@unittest.skipUnless(DISPLAY, "needs a display: run under xvfb-run")
+class PaletteFromAPicture(unittest.TestCase):
+
+    def setUp(self):
+        self.window = window.PipetteWindow(None, config.load_settings())
+        self.window.show()
+        settle()
+
+    def tearDown(self):
+        self.window.destroy()
+        settle()
+
+    def test_a_picture_of_a_palette_gives_its_swatches(self):
+        dialog = picture.PictureDialog(self.window, self.window)
+        self.assertFalse(dialog.create.get_sensitive())         # nothing yet
+        dialog.set_picture(pixbuf_of(palette_page()), "Sunset")
+        self.assertEqual(dialog.way.get_active_id(), picture.SWATCHES)
+        self.assertEqual(dialog.found, SWATCHES)
+        self.assertEqual(dialog.count.get_value_as_int(), 5)
+        self.assertEqual(dialog.name.get_text(), "Sunset")
+        self.assertTrue(dialog.create.get_sensitive())
+        dialog.count.set_value(3)                               # fewer: the biggest, still in order
+        self.assertEqual(len(dialog.found), 3)
+        dialog.background.set_active(True)
+        self.assertIn("#ffffff", dialog.found)
+        dialog.destroy()
+
+    def test_a_photo_gives_its_main_colors(self):
+        dialog = picture.PictureDialog(self.window, self.window)
+        dialog.name.set_text("Mine")                            # a name typed in is kept
+        dialog.set_picture(pixbuf_of(photo()), "Wall")
+        self.assertEqual(dialog.way.get_active_id(), picture.COMMON)
+        self.assertEqual(len(dialog.found), 8)
+        dialog.way.set_active_id(picture.VIVID)
+        self.assertEqual(len(dialog.found), 8)
+        self.assertEqual(dialog.name.get_text(), "Mine")
+        dialog.destroy()
+
+    def test_an_image_file(self):
+        path = os.path.join(tempfile.mkdtemp(), "coffee_shop.png")
+        pixbuf_of(palette_page()).savev(path, "png", [], [])
+        dialog = picture.PictureDialog(self.window, self.window)
+        self.assertTrue(dialog.load(path))
+        self.assertEqual(dialog.found, SWATCHES)
+        self.assertEqual(dialog.name.get_text(), "Coffee shop")
+        with open(path, "w") as text:
+            text.write("not a picture")
+        self.assertFalse(dialog.load(path))
+        dialog.destroy()
+
+    def test_selecting_on_the_screen_hides_the_windows(self):
+        w = self.window
+        w.toggle_rack()
+        settle()
+        seen = []
+
+        def fake_pick_region(_widget, done):
+            seen.append((w.get_visible(), w.rack.get_visible()))
+            done(pixbuf_of(palette_page()))
+        real, delay = window.eyedropper.pick_region, window.HIDE_DELAY_MS
+        window.eyedropper.pick_region, window.HIDE_DELAY_MS = fake_pick_region, 1
+        try:
+            dialog = picture.PictureDialog(w, w.rack)
+            dialog.select_on_screen()
+        finally:
+            window.eyedropper.pick_region, window.HIDE_DELAY_MS = real, delay
+        self.assertEqual(seen, [(False, False)])
+        self.assertTrue(w.get_visible() and w.rack.get_visible() and dialog.get_visible())
+        self.assertEqual(dialog.found, SWATCHES)
+        self.assertEqual(dialog.name.get_text(), "From the screen")
+        dialog.destroy()
+
+    def test_the_palette_is_added(self):
+        w = self.window
+        real = picture.PictureDialog.run_dialog
+        picture.PictureDialog.run_dialog = lambda dialog, start=None: dialog.destroy() or ("Sunset", SWATCHES)
+        try:
+            w.picture_palette(start="image")
+        finally:
+            picture.PictureDialog.run_dialog = real
+        self.assertEqual(w.palette().name, "Sunset")
+        self.assertEqual([c for c in w.palette().colors if c], SWATCHES)
+        self.assertIn(w.palette_id, w.my_palettes())
+        self.assertIn("palette-screen", w.menus.items)
+        self.assertIn("palette-image", w.menus.items)
+
+    def test_a_box_drawn_on_the_screen(self):
+        still = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 40, 30)
+        still.fill(0x000000ff)
+        got = []
+        session = eyedropper.LoupeSession(still, got.append, region=True)
+        session.anchor, session.corner = (12, 20), (11, 19)     # too small: started again
+        session.take_box()
+        self.assertEqual(got, [])
+        self.assertIsNone(session.anchor)
+        session.anchor, session.corner = (30, 25), (5, 4)       # drawn up and to the left
+        self.assertEqual(session.box(), (5, 4, 26, 22))
+        session.take_box()
+        settle()
+        self.assertEqual((got[0].get_width(), got[0].get_height()), (26, 22))
 
 
 if __name__ == "__main__":

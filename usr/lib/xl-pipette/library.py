@@ -14,6 +14,9 @@
 # Okabe-Ito: Masataka Okabe and Kei Ito, "Color Universal Design" (2002).
 # The 15 colorblind-friendly colors: the Jackson Lab, University of Wisconsin (via Robert-96, MIT).
 # Retro & Web: github.com/Robert-96/gimp-color-palettes (MIT License).
+# Gruvbox: by morhetz, github.com/morhetz/gruvbox (MIT License).
+# Material: Google's Material Design 3 reference palettes, from github.com/material-components/material-web
+# (tokens/versions/latest/sass/_md-ref-palette.scss), under the Apache License, Version 2.0.
 # This file was made by a script from those sources; the Kitchen palettes are xl-Pipette's own.
 """The built-in palettes, in collections. Each palette: (key, name, colors). The keys are kept in
 settings, so they never change. Names marked N_() are translated. ColorBrewer's short names are
@@ -283,6 +286,117 @@ COLORBREWER = [
         "#ffffcc", "#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026",
         "#800026",
     ]),
+]
+
+# Google's Material Design 3 palettes: the baseline scheme's six tonal palettes, then the static colors.
+# From material-components/material-web (Apache License 2.0); see debian/copyright.
+MATERIAL = [
+    ("material-primary", N_("Baseline Primary"), [
+        "#000000", "#21005d", "#381e72", "#4f378b", "#6750a4", "#7f67be",
+        "#9a82db", "#b69df8", "#d0bcff", "#eaddff", "#f6edff", "#fef7ff",
+        "#fffbfe", "#ffffff",
+    ]),
+    ("material-secondary", N_("Baseline Secondary"), [
+        "#000000", "#1d192b", "#332d41", "#4a4458", "#625b71", "#7a7289",
+        "#958da5", "#b0a7c0", "#ccc2dc", "#e8def8", "#f6edff", "#fef7ff",
+        "#fffbfe", "#ffffff",
+    ]),
+    ("material-tertiary", N_("Baseline Tertiary"), [
+        "#000000", "#31111d", "#492532", "#633b48", "#7d5260", "#986977",
+        "#b58392", "#d29dac", "#efb8c8", "#ffd8e4", "#ffecf1", "#fff8f8",
+        "#fffbfa", "#ffffff",
+    ]),
+    ("material-error", N_("Baseline Error"), [
+        "#000000", "#410e0b", "#601410", "#8c1d18", "#b3261e", "#dc362e",
+        "#e46962", "#ec928e", "#f2b8b5", "#f9dedc", "#fceeee", "#fff8f7",
+        "#fffbf9", "#ffffff",
+    ]),
+    ("material-neutral", N_("Baseline Neutral"), [
+        "#000000", "#0f0d13", "#141218", "#1d1b20", "#211f26", "#2b2930",
+        "#322f35", "#36343b", "#3b383e", "#48464c", "#605d64", "#79767d",
+        "#938f96", "#aea9b1", "#cac5cd", "#ded8e1", "#e6e0e9", "#ece6f0",
+        "#f3edf7", "#f5eff7", "#f7f2fa", "#fef7ff", "#fffbff", "#ffffff",
+    ]),
+    ("material-neutral-variant", N_("Baseline Neutral Variant"), [
+        "#000000", "#1d1a22", "#322f37", "#49454f", "#605d66", "#79747e",
+        "#938f99", "#aea9b4", "#cac4d0", "#e7e0ec", "#f5eefa", "#fdf7ff",
+        "#fffbfe", "#ffffff",
+    ]),
+    ("material-black-white", N_("Static Black and White"), [
+        "#000000", "#ffffff",
+    ]),
+    ("material-blue", N_("Static Blue"), [
+        "#000000", "#001944", "#012c6f", "#04409f", "#1157ce", "#3271ea",
+        "#4e8ff8", "#76acff", "#a1c9ff", "#d0e4ff", "#e7f2ff", "#f5faff",
+        "#ffffff",
+    ]),
+    ("material-yellow", N_("Static Yellow"), [
+        "#000000", "#2f1400", "#4d2600", "#6d3a01", "#8f4e06", "#b16300",
+        "#d37b00", "#ef9800", "#fcbd00", "#ffe07c", "#fff2b4", "#fffade",
+        "#ffffff",
+    ]),
+    ("material-red", N_("Static Red"), [
+        "#000000", "#3a0907", "#60150f", "#8a1a16", "#b3251e", "#db372d",
+        "#f55e57", "#ff8983", "#ffb3ae", "#ffdadc", "#ffecee", "#fff8f8",
+        "#ffffff",
+    ]),
+    ("material-purple", N_("Static Purple"), [
+        "#000000", "#280255", "#400b84", "#5629a4", "#7438d2", "#9254ea",
+        "#ad72ff", "#c597ff", "#d9bafd", "#eedcfe", "#f7ecfe", "#fdf8ff",
+        "#ffffff",
+    ]),
+    ("material-blue-variant", N_("Static Blue Variant"), [
+        "#000000", "#001f2d", "#003549", "#004d68", "#006788", "#0081a8",
+        "#009dc9", "#00bbea", "#67d4ff", "#bde9ff", "#e0f4ff", "#f4faff",
+        "#ffffff",
+    ]),
+    ("material-cyan", N_("Static Cyan"), [
+        "#000000", "#001f26", "#003641", "#004e5d", "#00687c", "#00839b",
+        "#009ebb", "#00bbdf", "#60d5f3", "#acedff", "#d8f6ff", "#f0fbff",
+        "#ffffff",
+    ]),
+    ("material-grey", N_("Static Gray"), [
+        "#000000", "#1b1b1c", "#303030", "#474747", "#5e5e5e", "#777777",
+        "#919191", "#ababab", "#c7c7c7", "#e3e3e3", "#f2f2f2", "#f9f9f9",
+        "#ffffff",
+    ]),
+    ("material-green", N_("Static Green"), [
+        "#000000", "#002110", "#00381f", "#00522c", "#006c35", "#128937",
+        "#1aa64a", "#44c265", "#80da88", "#beefbb", "#ddf8d8", "#f2fcef",
+        "#ffffff",
+    ]),
+    ("material-grey-variant", N_("Static Gray Variant"), [
+        "#000000", "#191d1c", "#2d312f", "#444746", "#5c5f5e", "#747775",
+        "#8e918f", "#a9acaa", "#c4c7c5", "#e1e3e1", "#eff2ef", "#f7faf7",
+        "#ffffff",
+    ]),
+    ("material-orange", N_("Static Orange"), [
+        "#000000", "#321200", "#522302", "#753403", "#9a4600", "#c05a01",
+        "#e86e00", "#ff8d41", "#ffb683", "#ffdcc3", "#ffede1", "#fff8f4",
+        "#ffffff",
+    ]),
+    ("material-pink", N_("Static Pink"), [
+        "#000000", "#3d0023", "#620438", "#8d0053", "#b60d6e", "#dc258d",
+        "#f94aab", "#ff7dd2", "#ffaee4", "#ffd8ef", "#ffecf6", "#fff7fc",
+        "#ffffff",
+    ]),
+]
+
+# Two more for Basics, 36 colors each like Tango and Grays, four rows of nine: Gruvbox (light, middle and
+# dark tones of its seven colors, then its warm grays) and Material (nine of Google's static colors at
+# tones 80, 60 and 40, then their grays)
+GRUVBOX = [
+        "#fb4934", "#fe8019", "#fabd2f", "#b8bb26", "#8ec07c", "#83a598", "#d3869b", "#f9f5d7", "#fbf1c7",
+        "#cc241d", "#d65d0e", "#d79921", "#98971a", "#689d6a", "#458588", "#b16286", "#f2e5bc", "#ebdbb2",
+        "#9d0006", "#af3a03", "#b57614", "#79740e", "#427b58", "#076678", "#8f3f71", "#d5c4a1", "#bdae93",
+        "#a89984", "#928374", "#7c6f64", "#665c54", "#504945", "#3c3836", "#32302f", "#282828", "#1d2021",
+]
+
+MATERIAL_36 = [
+        "#ffb3ae", "#ffb683", "#fcbd00", "#80da88", "#60d5f3", "#67d4ff", "#a1c9ff", "#d9bafd", "#ffaee4",
+        "#f55e57", "#e86e00", "#d37b00", "#1aa64a", "#009ebb", "#009dc9", "#4e8ff8", "#ad72ff", "#f94aab",
+        "#b3251e", "#9a4600", "#8f4e06", "#006c35", "#00687c", "#006788", "#1157ce", "#7438d2", "#b60d6e",
+        "#ffffff", "#f2f2f2", "#e3e3e3", "#ababab", "#777777", "#474747", "#303030", "#1b1b1c", "#000000",
 ]
 
 # From Robert-96/gimp-color-palettes (MIT License, Copyright (c) 2020 Dezmerean Robert);

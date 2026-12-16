@@ -26,6 +26,7 @@ import menus
 import names
 import palettes
 import generate
+import picture
 import rack
 import sliders
 import swatches
@@ -65,6 +66,7 @@ VIEW_NAMES = {"triangle": _("Triangle: a hue ring and a saturation/value triangl
 FORMAT_NAMES = {"hex": _("Hex"), "rgb": "RGB", "hsl": "HSL", "oklch": "OKLCH"}
 MODEL_NAMES = {"hsv": "HSV", "hsl": "HSL", "oklch": "OKLCH"}
 
+HIDE_DELAY_MS = 300     # before picturing the screen: for the hidden windows to go
 RECENT_PALETTES = 3     # palettes shown lately, at the top of the switcher
 
 style_ready = False
@@ -888,6 +890,10 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.set_in_mine(self.palette_id, not self.in_mine(self.palette_id))
         elif action == "palette-generate":
             self.generate_palette()
+        elif action == "palette-image":
+            self.picture_palette(start="image")
+        elif action == "palette-screen":
+            self.picture_palette(start="screen")
         elif action == "palette-duplicate":
             self.duplicate_palette(self.palette_id)
         elif action == "palette-rename":
@@ -938,6 +944,22 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.add_recent()
         self.present()
 
+    def pick_region(self, parent, done):
+        """Hides xl-Pipette's windows, lets the user draw a box on a picture of the screen, then shows them
+        again: done(pixbuf), done(None) when cancelled, done(False) when the screen can't be pictured."""
+        hidden = [w for w in (parent, self.rack, self) if w is not None and w.get_visible()]
+        for shown in hidden:
+            shown.hide()
+
+        def finished(pixbuf):
+            for shown in reversed(hidden):
+                shown.show()
+            (parent or self).present()
+            done(pixbuf)
+
+        # a moment for the compositor to take the windows away before the screen is pictured
+        GLib.timeout_add(HIDE_DELAY_MS, lambda: eyedropper.pick_region(self, finished) and False)
+
     # --- keys
 
     def do_key_press_event(self, event):
@@ -987,6 +1009,14 @@ class PipetteWindow(Gtk.ApplicationWindow):
             name, found = made
             name = self.store.unique_name(name)
             self.edit(_("Generate a palette"), lambda: setattr(self, "palette_id", self.store.add(name, found)))
+
+    def picture_palette(self, parent=None, start=None):
+        """A palette of the colors in an image, or in a box drawn on the screen. start: "image" or "screen"."""
+        made = picture.PictureDialog(self, parent or self).run_dialog(start)
+        if made:
+            name, found = made
+            name = self.store.unique_name(name)
+            self.edit(_("Palette from a picture"), lambda: setattr(self, "palette_id", self.store.add(name, found)))
 
     def duplicate_palette(self, key, parent=None):
         name = self.ask_name(_("Duplicate Palette"), _("Name of the copy:"),
@@ -1105,6 +1135,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             (_("Copy a dragged color instead of moving it"), _("Ctrl while dropping")),
             (_("Undo or redo a change to the palettes"), "Ctrl+Z, Ctrl+Shift+Z"),
             (_("Generate a palette from the color"), "Ctrl+G"),
+            (_("Make a palette from colors on the screen"), "Ctrl+Shift+D"),
             (_("Open or close the Palette Rack"), "Ctrl+R"),
             (_("Search the Extended Library, in the Rack"), "Ctrl+F"),
             (_("Open the menu"), "F10"),
