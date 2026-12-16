@@ -25,6 +25,7 @@ import eyedropper
 import menus
 import names
 import palettes
+import rack
 import sliders
 import swatches
 from i18n import _
@@ -43,6 +44,9 @@ CSS = b"""
 .xl-pass { background-color: #4e9a06; color: #ffffff; }
 .xl-fail { background-color: alpha(@theme_fg_color, 0.10); color: alpha(@theme_fg_color, 0.6); }
 .xl-chip { padding: 3px 5px; min-height: 0; }
+.xl-badge { background-color: @theme_selected_bg_color; color: @theme_selected_fg_color; border-radius: 8px;
+            padding: 0 7px; font-size: 8.5pt; }
+.xl-small { font-size: 9pt; }
 """
 
 VIEW_NAMES = {"triangle": _("Triangle: a hue ring and a saturation/value triangle"),
@@ -119,6 +123,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.recent = [c for c in settings["recent"] if isinstance(c, str) and colors.parse(c)][:config.RECENT_COUNT]
         pantry = [c if isinstance(c, str) and colors.parse(c) else None for c in settings["pantry"]]
         self.pantry = (pantry + [None] * config.PANTRY_COUNT)[:config.PANTRY_COUNT]
+        self.rack = None        # the Palette Rack, made the first time it is opened
         self.store = palettes.Store(os.path.join(config.CONFIG_DIR, "palettes.json"))
         self.palette_id = settings["palette"] if settings["palette"] in self.store.keys() else "tango"
         self.undo_stack, self.redo_stack = [], []     # palette and Pantry edits: (what, before, after)
@@ -171,7 +176,6 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.menus.set_active("above")
             self.set_keep_above(True)
         self.on_color_changed(None)
-        self.menus.set_sensitive("rack", False)     # the Palette Rack comes later
         self.update_undo()
         self.connect("delete-event", self.on_delete)
         outer.show_all()
@@ -295,7 +299,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.palette_combo.connect("changed", self.on_palette_chosen)
         palette_row.pack_end(self.palette_combo, False, False, 0)
         self.rack_button = icon_button("xl-pipette-rack-symbolic", _("Palette Rack: see all your palettes (Ctrl+R)"))
-        self.rack_button.set_sensitive(False)
+        self.rack_button.connect("clicked", lambda _b: self.do_action("rack"))
         palette_row.pack_end(self.rack_button, False, False, 0)
         column.pack_start(palette_row, False, False, 0)
 
@@ -552,6 +556,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.syncing = False
         for action in ("palette-rename", "palette-delete", "sort"):
             self.menus.set_sensitive(action, not palette.built_in)
+        if self.rack:
+            self.rack.refresh()
 
     def palette(self):
         return self.store.get(self.palette_id)
@@ -575,6 +581,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
 
     def refresh_palettes(self):
         self.pantry_grid.set_colors(self.pantry)
+        if self.rack:
+            self.rack.refresh()
         self.fill_palette_combo()
         self.set_palette(self.palette_id)
         self.update_undo()
@@ -630,6 +638,14 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.edit(_("Move a color"), change)
         else:
             self.edit(_("Move a color"), lambda: self.store.move_color(self.palette_id, moved_from, index))
+
+    def add_to_palette(self, key, color):
+        """A color dropped on a palette in the Rack: it goes in the palette's first empty slot."""
+        palette = self.store.get(key)
+        if palette is None or palette.built_in:
+            return
+        index = palette.colors.index(None) if None in palette.colors else len(palette.colors)
+        self.edit(_("Keep a color"), lambda: self.store.set_color(key, index, color))
 
     def remove_palette_slot(self, index):
         self.edit(_("Remove a slot"), lambda: self.store.remove_slot(self.palette_id, index))
@@ -770,33 +786,19 @@ class PipetteWindow(Gtk.ApplicationWindow):
         elif action == "pantry-clear":
             self.edit(_("Clear the Pantry"), lambda: setattr(self, "pantry", [None] * config.PANTRY_COUNT))
         elif action == "palette-new":
-            name = self.ask_name(_("New Palette"), _("Name of the new palette:"), _("My palette"), _("C_reate"))
-            if name:
-                self.edit(_("New palette"), lambda: setattr(self, "palette_id", self.store.add(name)))
+            self.new_palette()
         elif action == "palette-duplicate":
-            palette = self.palette()
-            original = _(palette.name) if palette.built_in else palette.name
-            name = self.ask_name(_("Duplicate Palette"), _("Name of the copy:"), _("%s (copy)") % original,
-                                 _("_Duplicate"))
-            if name:
-                self.edit(_("Duplicate a palette"),
-                          lambda: setattr(self, "palette_id", self.store.duplicate(self.palette_id, name)))
-        elif action == "palette-rename" and not self.palette().built_in:
-            name = self.ask_name(_("Rename Palette"), _("New name:"), self.palette().name, _("_Rename"))
-            if name:
-                self.edit(_("Rename a palette"), lambda: self.store.rename(self.palette_id, name))
-        elif action == "palette-delete" and not self.palette().built_in:
-            def change():
-                keys = self.store.keys()
-                index = keys.index(self.palette_id)
-                self.store.delete(self.palette_id)
-                keys = self.store.keys()
-                self.palette_id = keys[min(index, len(keys) - 1)]
-            self.edit(_("Delete a palette"), change)
+            self.duplicate_palette(self.palette_id)
+        elif action == "palette-rename":
+            self.rename_palette(self.palette_id)
+        elif action == "palette-delete":
+            self.delete_palette(self.palette_id)
         elif action == "palette-import":
             self.import_palette()
         elif action == "palette-export":
-            self.export_palette()
+            self.export_palette(self.palette_id)
+        elif action == "rack":
+            self.toggle_rack()
         elif action.startswith("sort-") and not self.palette().built_in:
             names = {"hue": _("Sort by hue"), "lightness": _("Sort by lightness"), "chroma": _("Sort by chroma"),
                      "reverse": _("Reverse the order")}
@@ -858,9 +860,57 @@ class PipetteWindow(Gtk.ApplicationWindow):
 
     # --- palette dialogs
 
-    def ask_name(self, title, prompt, suggestion, button):
+    # --- the Palette Rack
+
+    def toggle_rack(self):
+        if self.rack and self.rack.get_visible():
+            self.rack.close_rack()
+            return
+        if self.rack is None:
+            self.rack = rack.Rack(self)
+        self.rack.open_rack()
+
+    # --- whole palettes: from the menus, for the palette shown, or from the Rack, for any
+
+    def shown_name(self, palette):
+        return _(palette.name) if palette.built_in else palette.name
+
+    def new_palette(self, parent=None):
+        name = self.ask_name(_("New Palette"), _("Name of the new palette:"), _("My palette"), _("C_reate"), parent)
+        if name:
+            self.edit(_("New palette"), lambda: setattr(self, "palette_id", self.store.add(name)))
+
+    def duplicate_palette(self, key, parent=None):
+        name = self.ask_name(_("Duplicate Palette"), _("Name of the copy:"),
+                             _("%s (copy)") % self.shown_name(self.store.get(key)), _("_Duplicate"), parent)
+        if name:
+            self.edit(_("Duplicate a palette"), lambda: setattr(self, "palette_id", self.store.duplicate(key, name)))
+
+    def rename_palette(self, key, parent=None):
+        palette = self.store.get(key)
+        if palette is None or palette.built_in:
+            return
+        name = self.ask_name(_("Rename Palette"), _("New name:"), palette.name, _("_Rename"), parent)
+        if name:
+            self.edit(_("Rename a palette"), lambda: self.store.rename(key, name))
+
+    def delete_palette(self, key):
+        palette = self.store.get(key)
+        if palette is None or palette.built_in:
+            return
+
+        def change():
+            keys = self.store.keys()
+            index = keys.index(key)
+            self.store.delete(key)
+            if self.palette_id == key:      # the palette shown goes: its neighbor is shown
+                keys = self.store.keys()
+                self.palette_id = keys[min(index, len(keys) - 1)]
+        self.edit(_("Delete a palette"), change)
+
+    def ask_name(self, title, prompt, suggestion, button, parent=None):
         """A name typed in a small dialog, or None if cancelled."""
-        dialog = Gtk.Dialog(title=title, transient_for=self, modal=True, resizable=False)
+        dialog = Gtk.Dialog(title=title, transient_for=parent or self, modal=True, resizable=False)
         dialog.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
         dialog.add_button(button, Gtk.ResponseType.OK).get_style_context().add_class("suggested-action")
         dialog.set_default_response(Gtk.ResponseType.OK)
@@ -883,8 +933,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
         gpl.add_pattern("*.GPL")
         return gpl
 
-    def import_palette(self):
-        chooser = Gtk.FileChooserNative.new(_("Import a GIMP Palette"), self, Gtk.FileChooserAction.OPEN,
+    def import_palette(self, parent=None):
+        chooser = Gtk.FileChooserNative.new(_("Import a GIMP Palette"), parent or self, Gtk.FileChooserAction.OPEN,
                                             _("_Import"), _("_Cancel"))
         chooser.add_filter(self.gpl_filter())
         gimp = os.path.join(GLib.get_user_config_dir(), "GIMP")
@@ -903,10 +953,10 @@ class PipetteWindow(Gtk.ApplicationWindow):
             return
         self.edit(_("Import a palette"), lambda: setattr(self, "palette_id", self.store.add(name, found)))
 
-    def export_palette(self):
-        palette = self.palette()
-        name = _(palette.name) if palette.built_in else palette.name
-        chooser = Gtk.FileChooserNative.new(_("Export the Palette"), self, Gtk.FileChooserAction.SAVE,
+    def export_palette(self, key, parent=None):
+        palette = self.store.get(key)
+        name = self.shown_name(palette)
+        chooser = Gtk.FileChooserNative.new(_("Export the Palette"), parent or self, Gtk.FileChooserAction.SAVE,
                                             _("_Export"), _("_Cancel"))
         chooser.add_filter(self.gpl_filter())
         chooser.set_do_overwrite_confirmation(True)
@@ -944,6 +994,10 @@ class PipetteWindow(Gtk.ApplicationWindow):
             (_("Change a slider"), _("Arrow keys, or scroll")),
             (_("Use a swatch"), _("Enter or Space")),
             (_("A swatch's menu"), _("Menu key or Shift+F10")),
+            (_("Copy a dragged color instead of moving it"), _("Ctrl while dropping")),
+            (_("Undo or redo a change to the palettes"), "Ctrl+Z, Ctrl+Shift+Z"),
+            (_("Open or close the Palette Rack"), "Ctrl+R"),
+            (_("Find a palette in the Rack"), "Ctrl+F"),
             (_("Open the menu"), "F10"),
         ]
         dialog = Gtk.Dialog(title=_("Keyboard Shortcuts"), transient_for=self, modal=True)
@@ -1006,6 +1060,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
             "recent": self.recent, "pantry": self.pantry, "palette": self.palette_id,
             "above": self.menus.items["above"].get_active(),
         })
+        if self.rack and self.rack.get_visible():
+            self.settings["rack_size"] = list(self.rack.get_size())
         config.save_settings(self.settings)
 
     def on_delete(self, *_args):

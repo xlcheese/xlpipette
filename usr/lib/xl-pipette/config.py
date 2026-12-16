@@ -40,6 +40,8 @@ DEFAULTS = {
     "palette": "tango",
     "against": "#ffffff",       # Contrast: the background color
     "above": False,             # View → Always on Top
+    "rack_size": [],            # the Palette Rack's width and height, once it has been opened
+    "rack_sort": "mine",        # the Rack's order: mine (your palettes first) or name
 }
 
 

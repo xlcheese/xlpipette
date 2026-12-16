@@ -222,6 +222,74 @@ class Window(unittest.TestCase):
         other.destroy()
         settle()
 
+    def test_rack_shows_every_palette(self):
+        w = self.window
+        mine = w.store.add("Mine", ["#112233", "#445566"])
+        w.do_action("rack")
+        settle()
+        rack = w.rack
+        self.assertTrue(rack.get_visible())
+        self.assertEqual(set(rack.cards), set(w.store.keys()))
+        self.assertTrue(rack.cards[w.palette_id].loaded)
+        self.assertEqual(rack.cards[mine].count.get_text(), "2 colors")
+        rack.load(mine)
+        self.assertEqual(w.palette_id, mine)
+        self.assertTrue(rack.cards[mine].badge.get_visible())
+        self.assertFalse(rack.cards["tango"].loaded)
+        w.do_action("rack")
+        self.assertFalse(rack.get_visible())
+
+    def test_rack_search_and_sort(self):
+        w = self.window
+        w.store.add("Zebra", ["#2e4a62"])
+        w.toggle_rack()
+        rack = w.rack
+        cards = {card.shown_name(): card for card in rack.cards.values()}
+        rack.search.set_text("zeb")
+        self.assertTrue(rack.matches(cards["Zebra"]))
+        self.assertFalse(rack.matches(cards["Tango"]))
+        rack.search.set_text("#2E4A62")            # by a color in it
+        self.assertTrue(rack.matches(cards["Zebra"]))
+        self.assertFalse(rack.matches(cards["Grays"]))
+        rack.search.set_text("no such palette")
+        rack.refilter()
+        self.assertTrue(rack.nothing.get_visible())
+        self.assertLess(rack.order(cards["Zebra"], cards["Tango"]), 0)    # yours first
+        rack.sort_combo.set_active_id("name")
+        self.assertGreater(rack.order(cards["Zebra"], cards["Tango"]), 0)
+        self.assertEqual(w.settings["rack_sort"], "name")
+
+    def test_rack_drops_and_deletes(self):
+        w = self.window
+        mine = w.store.add("Mine", ["#112233"])
+        w.toggle_rack()
+        rack = w.rack
+        w.add_to_palette(mine, "#abcdef")
+        self.assertEqual([c for c in w.store.get(mine).colors if c], ["#112233", "#abcdef"])
+        self.assertEqual(rack.cards[mine].strip.colors, ["#112233", "#abcdef"])
+        w.undo()
+        self.assertEqual([c for c in w.store.get(mine).colors if c], ["#112233"])
+        w.add_to_palette("tango", "#abcdef")      # built in: nothing
+        self.assertNotIn("#abcdef", w.store.get("tango").colors)
+        shown = w.palette_id
+        w.delete_palette(mine)                    # not the one shown: that stays
+        self.assertEqual(w.palette_id, shown)
+        self.assertNotIn(mine, rack.cards)
+        w.undo()
+        self.assertIn(mine, rack.cards)
+
+    def test_rack_strip_grows_the_color_under_the_pointer(self):
+        w = self.window
+        w.toggle_rack()
+        settle()
+        strip = w.rack.cards["tango"].strip
+        self.assertEqual(len(strip.colors), 36)
+        self.assertEqual(strip.grown(), 9.0)         # a long palette: room for the value
+        x, width = strip.stripes()[0]
+        self.assertEqual(strip.index_at(x + 1, strip.get_allocated_height() / 2), 0)
+        rgb, alpha, detail = strip.color_at(x + 1, strip.get_allocated_height() / 2)
+        self.assertEqual((colors.to_bytes(rgb), detail), ((0xef, 0x29, 0x29), ("tango", 0)))
+
     def test_pantry_clear_can_be_undone(self):
         w = self.window
         w.state.set_rgb((1, 2, 3))

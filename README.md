@@ -27,6 +27,10 @@ button in the title bar.
   simple words, such as "moderate greenish blue" or "greenish white".
 - Contrast: the color as text on a background of your choice, with the contrast ratio and whether it is
   enough for text (WCAG 2 AA and AAA) and for large text and icons. Swap the two to try it the other way.
+- The Palette Rack (Ctrl+R): every palette at once, in a window beside the picker. Each is a strip of its
+  colors; hover a color to see its value, click a strip to show that palette in the picker. Make the
+  window wider and the palettes flow into more columns. Search by name or by a color (`#3465a4`), sort
+  your palettes first or by name, and duplicate, rename, export or delete any of them from its menu.
 - Drag and drop: drag any swatch, the current or previous color, or the Contrast background, and drop it
   on the Pantry, one of your palettes, the color area or the background. Inside a palette or the Pantry a
   drag moves a color (hold Ctrl to copy it instead), and Undo takes it back. Colors also travel to and
