@@ -10,3 +10,4 @@ debian/debhelper-build-stamp
 # built by make
 usr/share/locale/
 usr/share/applications/
+debian/*.debhelper
