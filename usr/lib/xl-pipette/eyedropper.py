@@ -585,16 +585,17 @@ class LoupeWindow(Gtk.Window):
         cells += 1 - cells % 2          # an odd number, so one pixel is in the middle
         size = cells * zoom
         radius = size / 2
-        # Below and to the right of the pointer, unless that's off the monitor
+        # Above and to the right of the pointer, where the hand doesn't cover it: below only at the top
+        # of the monitor, and to the left only at its right edge
         mx, my, mw, mh = self.monitor_of(px, py)
         gap = 24
-        cx = px + gap + radius
-        cy = py + gap + radius
         readout_height = 34
+        cx = px + gap + radius
+        cy = py - gap - radius - readout_height     # the value shows under the loupe, above the pointer
         if cx + radius + 4 > mx + mw:
             cx = px - gap - radius
-        if cy + radius + readout_height + 12 > my + mh:
-            cy = py - gap - radius - readout_height
+        if cy - radius - 4 < my:
+            cy = py + gap + radius
         left, top = cx - radius, cy - radius
         # the pixels, each a square
         point_x, point_y = session.point
