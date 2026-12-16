@@ -73,6 +73,7 @@ def menu_layout():
             ("above", _("Always on _Top"), None, "check"),
         ]),
         (_("_Help"), [
+            ("tips", _("_Tips"), None, "item"),
             ("shortcuts", _("_Keyboard Shortcuts"), None, "item"),
             ("oklch-help", _("What Is _OKLCH?"), None, "item"),
             (None, None, None, "sep"),

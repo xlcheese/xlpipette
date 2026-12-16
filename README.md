@@ -37,6 +37,9 @@ button in the title bar.
   from other apps: GTK color buttons, GIMP and Inkscape take the exact color, and a text editor gets
   the value in your chosen format.
 - All the menus at once in a Buffet menu.
+- Tips: each time the picker starts, a short tip points at one of its features, until you've seen them
+  all. Help > Tips shows them again, and a checkbox in the tip turns them off. Tips never show when
+  another program asks for a color.
 
 | ![The OKLCH area](screenshots/oklch.png) | ![The Buffet menu](screenshots/buffet-menu.png) |
 |:---:|:---:|

@@ -47,6 +47,9 @@ class PipetteApplication(Gtk.Application):
         options = self.options
         if options.mode == "standard":
             window = PipetteWindow(self, config.load_settings(), color=options.color, title=options.title)
+            window.present()
+            window.tips.at_start()      # only here: never when another program asks for a color
+            return
         else:
             window = PipetteWindow(self, config.load_settings(), mode=options.mode, title=options.title,
                                    color=options.color, alpha=options.alpha, live=options.live,

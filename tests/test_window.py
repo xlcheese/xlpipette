@@ -290,6 +290,31 @@ class Window(unittest.TestCase):
         rgb, alpha, detail = strip.color_at(x + 1, strip.get_allocated_height() / 2)
         self.assertEqual((colors.to_bytes(rgb), detail), ((0xef, 0x29, 0x29), ("tango", 0)))
 
+    def test_tips_point_at_the_window_and_remember(self):
+        import tips
+        w = self.window
+        self.assertEqual(w.settings["tip_next"], 0)
+        for index in range(len(tips.TIPS)):
+            w.tips.show(index)
+            settle()
+            self.assertIsNotNone(w.tips.popover, index)     # each tip finds its part of the window
+            self.assertTrue(w.tips.popover.get_relative_to().is_sensitive(), index)
+        self.assertEqual(w.settings["tip_next"], len(tips.TIPS))
+        w.tips.at_start_check.set_active(False)
+        self.assertFalse(w.settings["tips"])
+        w.tips.close()
+        settle()
+        self.assertIsNone(w.tips.popover)
+        self.assertFalse(config.load_settings()["tips"])      # saved when the tip closes
+        w.do_action("tips")                                    # Help > Tips shows one all the same
+        self.assertIsNotNone(w.tips.popover)
+        w.tips.close()
+
+    def test_no_tips_for_other_programs(self):
+        helper = window.PipetteWindow(None, config.load_settings(), mode="helper", on_done=lambda *_a: None)
+        self.assertFalse(helper.menus.items["tips"].get_sensitive())
+        helper.destroy()
+
     def test_pantry_clear_can_be_undone(self):
         w = self.window
         w.state.set_rgb((1, 2, 3))

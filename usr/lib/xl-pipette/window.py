@@ -28,6 +28,7 @@ import palettes
 import rack
 import sliders
 import swatches
+import tips
 from i18n import _
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,6 +48,7 @@ CSS = b"""
 .xl-badge { background-color: @theme_selected_bg_color; color: @theme_selected_fg_color; border-radius: 8px;
             padding: 0 7px; font-size: 8.5pt; }
 .xl-small { font-size: 9pt; }
+.xl-tip-title { font-weight: bold; font-size: 11pt; }
 """
 
 VIEW_NAMES = {"triangle": _("Triangle: a hue ring and a saturation/value triangle"),
@@ -124,6 +126,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         pantry = [c if isinstance(c, str) and colors.parse(c) else None for c in settings["pantry"]]
         self.pantry = (pantry + [None] * config.PANTRY_COUNT)[:config.PANTRY_COUNT]
         self.rack = None        # the Palette Rack, made the first time it is opened
+        self.tips = tips.Tips(self)
         self.store = palettes.Store(os.path.join(config.CONFIG_DIR, "palettes.json"))
         self.palette_id = settings["palette"] if settings["palette"] in self.store.keys() else "tango"
         self.undo_stack, self.redo_stack = [], []     # palette and Pantry edits: (what, before, after)
@@ -177,6 +180,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.set_keep_above(True)
         self.on_color_changed(None)
         self.update_undo()
+        self.menus.set_sensitive("tips", self.standard)     # they point at parts only the full picker has
         self.connect("delete-event", self.on_delete)
         outer.show_all()
         self.header.show_all()
@@ -806,6 +810,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
                      "reverse": _("Reverse the order")}
             how = action[5:]
             self.edit(names[how], lambda: self.store.sort(self.palette_id, how))
+        elif action == "tips":
+            self.tips.show_next()
         elif action == "shortcuts":
             self.show_shortcuts()
         elif action == "oklch-help":
