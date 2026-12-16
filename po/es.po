@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Pipette 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlpipette/issues\n"
-"POT-Creation-Date: 2026-12-16 04:05+0000\n"
+"POT-Creation-Date: 2026-12-16 15:40+0000\n"
 "PO-Revision-Date: 2026-12-15 19:24+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -703,129 +703,269 @@ msgstr "gris violáceo"
 msgid "purplish black"
 msgstr "negro violáceo"
 
-#: usr/lib/xl-pipette/library.py:24
+#: usr/lib/xl-pipette/library.py:25
 msgid "Summer Rain"
 msgstr "Lluvia de verano"
 
-#: usr/lib/xl-pipette/library.py:28
+#: usr/lib/xl-pipette/library.py:29
 msgid "Cheese Board"
 msgstr "Tabla de quesos"
 
-#: usr/lib/xl-pipette/library.py:31
+#: usr/lib/xl-pipette/library.py:32
 msgid "Mint Morning"
 msgstr "Mañana de menta"
 
-#: usr/lib/xl-pipette/library.py:34
+#: usr/lib/xl-pipette/library.py:35
 msgid "Night Shift"
 msgstr "Turno de noche"
 
-#: usr/lib/xl-pipette/library.py:37
+#: usr/lib/xl-pipette/library.py:38
 msgid "Desert Road"
 msgstr "Camino del desierto"
 
-#: usr/lib/xl-pipette/library.py:40
+#: usr/lib/xl-pipette/library.py:41
 msgid "Berry Jam"
 msgstr "Mermelada de bayas"
 
-#: usr/lib/xl-pipette/library.py:43
+#: usr/lib/xl-pipette/library.py:44
 msgid "Lemon Tart"
 msgstr "Tarta de limón"
 
-#: usr/lib/xl-pipette/library.py:46
+#: usr/lib/xl-pipette/library.py:47
 msgid "Espresso"
 msgstr "Espresso"
 
-#: usr/lib/xl-pipette/library.py:49
+#: usr/lib/xl-pipette/library.py:50
 msgid "Matcha Latte"
 msgstr "Matcha latte"
 
-#: usr/lib/xl-pipette/library.py:52
+#: usr/lib/xl-pipette/library.py:53
 msgid "Tomato Garden"
 msgstr "Huerto de tomates"
 
-#: usr/lib/xl-pipette/library.py:55
+#: usr/lib/xl-pipette/library.py:56
 msgid "Blueberry Muffin"
 msgstr "Magdalena de arándanos"
 
-#: usr/lib/xl-pipette/library.py:58
+#: usr/lib/xl-pipette/library.py:59
 msgid "Peach Cobbler"
 msgstr "Cobbler de melocotón"
 
-#: usr/lib/xl-pipette/library.py:61
+#: usr/lib/xl-pipette/library.py:62
 msgid "Plum Wine"
 msgstr "Vino de ciruela"
 
-#: usr/lib/xl-pipette/library.py:64
+#: usr/lib/xl-pipette/library.py:65
 msgid "Sea Salt"
 msgstr "Sal marina"
 
-#: usr/lib/xl-pipette/library.py:67
+#: usr/lib/xl-pipette/library.py:68
 msgid "Campfire"
 msgstr "Fogata"
 
-#: usr/lib/xl-pipette/library.py:70
+#: usr/lib/xl-pipette/library.py:71
 msgid "Ice Cream Shop"
 msgstr "Heladería"
 
-#: usr/lib/xl-pipette/library.py:73
+#: usr/lib/xl-pipette/library.py:74
 msgid "Autumn Harvest"
 msgstr "Cosecha de otoño"
 
-#: usr/lib/xl-pipette/library.py:76
+#: usr/lib/xl-pipette/library.py:77
 msgid "Spring Picnic"
 msgstr "Picnic de primavera"
 
-#: usr/lib/xl-pipette/library.py:79
+#: usr/lib/xl-pipette/library.py:80
 msgid "Midnight Snack"
 msgstr "Tentempié de medianoche"
 
-#: usr/lib/xl-pipette/library.py:82
+#: usr/lib/xl-pipette/library.py:83
 msgid "Cotton Candy"
 msgstr "Algodón de azúcar"
 
-#: usr/lib/xl-pipette/library.py:85
+#: usr/lib/xl-pipette/library.py:86
 msgid "Chili Pepper"
 msgstr "Chile picante"
 
-#: usr/lib/xl-pipette/library.py:88
+#: usr/lib/xl-pipette/library.py:89
 msgid "Herb Garden"
 msgstr "Huerto de hierbas"
 
-#: usr/lib/xl-pipette/library.py:91
+#: usr/lib/xl-pipette/library.py:92
 msgid "Butter and Toast"
 msgstr "Mantequilla y tostada"
 
-#: usr/lib/xl-pipette/library.py:94
+#: usr/lib/xl-pipette/library.py:95
 msgid "Ocean Floor"
 msgstr "Fondo del mar"
 
-#: usr/lib/xl-pipette/library.py:97
+#: usr/lib/xl-pipette/library.py:98
 msgid "Raspberry Lemonade"
 msgstr "Limonada de frambuesa"
 
-#: usr/lib/xl-pipette/library.py:100
+#: usr/lib/xl-pipette/library.py:101
 msgid "Gingerbread"
 msgstr "Pan de jengibre"
 
-#: usr/lib/xl-pipette/library.py:103
+#: usr/lib/xl-pipette/library.py:104
 msgid "Lavender Fields"
 msgstr "Campos de lavanda"
 
-#: usr/lib/xl-pipette/library.py:106
+#: usr/lib/xl-pipette/library.py:107
 msgid "Retro Diner"
 msgstr "Cafetería retro"
 
-#: usr/lib/xl-pipette/library.py:112
+#: usr/lib/xl-pipette/library.py:113
 msgid "Mint-Y Accents"
 msgstr "Acentos Mint-Y"
 
-#: usr/lib/xl-pipette/library.py:116
+#: usr/lib/xl-pipette/library.py:117
 msgid "Mint-X Accents"
 msgstr "Acentos Mint-X"
 
-#: usr/lib/xl-pipette/library.py:126
+#: usr/lib/xl-pipette/library.py:127
 msgid "15 Colorblind-Friendly Colors"
 msgstr "15 colores aptos para daltónicos"
+
+#: usr/lib/xl-pipette/library.py:150
+msgid "Set 1"
+msgstr "Conjunto 1"
+
+#: usr/lib/xl-pipette/library.py:154
+msgid "Set 2"
+msgstr "Conjunto 2"
+
+#: usr/lib/xl-pipette/library.py:157
+msgid "Set 3"
+msgstr "Conjunto 3"
+
+#: usr/lib/xl-pipette/library.py:161
+msgid "Pastel 1"
+msgstr "Pastel 1"
+
+#: usr/lib/xl-pipette/library.py:165
+msgid "Pastel 2"
+msgstr "Pastel 2"
+
+#: usr/lib/xl-pipette/library.py:168
+msgid "Dark 2"
+msgstr "Oscuro 2"
+
+#: usr/lib/xl-pipette/library.py:171
+msgid "Accent"
+msgstr "Acento"
+
+#: usr/lib/xl-pipette/library.py:174
+msgid "Paired"
+msgstr "Pares"
+
+#: usr/lib/xl-pipette/library.py:178
+msgid "Spectral"
+msgstr "Espectral"
+
+#: usr/lib/xl-pipette/library.py:182
+msgid "Red Yellow Blue"
+msgstr "Rojo Amarillo Azul"
+
+#: usr/lib/xl-pipette/library.py:186
+msgid "Red Yellow Green"
+msgstr "Rojo Amarillo Verde"
+
+#: usr/lib/xl-pipette/library.py:190
+msgid "Red Blue"
+msgstr "Rojo Azul"
+
+#: usr/lib/xl-pipette/library.py:194
+msgid "Red Gray"
+msgstr "Rojo Gris"
+
+#: usr/lib/xl-pipette/library.py:198
+msgid "Pink Yellow Green"
+msgstr "Rosa Amarillo Verde"
+
+#: usr/lib/xl-pipette/library.py:202
+msgid "Purple Green"
+msgstr "Morado Verde"
+
+#: usr/lib/xl-pipette/library.py:206
+msgid "Brown Blue Green"
+msgstr "Marrón Azul Verde"
+
+#: usr/lib/xl-pipette/library.py:210
+msgid "Purple Orange"
+msgstr "Morado Naranja"
+
+#: usr/lib/xl-pipette/library.py:214
+msgid "Blues"
+msgstr "Azules"
+
+#: usr/lib/xl-pipette/library.py:218
+msgid "Greens"
+msgstr "Verdes"
+
+#: usr/lib/xl-pipette/library.py:222
+msgid "Gray Ramp"
+msgstr "Escala de grises"
+
+#: usr/lib/xl-pipette/library.py:226
+msgid "Oranges"
+msgstr "Naranjas"
+
+#: usr/lib/xl-pipette/library.py:230
+msgid "Purples"
+msgstr "Morados"
+
+#: usr/lib/xl-pipette/library.py:234
+msgid "Reds"
+msgstr "Rojos"
+
+#: usr/lib/xl-pipette/library.py:238
+msgid "Blue Green"
+msgstr "Azul Verde"
+
+#: usr/lib/xl-pipette/library.py:242
+msgid "Blue Purple"
+msgstr "Azul Morado"
+
+#: usr/lib/xl-pipette/library.py:246
+msgid "Green Blue"
+msgstr "Verde Azul"
+
+#: usr/lib/xl-pipette/library.py:250
+msgid "Orange Red"
+msgstr "Naranja Rojo"
+
+#: usr/lib/xl-pipette/library.py:254
+msgid "Purple Blue"
+msgstr "Morado Azul"
+
+#: usr/lib/xl-pipette/library.py:258
+msgid "Purple Blue Green"
+msgstr "Morado Azul Verde"
+
+#: usr/lib/xl-pipette/library.py:262
+msgid "Purple Red"
+msgstr "Morado Rojo"
+
+#: usr/lib/xl-pipette/library.py:266
+msgid "Red Purple"
+msgstr "Rojo Morado"
+
+#: usr/lib/xl-pipette/library.py:270
+msgid "Yellow Green"
+msgstr "Amarillo Verde"
+
+#: usr/lib/xl-pipette/library.py:274
+msgid "Yellow Green Blue"
+msgstr "Amarillo Verde Azul"
+
+#: usr/lib/xl-pipette/library.py:278
+msgid "Yellow Orange Brown"
+msgstr "Amarillo Naranja Marrón"
+
+#: usr/lib/xl-pipette/library.py:282
+msgid "Yellow Orange Red"
+msgstr "Amarillo Naranja Rojo"
 
 #: usr/lib/xl-pipette/menus.py:33
 msgid "_Color"
