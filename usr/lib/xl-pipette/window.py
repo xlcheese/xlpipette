@@ -130,6 +130,9 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.tips = tips.Tips(self)
         self.store = palettes.Store(os.path.join(config.CONFIG_DIR, "palettes.json"))
         self.palette_id = settings["palette"] if settings["palette"] in self.store.keys() else "tango"
+        # the built-in palettes in the palette list: the rest are in the Rack
+        settings["favorites"] = [key for key in settings["favorites"] if key in palettes.BUILT_IN]
+        self.favorites = settings["favorites"]
         self.undo_stack, self.redo_stack = [], []     # palette and Pantry edits: (what, before, after)
         self.model = settings["sliders"] if settings["sliders"] in sliders.MODELS else "hsv"
         self.model_before_oklch = self.model
@@ -533,25 +536,45 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.show_value()
 
     def fill_palette_combo(self):
-        """The palettes, then New and Import."""
+        """Your palettes and the favorites (and the palette shown, if it's neither), then New, Generate,
+        Import and the Rack, for all the others."""
         self.syncing = True
         model = self.palette_combo.get_model()
         model.clear()
         yours = [key for key in self.store.keys() if key not in palettes.BUILT_IN]
         for key in yours:
             model.append(None, [self.store.get(key).name, key])
-        if yours:
+        built_in = list(self.favorites)
+        if self.palette_id in palettes.BUILT_IN and self.palette_id not in built_in:
+            built_in.append(self.palette_id)    # shown from the Rack: listed while it's shown
+        if yours and built_in:
             model.append(None, ["", "sep"])
-        for title, keys in palettes.COLLECTIONS:
-            group = model.append(None, [_(title), "group:" + title])
-            for key in keys:
-                model.append(group, [_(palettes.BUILT_IN[key][0]), key])
+        for key in built_in:
+            model.append(None, [_(palettes.BUILT_IN[key][0]), key])
         model.append(None, ["", "sep"])
         model.append(None, [_("New palette…"), "new"])
         model.append(None, [_("Generate a palette…"), "generate"])
         model.append(None, [_("Import a GIMP palette…"), "import"])
+        model.append(None, [_("More palettes…"), "rack"])
         self.choose_in_combo(self.palette_id)
         self.syncing = False
+
+    def is_favorite(self, key):
+        return key in self.favorites or key not in palettes.BUILT_IN
+
+    def set_favorite(self, key, favorite):
+        """Puts a built-in palette in the palette list, or takes it out (it stays in the Rack)."""
+        if key not in palettes.BUILT_IN or (key in self.favorites) == favorite:
+            return
+        if favorite:
+            self.favorites.append(key)
+        else:
+            self.favorites.remove(key)
+        self.fill_palette_combo()
+        self.menus.set_active("palette-favorite", self.is_favorite(self.palette_id))
+        if self.rack:
+            self.rack.refresh()
+        self.save()
 
     def show_count(self, palette):
         count = sum(1 for c in palette.colors if c)
@@ -569,15 +592,12 @@ class PipetteWindow(Gtk.ApplicationWindow):
         if self.syncing:
             return
         key = combo.get_active_id()
-        if key and key.startswith("group:"):
-            self.syncing = True
-            self.choose_in_combo(self.palette_id)    # a collection's own name, at the top of its submenu
-            self.syncing = False
-        elif key in ("new", "generate", "import"):
+        if key in ("new", "generate", "import", "rack"):
             self.syncing = True
             self.choose_in_combo(self.palette_id)    # the palette shown stays chosen
             self.syncing = False
-            GLib.idle_add(lambda: self.do_action("palette-" + key) and False)
+            action = "rack" if key == "rack" else "palette-" + key
+            GLib.idle_add(lambda: self.do_action(action) and False)
         elif key and key != "sep":
             self.set_palette(key)
 
@@ -594,6 +614,13 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.syncing = False
         for action in ("palette-rename", "palette-delete"):
             self.menus.set_sensitive(action, not palette.built_in)
+        self.menus.set_sensitive("palette-favorite", palette.built_in)    # yours are always in the list
+        self.menus.set_active("palette-favorite", self.is_favorite(palette.key))
+        listed = {row[1] for row in self.palette_combo.get_model()}
+        stays = set(self.favorites) | {palette.key}
+        if palette.key not in listed or any(key in palettes.BUILT_IN and key not in stays for key in listed):
+            # one shown from the Rack joins the list while it's shown, and leaves it afterwards
+            self.fill_palette_combo()
         if self.rack:
             self.rack.refresh()
 
@@ -852,6 +879,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.edit(_("Clear the Pantry"), lambda: setattr(self, "pantry", [None] * config.PANTRY_COUNT))
         elif action == "palette-new":
             self.new_palette()
+        elif action == "palette-favorite":
+            self.set_favorite(self.palette_id, self.menus.items["palette-favorite"].get_active())
         elif action == "palette-generate":
             self.generate_palette()
         elif action == "palette-duplicate":

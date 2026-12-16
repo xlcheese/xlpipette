@@ -38,6 +38,7 @@ DEFAULTS = {
     "recent": [],
     "pantry": [None] * PANTRY_COUNT,
     "palette": "tango",
+    "favorites": ["tango", "grays"],    # the built-in palettes in the palette list (yours are always there)
     "against": "#ffffff",       # Contrast: the background color
     "rack_size": [],            # the Palette Rack's width and height, once it has been opened
     "rack_sort": "mine",

@@ -19,6 +19,9 @@ button in the title bar.
   (Okabe–Ito, Viridis and friends, colorblind-friendly colors), Retro & Web (old computers and consoles,
   desktops and web frameworks, from Robert-96/gimp-color-palettes) and ColorBrewer. The Pantry keeps
   colors for later, and Recent shows your last colors.
+- The palette list beside the Palette heading is a short list of favorites: your own palettes, then the
+  built-in ones you've added (Tango and Grays to start). Browse the whole library in the Rack, and add a
+  palette to the favorites from its menu there, or with Palette → In the Favorites.
 - A palette always takes the same room in the window: a long one gets smaller swatches, so even 256 colors
   show at once. The number of colors shows beside its name.
 - Palettes of your own, changed in place: click a "+" to keep the current color there, right-click a color

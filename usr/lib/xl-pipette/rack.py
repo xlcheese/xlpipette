@@ -279,6 +279,10 @@ class Card(Gtk.FlowBoxChild):
         self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
         self.lock.set_no_show_all(True)
         row.pack_start(self.lock, False, False, 0)
+        self.star = Gtk.Image.new_from_icon_name("starred-symbolic", Gtk.IconSize.MENU)
+        self.star.set_tooltip_text(_("A favorite: in the picker's palette list"))
+        self.star.set_no_show_all(True)
+        row.pack_start(self.star, False, False, 0)
         self.badge = Gtk.Label(label=_("Shown"), tooltip_text=_("The palette shown in the picker"),
                                valign=Gtk.Align.CENTER)
         self.badge.get_style_context().add_class("xl-badge")
@@ -302,6 +306,7 @@ class Card(Gtk.FlowBoxChild):
         self.name.set_text(name)
         self.name.set_tooltip_text(name)
         self.lock.set_visible(palette.built_in)
+        self.star.set_visible(palette.built_in and self.rack.window.is_favorite(palette.key))
         self.badge.set_visible(loaded)
         count = sum(1 for c in palette.colors if c)
         self.count.set_text(ngettext("%d color", "%d colors", count) % count)
@@ -571,7 +576,11 @@ class Rack(Gtk.Window):
         menu = Gtk.Menu()
         entries = [(_("_Show in the Picker"), lambda: self.load(key)),
                    (_("_Duplicate…"), lambda: self.window.duplicate_palette(key, self))]
-        if not palette.built_in:
+        if palette.built_in:
+            favorite = self.window.is_favorite(key)
+            entries.append((_("Remove from _Favorites") if favorite else _("Add to _Favorites"),
+                            lambda: self.window.set_favorite(key, not favorite)))
+        else:
             entries.append((_("_Rename…"), lambda: self.window.rename_palette(key, self)))
         sorts = [(_("By _Hue"), "hue"), (_("By _Lightness"), "lightness"), (_("By _Chroma"), "chroma"),
                  (_("_Reverse"), "reverse")]

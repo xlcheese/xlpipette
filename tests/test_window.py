@@ -41,15 +41,32 @@ class Window(unittest.TestCase):
         for name in os.listdir(config.CONFIG_DIR) if os.path.isdir(config.CONFIG_DIR) else ():
             os.remove(os.path.join(config.CONFIG_DIR, name))
 
-    def test_palette_list_finds_a_palette_in_a_collection(self):
+    def test_palette_list_holds_yours_and_the_favorites(self):
         w = self.window
+        mine = w.store.add("Mine", ["#112233"])
+        w.fill_palette_combo()
+        listed = lambda: [row[1] for row in w.palette_combo.get_model() if row[1] != "sep"]
+        self.assertEqual(listed(), [mine, "tango", "grays", "new", "generate", "import", "rack"])
+        # one shown from the Rack is listed while it's shown
         w.set_palette("materialize-css")
         self.assertEqual(w.palette_combo.get_active_id(), "materialize-css")
         self.assertEqual(w.count_label.get_text(), "256 colors")
-        w.choose_in_combo("group:Charts")     # a collection's own row puts the palette back
-        settle()
-        self.assertEqual(w.palette_id, "materialize-css")
-        self.assertEqual(w.palette_combo.get_active_id(), "materialize-css")
+        self.assertIn("materialize-css", listed())
+        self.assertFalse(w.menus.items["palette-favorite"].get_active())
+        w.set_palette("tango")
+        self.assertNotIn("materialize-css", listed())
+        # a favorite stays, and is remembered
+        w.set_favorite("nes", True)
+        self.assertIn("nes", listed())
+        self.assertEqual(w.settings["favorites"], ["tango", "grays", "nes"])
+        w.set_palette("nes")
+        self.assertTrue(w.menus.items["palette-favorite"].get_active())
+        w.menus.items["palette-favorite"].activate()        # Palette > In the Favorites, unticked
+        self.assertNotIn("nes", w.settings["favorites"])
+        self.assertIn("nes", listed())                      # still shown, so still listed
+        w.set_palette(mine)
+        self.assertNotIn("nes", listed())
+        self.assertFalse(w.menus.items["palette-favorite"].get_sensitive())    # yours are always listed
 
     def test_long_palette_fits_in_four_rows(self):
         w = self.window
@@ -346,6 +363,12 @@ class Window(unittest.TestCase):
         # showing a palette from the Rack opens its section
         rack.load("viridis")
         self.assertTrue(sections["Charts"].expander.get_expanded())
+        # a star marks the favorites
+        self.assertTrue(rack.cards["tango"].star.get_visible())
+        self.assertFalse(rack.cards["viridis"].star.get_visible())
+        w.set_favorite("viridis", True)
+        self.assertTrue(rack.cards["viridis"].star.get_visible())
+        self.assertFalse(rack.cards[mine].star.get_visible())
 
     def test_rack_drops_and_deletes(self):
         w = self.window
