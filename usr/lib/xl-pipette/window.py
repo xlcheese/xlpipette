@@ -176,9 +176,6 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.set_view(settings["view"] if settings["view"] in areas.VIEWS else "square")
         self.set_format(self.format)
         self.set_model(self.model)
-        if settings["above"]:
-            self.menus.set_active("above")
-            self.set_keep_above(True)
         self.on_color_changed(None)
         self.update_undo()
         self.menus.set_sensitive("tips", self.standard)     # they point at parts only the full picker has
@@ -851,8 +848,6 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.set_model(action[8:])
             if self.view != "oklch":
                 self.model_before_oklch = self.model
-        elif action == "above":
-            self.set_keep_above(self.menus.items["above"].get_active())
         elif action == "pantry-clear":
             self.edit(_("Clear the Pantry"), lambda: setattr(self, "pantry", [None] * config.PANTRY_COUNT))
         elif action == "palette-new":
@@ -1138,7 +1133,6 @@ class PipetteWindow(Gtk.ApplicationWindow):
             "view": self.view, "sliders": self.model_before_oklch if self.view == "oklch" else self.model,
             "format": self.format,
             "recent": self.recent, "pantry": self.pantry, "palette": self.palette_id,
-            "above": self.menus.items["above"].get_active(),
         })
         if self.rack and self.rack.get_visible():
             self.settings["rack_size"] = list(self.rack.get_size())

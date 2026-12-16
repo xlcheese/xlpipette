@@ -39,7 +39,6 @@ DEFAULTS = {
     "pantry": [None] * PANTRY_COUNT,
     "palette": "tango",
     "against": "#ffffff",       # Contrast: the background color
-    "above": False,             # View → Always on Top
     "rack_size": [],            # the Palette Rack's width and height, once it has been opened
     "rack_sort": "mine",
     "rack_open": ["yours"],     # the Rack's open sections (the shown palette's opens with the Rack)

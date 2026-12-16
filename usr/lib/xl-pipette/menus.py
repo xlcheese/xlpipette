@@ -10,7 +10,7 @@
 the header bar.
 
 The menus are built as an ordinary menu bar that is never shown. The Buffet menu is made from its
-items each time it opens, so it always shows the chosen format and view, and the greyed-out items.
+items each time it opens, so it always shows the chosen format and the greyed-out items.
 The menu bar's items do the work, and their keyboard shortcuts work while it's hidden."""
 
 import os
@@ -61,18 +61,6 @@ def menu_layout():
             (None, None, None, "sep"),
             ("rack", _("Palette R_ack"), "<Primary>r", "item"),
         ]),
-        (_("_View"), [
-            ("view-triangle", _("_Triangle"), "<Primary>1", "radio", "view"),
-            ("view-square", _("_Square"), "<Primary>2", "radio", "view"),
-            ("view-spectrum", _("Sp_ectrum"), "<Primary>3", "radio", "view"),
-            ("view-oklch", _("_OKLCH"), "<Primary>4", "radio", "view"),
-            (None, None, None, "sep"),
-            ("sliders-hsv", _("HS_V Sliders"), None, "radio", "sliders"),
-            ("sliders-hsl", _("HS_L Sliders"), None, "radio", "sliders"),
-            ("sliders-oklch", _("OKLC_H Sliders"), None, "radio", "sliders"),
-            (None, None, None, "sep"),
-            ("above", _("Always on _Top"), None, "check"),
-        ]),
         (_("_Help"), [
             ("tips", _("_Tips"), None, "item"),
             ("shortcuts", _("_Keyboard Shortcuts"), None, "item"),
@@ -81,6 +69,12 @@ def menu_layout():
             ("about", _("_About xl-Pipette"), None, "item"),
         ]),
     ]
+
+
+# Shortcuts with no menu item: the color areas and the sliders have their own buttons in the window
+# (and Always on Top is in the window menu, from the title bar)
+SHORTCUTS = [("view-triangle", "<Primary>1"), ("view-square", "<Primary>2"), ("view-spectrum", "<Primary>3"),
+             ("view-oklch", "<Primary>4")]
 
 
 def access_key(label):
@@ -113,6 +107,9 @@ class Menus:
         self.menubar.show_all()     # its items; the bar itself is never shown
         self.menubar.hide()
         self.menubar.set_no_show_all(True)
+        for action, accel in SHORTCUTS:
+            key, mods = Gtk.accelerator_parse(accel)
+            self.accels.connect(key, mods, 0, lambda *_a, action=action: self.window.do_action(action) or True)
         window.add_accel_group(self.accels)
 
         self.button = Gtk.ToggleButton(tooltip_text=_("Menu (F10)"), focus_on_click=False)
@@ -228,7 +225,7 @@ class Menus:
                 popup.destroy()
         self.buffet = buffet.BuffetMenu(self.button, self.header, menus, self.on_chosen, lambda: None)
         self.buffet.align_left = True
-        self.buffet.set_layout(buffet.LAYOUT_FIXED, 4)
+        self.buffet.set_layout(buffet.LAYOUT_FIXED, 3)
         self.buffet.set_width(buffet.WIDTH_WINDOW)
         self.buffet.set_no_room(buffet.NO_ROOM_MOVE)
         self.buffet.set_rows(buffet.ROWS_LINED)
