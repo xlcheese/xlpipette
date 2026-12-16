@@ -22,6 +22,7 @@ with vivid, the most colorful ones, as a few bright spots count for more. They c
 A picture is given as its pixels: (data, width, height, rowstride, channels), as a GdkPixbuf has them.
 Everything runs on the local machine: no picture goes anywhere."""
 
+import copy
 import math
 import random
 
@@ -32,6 +33,7 @@ SWATCH_SAMPLES = 300_000    # pixels looked at, at most, for swatches: a big pic
 BLOCK_FILL = 0.35           # a swatch fills at least this much of the box around it (text fills far less)
 BLOCK_SHARE = 0.002         # and at least this much of the picture
 SAME = 0.02                 # colors nearer than this (OKLab) are one color: a picture's slight noise
+REFILLS = 5                 # main colors: at most this many more tries for enough colors far enough apart
 BACKGROUND_EDGE = 0.4       # a color on this much of the edge is the background
 
 
@@ -108,11 +110,10 @@ class _Block:
         return self.count * step * step / max(1, area)
 
 
-def swatches(picture, most=MOST, background=False):
-    """The flat colors of a picture, as "#rrggbb", in reading order; the background too if asked."""
-    if "blocks" not in picture.cache:
-        picture.cache["blocks"] = _blocks(picture)
-    step, kept, total, edge_total = picture.cache["blocks"]
+def swatches(picture, most=MOST, background=False, same=SAME):
+    """The flat colors of a picture, as "#rrggbb", in reading order; the background too if asked.
+    same: colors nearer than this (in OKLab) are one color."""
+    step, kept, total, edge_total = _blocks(picture, same)
     found = []
     for rgb, _lab_, block in kept:
         if block.count / total < BLOCK_SHARE or block.fill(step) < BLOCK_FILL:
@@ -124,9 +125,34 @@ def swatches(picture, most=MOST, background=False):
     return [to_hex(rgb) for rgb, _block in reading_order(found)]
 
 
-def _blocks(picture):
+def _blocks(picture, same):
     """Each color of the picture with where it is, alike colors as one: (step, [(rgb, lab, _Block)],
-    pixels looked at, of them on the edge)."""
+    pixels looked at, of them on the edge). The pixels are read once a picture, and merged once for
+    each threshold."""
+    if "scan" not in picture.cache:
+        picture.cache["scan"] = _scan(picture)
+    step, blocks, edge_total = picture.cache["scan"]
+    if ("merged", same) in picture.cache:
+        return picture.cache[("merged", same)]
+    total = sum(block.count for block in blocks.values()) or 1
+    # one color for each set of nearly the same: the most common of them stands for the rest
+    kept = []
+    for rgb, block in sorted(blocks.items(), key=lambda item: -item[1].count):
+        if block.count < 3:
+            break
+        lab = _lab(rgb)
+        for other in kept:
+            if math.dist(lab, other[1]) < same:
+                other[2].merge(block)
+                break
+        else:
+            kept.append((rgb, lab, copy.copy(block)))     # a copy: merging adds to it
+    picture.cache[("merged", same)] = found = (step, kept, total, edge_total)
+    return found
+
+
+def _scan(picture):
+    """Each exact color of the picture, and where it is: (step, {rgb: _Block}, pixels on the edge)."""
     step = picture.step_for(SWATCH_SAMPLES)
     blocks = {}
     last_x = (picture.width - 1) // step * step
@@ -141,20 +167,7 @@ def _blocks(picture):
             if block is None:
                 block = blocks[rgb] = _Block(x, y)
             block.add(x, y, on_edge)
-    total = sum(block.count for block in blocks.values()) or 1
-    # one color for each set of nearly the same: the most common of them stands for the rest
-    kept = []
-    for rgb, block in sorted(blocks.items(), key=lambda item: -item[1].count):
-        if block.count < 3:
-            break
-        lab = _lab(rgb)
-        for other in kept:
-            if math.dist(lab, other[1]) < SAME:
-                other[2].merge(block)
-                break
-        else:
-            kept.append((rgb, lab, block))
-    return step, kept, total, edge_total
+    return step, blocks, edge_total
 
 
 def reading_order(found):
@@ -194,14 +207,15 @@ def coverage(picture, found):
 
 # --- main colors: k-means in OKLab
 
-def main_colors(picture, count, vivid=False, seed=1):
-    """count colors that stand for a picture, as "#rrggbb", sorted by hue (grays last)."""
+def main_colors(picture, count, vivid=False, seed=1, apart=SAME):
+    """count colors that stand for a picture, as "#rrggbb", sorted by hue (grays last). No two are
+    nearer than apart (in OKLab): when some are, the nearer ones are dropped and the picture grouped
+    again into more groups, until there are count colors that far apart, or no more to be had."""
     count = max(1, min(MOST, count))
     if "bins" not in picture.cache:
         picture.cache["bins"] = _bins(picture)
-    bins = picture.cache["bins"]
     points = []
-    for n, r, g, b in bins:
+    for n, r, g, b in picture.cache["bins"]:
         rgb = (r / n, g / n, b / n)
         lab = _lab(rgb)
         weight = n
@@ -211,7 +225,25 @@ def main_colors(picture, count, vivid=False, seed=1):
         points.append((lab, weight, n, rgb))
     if not points:
         return []
-    centers = _seeds(points, min(count, len(points)), random.Random(seed))
+    groups = count
+    kept = []
+    for _try in range(REFILLS + 1):
+        kept = []
+        # the biggest groups first: of two alike colors, the one that stands for more of the picture stays
+        for lab, weight, code in sorted(_kmeans(points, min(groups, len(points)), seed), key=lambda c: -c[1]):
+            if all(code != other[2] and math.dist(lab, other[0]) >= apart for other in kept):
+                kept.append((lab, weight, code))
+        if len(kept) >= count or groups >= len(points):
+            break
+        groups += count - len(kept)
+    import palettes
+    return sorted([code for _lab_, _weight, code in kept[:count]], key=palettes.SORT_KEYS["hue"])
+
+
+def _kmeans(points, count, seed):
+    """k-means in OKLab: [(lab, weight, "#rrggbb")] for each group, its color the average of its pixels,
+    weighted the same way the groups were found."""
+    centers = _seeds(points, count, random.Random(seed))
     groups = []
     for _round in range(14):
         groups = [[] for _c in centers]
@@ -236,13 +268,11 @@ def main_colors(picture, count, vivid=False, seed=1):
         centers = moved
     found = []
     for group in groups:
-        if not group:
-            continue
-        # the group's color: the average of its pixels, weighted the same way the group was found
-        total = sum(p[1] for p in group)
-        found.append(to_hex(tuple(sum(p[3][k] * p[1] for p in group) / total for k in range(3))))
-    import palettes
-    return sorted(dict.fromkeys(found), key=palettes.SORT_KEYS["hue"])
+        if group:
+            total = sum(p[1] for p in group)
+            rgb = tuple(sum(p[3][k] * p[1] for p in group) / total for k in range(3))
+            found.append((_lab(rgb), total, to_hex(rgb)))
+    return found
 
 
 def _bins(picture):

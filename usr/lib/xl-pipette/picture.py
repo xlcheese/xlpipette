@@ -34,7 +34,11 @@ TIPS = {SWATCHES: _("Each flat block of color, left to right: for a palette on a
         COMMON: _("The colors that fill most of the picture: for a photo"),
         VIVID: _("The brightest, most colorful parts of the picture, even small ones: for a photo")}
 LOOKS_LIKE_SWATCHES = 0.6   # swatches that fill this much of a picture (background aside) make it a palette
-COUNT_DELAY_MS = 150        # Colors held down or typed: the colors are found again once it settles
+THRESHOLD_SCALE = 0.001     # the Threshold, 0 to 100, as a distance in OKLab: 100 is plainly different colors
+DEFAULT_THRESHOLD = round(extract.SAME / THRESHOLD_SCALE)
+THRESHOLD_TIP = _("How alike two colors can be and still both be kept. Higher: more of them count as one "
+                  "color, such as the shades of a photo or a blurry swatch. Lower: subtle shades stay apart.")
+COUNT_DELAY_MS = 150        # Colors or the Threshold changing: the colors are found again once it settles
 SCREEN = 1                  # the dialog's response to Select on Screen…, which then comes back to it
 
 
@@ -54,7 +58,8 @@ class PictureDialog(Gtk.Dialog):
         self.quiet = False
         self.count_by_hand = False  # the user set Colors: kept as it is, whatever the picture or the way
         self.waiting = None         # a count change, worked out once the number stops changing
-        self.connect("destroy", lambda _d: self.waiting and GLib.source_remove(self.waiting))
+        self.closed = False
+        self.connect("destroy", self.on_destroy)
         self.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
         self.create = self.add_button(_("C_reate"), Gtk.ResponseType.OK)
         self.set_default_response(Gtk.ResponseType.OK)
@@ -65,7 +70,7 @@ class PictureDialog(Gtk.Dialog):
         frame.add(self.thumb)
         grid.attach(frame, 0, 0, 2, 1)
         sources = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
-        open_button = Gtk.Button.new_with_mnemonic(_("_Open an Image…"))
+        open_button = Gtk.Button.new_with_mnemonic(_("Open an _Image…"))
         open_button.set_tooltip_text(_("A photo, a painting, or a picture of a palette"))
         open_button.connect("clicked", lambda _b: self.open_image())
         sources.pack_start(open_button, False, False, 0)
@@ -100,18 +105,33 @@ class PictureDialog(Gtk.Dialog):
         count_row.pack_start(self.background, False, False, 0)
         grid.attach(count_row, 1, 3, 1, 1)
 
+        label = Gtk.Label(label=_("_Threshold:"), use_underline=True, xalign=1)
+        label.set_tooltip_text(THRESHOLD_TIP)
+        grid.attach(label, 0, 4, 1, 1)
+        threshold = self.picker.settings.get("picture_threshold", DEFAULT_THRESHOLD)
+        self.threshold = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+        self.threshold.set_value(threshold if isinstance(threshold, int) and 0 <= threshold <= 100
+                                 else DEFAULT_THRESHOLD)
+        self.threshold.set_digits(0)
+        self.threshold.set_value_pos(Gtk.PositionType.RIGHT)
+        self.threshold.add_mark(DEFAULT_THRESHOLD, Gtk.PositionType.BOTTOM, None)
+        self.threshold.set_tooltip_text(THRESHOLD_TIP)
+        self.threshold.connect("value-changed", lambda _s: self.threshold_changed())
+        label.set_mnemonic_widget(self.threshold)
+        grid.attach(self.threshold, 1, 4, 1, 1)
+
         self.preview = swatches.SwatchGrid(9, cell=30, gap=3, name=_("The new palette"))
-        grid.attach(self.preview, 0, 4, 2, 1)
+        grid.attach(self.preview, 0, 5, 2, 1)
         self.message = Gtk.Label(xalign=0, wrap=True, max_width_chars=50)
         self.message.get_style_context().add_class("dim-label")
-        grid.attach(self.message, 0, 5, 2, 1)
+        grid.attach(self.message, 0, 6, 2, 1)
 
         label = Gtk.Label(label=_("_Name:"), use_underline=True, xalign=1)
-        grid.attach(label, 0, 6, 1, 1)
+        grid.attach(label, 0, 7, 1, 1)
         self.name = Gtk.Entry(activates_default=True, hexpand=True)
         self.name.connect("changed", lambda _e: self.setting_name or setattr(self, "named_by_hand", True))
         label.set_mnemonic_widget(self.name)
-        grid.attach(self.name, 1, 6, 1, 1)
+        grid.attach(self.name, 1, 7, 1, 1)
         self.get_content_area().add(grid)
         self.update()
         grid.show_all()     # the dialog itself shows when it runs: after the screen selection, if it starts with one
@@ -184,18 +204,37 @@ class PictureDialog(Gtk.Dialog):
 
     # --- its colors
 
+    def threshold_changed(self):
+        self.picker.settings["picture_threshold"] = round(self.threshold.get_value())
+        self.later()
+
+    def apart(self):
+        """The Threshold, as a distance in OKLab: two colors nearer than this are one."""
+        return round(self.threshold.get_value()) * THRESHOLD_SCALE
+
     def count_changed(self):
         if self.quiet:
             return
         self.count_by_hand = True
+        self.later()
+
+    def later(self):
+        """Finds the colors again once Colors or the Threshold stops changing."""
         if self.waiting:
             GLib.source_remove(self.waiting)
         self.waiting = GLib.timeout_add(COUNT_DELAY_MS, self.count_settled)
 
     def count_settled(self):
         self.waiting = None
-        self.update()
+        if not self.closed:
+            self.update()
         return False
+
+    def on_destroy(self, _dialog):
+        self.closed = True
+        if self.waiting:
+            GLib.source_remove(self.waiting)
+            self.waiting = None
 
     def update(self):
         """Finds the colors again, as many as Colors says: for swatches, fewer if there aren't as many."""
@@ -208,15 +247,21 @@ class PictureDialog(Gtk.Dialog):
             self.found = []
             self.message.set_text(_("Open an image, or select colors on the screen."))
         elif way == SWATCHES:
-            every = extract.swatches(self.picture, background=self.background.get_active())
+            every = extract.swatches(self.picture, background=self.background.get_active(), same=self.apart())
+            if every and not self.count_by_hand:     # until Colors is set by hand: every swatch
+                self.quiet = True
+                self.count.set_value(len(every))
+                self.quiet = False
+                count = len(every)
             # fewer than were found: the biggest blocks, still in their order
-            self.found = extract.swatches(self.picture, most=count, background=self.background.get_active())
+            self.found = extract.swatches(self.picture, most=count, background=self.background.get_active(),
+                                          same=self.apart())
             if every:
                 self.message.set_text(ngettext("Found %d swatch.", "Found %d swatches.", len(every)) % len(every))
             else:
                 self.message.set_text(_("No flat blocks of color found: try Most common colors."))
         else:
-            self.found = extract.main_colors(self.picture, count, vivid=way == VIVID)
+            self.found = extract.main_colors(self.picture, count, vivid=way == VIVID, apart=self.apart())
             self.message.set_text("")
         self.preview.set_colors(self.found or [None])
         self.create.set_sensitive(bool(self.found))

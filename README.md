@@ -42,7 +42,9 @@ button in the title bar.
 - A palette from a picture: draw a box around colors anywhere on the screen (Ctrl+Shift+D), such as a
   palette on a web page, or open an image file. A picture of a palette gives its swatches, in order,
   leaving out the background and the text; a photo gives its most common or most vivid colors, up to 36.
-  xl-Pipette guesses which suits the picture. Everything is worked out on your computer.
+  xl-Pipette guesses which suits the picture. Threshold, as in GIMP's Select by Color, says how alike two
+  colors can be and still both be kept: higher merges a blurry swatch's shades or a photo's near-duplicates
+  into one color. Everything is worked out on your computer.
 - An eyedropper that works on Cinnamon, MATE and XFCE, on X11 and Wayland, without GNOME's screenshot
   service: the screen is frozen and shown with a magnifier, so you can pick the exact pixel.
 - The color's name: its CSS, Tango or X11 name, or the nearest one ("Close to Steel Blue 3"), judged

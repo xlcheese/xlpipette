@@ -43,6 +43,8 @@ DEFAULTS = {
     "against": "#ffffff",       # Contrast: the background color
     "rack_size": [],            # the Palette Rack's width and height, once it has been opened
     "rack_page": "mine",        # the Rack's page: mine (My Palettes) or library (the Extended Library)
+    "picture_folder": "",       # Palette from a Picture: the folder an image was last opened from
+    "picture_threshold": 20,    # and its Threshold, 0 to 100
     "tips": True,               # a tip when the picker starts, until each has been seen once
     "tip_next": 0,              # the next tip to show
 }

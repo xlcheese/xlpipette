@@ -1,5 +1,6 @@
 # xl-Pipette tests: finding a palette in a picture, and drawing a box on the screen for one.
 import colorsys
+import math
 import os
 import random
 import sys
@@ -91,6 +92,12 @@ class Swatches(unittest.TestCase):
             page.fill(20 + (index % 2) * 90, 20 + (index // 2) * 90, 70, 70, code)
         self.assertEqual(extract.swatches(page.picture()), grid)
 
+    def test_a_higher_threshold_merges_a_noisy_swatch(self):
+        page = palette_page()
+        page.fill(12, 10, 18, 70, "#2a4a57")        # a third of the first swatch a shade off, as a JPEG might
+        self.assertEqual(len(extract.swatches(page.picture(), same=0.005)), 6)
+        self.assertEqual(extract.swatches(page.picture(), same=0.05), SWATCHES)
+
     def test_never_more_than_most(self):
         page = Canvas(400, 400)
         for index in range(64):         # 32 hues, light and dark: each plainly its own color
@@ -114,11 +121,21 @@ class MainColors(unittest.TestCase):
         self.assertTrue(any(rgb(c)[0] > 180 and rgb(c)[1] < 80 for c in found), found)
 
     def test_count_is_given_or_fewer_for_a_plain_picture(self):
-        self.assertEqual(len(extract.main_colors(photo().picture(), 6)), 6)
+        self.assertEqual(len(extract.main_colors(photo().picture(), 6, apart=0)), 6)
         plain = extract.main_colors(Canvas(50, 50, "#3465a4").picture(), 5)
         self.assertGreaterEqual(len(plain), 1)
         self.assertLessEqual(len(plain), 5)
         self.assertIn("#3465a4", plain)
+
+    def test_a_threshold_keeps_near_duplicates_out(self):
+        picture = photo().picture()         # three colors, and noise
+        found = extract.main_colors(picture, 6, apart=0.1)
+        self.assertLessEqual(len(found), 6)
+        for i, a in enumerate(found):
+            for b in found[i + 1:]:
+                self.assertGreaterEqual(math.dist(extract._lab(rgb(a)), extract._lab(rgb(b))), 0.1)
+        # a lower threshold refills the palette with colors that are still apart
+        self.assertGreater(len(extract.main_colors(picture, 6, apart=0.01)), len(found))
 
     def test_repeatable(self):
         picture = photo().picture()

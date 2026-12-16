@@ -814,11 +814,33 @@ class PaletteFromAPicture(unittest.TestCase):
         dialog.name.set_text("Mine")                            # a name typed in is kept
         dialog.set_picture(pixbuf_of(photo()), "Wall")
         self.assertEqual(dialog.way.get_active_id(), picture.COMMON)
+        self.assertEqual(dialog.count.get_value_as_int(), 8)
+        self.assertGreaterEqual(len(dialog.found), 3)       # three colors and noise: no near-duplicates
+        self.assertLessEqual(len(dialog.found), 8)
+        dialog.threshold.set_value(0)                       # none count as one: all 8
+        dialog.count_settled()
         self.assertEqual(len(dialog.found), 8)
         dialog.way.set_active_id(picture.VIVID)
         self.assertEqual(len(dialog.found), 8)
         self.assertEqual(dialog.name.get_text(), "Mine")
         dialog.destroy()
+
+    def test_the_threshold(self):
+        w = self.window
+        dialog = picture.PictureDialog(w, w)
+        self.assertEqual(dialog.threshold.get_value(), 20)          # the cutoff the colors had before
+        page = palette_page()
+        page.fill(12, 10, 18, 70, "#2a4a57")                        # a shade off in the first swatch
+        dialog.set_picture(pixbuf_of(page), "Noisy")
+        self.assertEqual(dialog.found, SWATCHES)
+        dialog.threshold.set_value(2)                               # lower: the shade is a swatch too
+        dialog.count_settled()
+        self.assertEqual(len(dialog.found), 6)
+        self.assertEqual(w.settings["picture_threshold"], 2)        # kept for next time
+        dialog.destroy()
+        again = picture.PictureDialog(w, w)
+        self.assertEqual(again.threshold.get_value(), 2)
+        again.destroy()
 
     def test_an_image_file(self):
         path = os.path.join(tempfile.mkdtemp(), "coffee_shop.png")
