@@ -367,11 +367,15 @@ class Rack(Gtk.Window):
         self.set_titlebar(header)
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        tools = Gtk.Box(spacing=6, margin_start=16, margin_end=16, margin_top=12, margin_bottom=8)
+        tools = Gtk.Box(spacing=6, margin_start=16, margin_end=16, margin_top=12, margin_bottom=6)
         new = Gtk.Button.new_with_mnemonic(_("_New…"))
         new.set_tooltip_text(_("A new, empty palette (Ctrl+N)"))
         new.connect("clicked", lambda _b: self.window.new_palette(self))
         tools.pack_start(new, False, False, 0)
+        made = Gtk.Button.new_with_mnemonic(_("_Generate…"))
+        made.set_tooltip_text(_("A palette made from the picker's color by a color harmony (Ctrl+G)"))
+        made.connect("clicked", lambda _b: self.window.generate_palette(self))
+        tools.pack_start(made, False, False, 0)
         imports = Gtk.Button.new_with_mnemonic(_("_Import…"))
         imports.set_tooltip_text(_("Import a GIMP palette (Ctrl+O)"))
         imports.connect("clicked", lambda _b: self.window.import_palette(self))
@@ -379,14 +383,16 @@ class Rack(Gtk.Window):
         self.search = Gtk.SearchEntry(placeholder_text=_("Search"), hexpand=True, width_chars=8)
         self.search.set_tooltip_text(_("Find a palette by its name, or by a color in it: #3465a4 (Ctrl+F)"))
         self.search.connect("search-changed", lambda _e: self.refilter())
-        tools.pack_start(self.search, True, True, 0)
         self.sort_combo = Gtk.ComboBoxText(tooltip_text=_("The order of the palettes"))
         for key, label in SORTS.items():
             self.sort_combo.append(key, label)
         self.sort_combo.set_active_id(self.sort)
         self.sort_combo.connect("changed", self.on_sort)
-        tools.pack_start(self.sort_combo, False, False, 0)
+        tools.pack_end(self.sort_combo, False, False, 0)
         outer.pack_start(tools, False, False, 0)
+        finding = Gtk.Box(margin_start=16, margin_end=16, margin_bottom=8)     # the search, on a row of its own
+        finding.pack_start(self.search, True, True, 0)
+        outer.pack_start(finding, False, False, 0)
 
         stack = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_bottom=12)
         self.sections = {}
@@ -416,6 +422,7 @@ class Rack(Gtk.Window):
                            ("<Primary>y", window.redo), ("<Primary>r", self.close_rack),
                            ("<Primary>w", self.close_rack), ("<Primary>f", self.search.grab_focus),
                            ("<Primary>n", lambda: self.window.new_palette(self)),
+                           ("<Primary>g", lambda: self.window.generate_palette(self)),
                            ("<Primary>o", lambda: self.window.import_palette(self))):
             key, mods = Gtk.accelerator_parse(accel)
             keys.connect(key, mods, 0, lambda *_a, run=run: run() or True)

@@ -78,6 +78,23 @@ class Window(unittest.TestCase):
         self.assertEqual(palette.name, "NES (sorted)")
         self.assertEqual(sorted(c for c in palette.colors if c), sorted(palettes.BUILT_IN["nes"][1]))
 
+    def test_generate_dialog(self):
+        import generate
+        dialog = generate.GenerateDialog(self.window, (79, 148, 205))
+        self.assertEqual(len(dialog.preview.colors), 8)
+        self.assertEqual(dialog.name.get_text(), "Steel Blue 3 Analogous")
+        dialog.harmony.set_active_id("square")
+        dialog.count.set_value(2)                   # square needs four
+        self.assertEqual(dialog.count.get_value_as_int(), 4)
+        self.assertEqual(len(dialog.preview.colors), 4)
+        self.assertEqual(dialog.name.get_text(), "Steel Blue 3 Square")
+        dialog.base_entry.set_text("#808080")
+        self.assertTrue(all(c[1:3] == c[3:5] == c[5:7] for c in dialog.preview.colors))
+        dialog.name.set_text("Mine")                # a name typed by hand stays
+        dialog.harmony.set_active_id("shades")
+        self.assertEqual(dialog.name.get_text(), "Mine")
+        dialog.destroy()
+
     def test_value_box_reads_any_format(self):
         w = self.window
         w.value_entry.set_text("rgb(255 0 0)")

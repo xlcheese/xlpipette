@@ -25,6 +25,7 @@ import eyedropper
 import menus
 import names
 import palettes
+import generate
 import rack
 import sliders
 import swatches
@@ -550,6 +551,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
                 model.append(group, [_(palettes.BUILT_IN[key][0]), key])
         model.append(None, ["", "sep"])
         model.append(None, [_("New palette…"), "new"])
+        model.append(None, [_("Generate a palette…"), "generate"])
         model.append(None, [_("Import a GIMP palette…"), "import"])
         self.choose_in_combo(self.palette_id)
         self.syncing = False
@@ -574,7 +576,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.syncing = True
             self.choose_in_combo(self.palette_id)    # a collection's own name, at the top of its submenu
             self.syncing = False
-        elif key in ("new", "import"):
+        elif key in ("new", "generate", "import"):
             self.syncing = True
             self.choose_in_combo(self.palette_id)    # the palette shown stays chosen
             self.syncing = False
@@ -855,6 +857,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.edit(_("Clear the Pantry"), lambda: setattr(self, "pantry", [None] * config.PANTRY_COUNT))
         elif action == "palette-new":
             self.new_palette()
+        elif action == "palette-generate":
+            self.generate_palette()
         elif action == "palette-duplicate":
             self.duplicate_palette(self.palette_id)
         elif action == "palette-rename":
@@ -946,6 +950,14 @@ class PipetteWindow(Gtk.ApplicationWindow):
         name = self.ask_name(_("New Palette"), _("Name of the new palette:"), _("My palette"), _("C_reate"), parent)
         if name:
             self.edit(_("New palette"), lambda: setattr(self, "palette_id", self.store.add(name)))
+
+    def generate_palette(self, parent=None):
+        """A palette made from the current color by a color harmony, in a dialog."""
+        made = generate.GenerateDialog(parent or self, self.state.rgb).run_dialog()
+        if made:
+            name, found = made
+            name = self.store.unique_name(name)
+            self.edit(_("Generate a palette"), lambda: setattr(self, "palette_id", self.store.add(name, found)))
 
     def duplicate_palette(self, key, parent=None):
         name = self.ask_name(_("Duplicate Palette"), _("Name of the copy:"),
@@ -1063,6 +1075,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             (_("A swatch's menu"), _("Menu key or Shift+F10")),
             (_("Copy a dragged color instead of moving it"), _("Ctrl while dropping")),
             (_("Undo or redo a change to the palettes"), "Ctrl+Z, Ctrl+Shift+Z"),
+            (_("Generate a palette from the color"), "Ctrl+G"),
             (_("Open or close the Palette Rack"), "Ctrl+R"),
             (_("Find a palette in the Rack"), "Ctrl+F"),
             (_("Open the menu"), "F10"),

@@ -24,6 +24,9 @@ button in the title bar.
 - Palettes of your own, changed in place: click a "+" to keep the current color there, right-click a color
   to replace, clear or remove it. Changes are saved as you go, and Undo and Redo take them back.
 - GIMP palettes (.gpl) of any length can be imported and exported.
+- Generate a palette from the current color (Ctrl+G, or Generate in the Rack): Shades, Analogous,
+  Complementary, Split Complementary, Triadic or Square, 2 to 12 colors, worked out in OKLCH so the steps
+  look even. The color itself is always in it; Shuffle varies the hues, lightness and chroma a little.
 - An eyedropper that works on Cinnamon, MATE and XFCE, on X11 and Wayland, without GNOME's screenshot
   service: the screen is frozen and shown with a magnifier, so you can pick the exact pixel.
 - The color's name: its CSS, Tango or X11 name, or the nearest one ("Close to Steel Blue 3"), judged
