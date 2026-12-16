@@ -39,6 +39,7 @@ class Picture:
     def __init__(self, data, width, height, rowstride, channels):
         self.data, self.width, self.height = data, width, height
         self.rowstride, self.channels = rowstride, channels
+        self.cache = {}     # the work that doesn't change with the options: done once a picture
 
     @classmethod
     def from_pixbuf(cls, pixbuf):
@@ -52,11 +53,12 @@ class Picture:
     def rows(self, step):
         """(y, [(x, (r, g, b)), …]) for every step-th row and column."""
         data, channels = self.data, self.channels
+        stride = step * channels
+        xs = range(0, self.width, step)
         for y in range(0, self.height, step):
             start = y * self.rowstride
             row = data[start:start + self.width * channels]
-            yield y, [(x, (row[i], row[i + 1], row[i + 2]))
-                      for x, i in zip(range(0, self.width, step), range(0, self.width * channels, step * channels))]
+            yield y, zip(xs, zip(row[0::stride], row[1::stride], row[2::stride]))
 
 
 def to_hex(rgb):
@@ -108,6 +110,23 @@ class _Block:
 
 def swatches(picture, most=MOST, background=False):
     """The flat colors of a picture, as "#rrggbb", in reading order; the background too if asked."""
+    if "blocks" not in picture.cache:
+        picture.cache["blocks"] = _blocks(picture)
+    step, kept, total, edge_total = picture.cache["blocks"]
+    found = []
+    for rgb, _lab_, block in kept:
+        if block.count / total < BLOCK_SHARE or block.fill(step) < BLOCK_FILL:
+            continue
+        if not background and edge_total and block.edge / edge_total > BACKGROUND_EDGE:
+            continue
+        found.append((rgb, block))
+    found = sorted(found, key=lambda item: -item[1].count)[:most]
+    return [to_hex(rgb) for rgb, _block in reading_order(found)]
+
+
+def _blocks(picture):
+    """Each color of the picture with where it is, alike colors as one: (step, [(rgb, lab, _Block)],
+    pixels looked at, of them on the edge)."""
     step = picture.step_for(SWATCH_SAMPLES)
     blocks = {}
     last_x = (picture.width - 1) // step * step
@@ -135,15 +154,7 @@ def swatches(picture, most=MOST, background=False):
                 break
         else:
             kept.append((rgb, lab, block))
-    found = []
-    for rgb, _lab_, block in kept:
-        if block.count / total < BLOCK_SHARE or block.fill(step) < BLOCK_FILL:
-            continue
-        if not background and edge_total and block.edge / edge_total > BACKGROUND_EDGE:
-            continue
-        found.append((rgb, block))
-    found = sorted(found, key=lambda item: -item[1].count)[:most]
-    return [to_hex(rgb) for rgb, _block in reading_order(found)]
+    return step, kept, total, edge_total
 
 
 def reading_order(found):
@@ -186,21 +197,11 @@ def coverage(picture, found):
 def main_colors(picture, count, vivid=False, seed=1):
     """count colors that stand for a picture, as "#rrggbb", sorted by hue (grays last)."""
     count = max(1, min(MOST, count))
-    # alike pixels share a bin (16 levels a channel); each bin keeps the true average of its pixels
-    bins = {}
-    for _y, pixels in picture.rows(picture.step_for(120_000)):
-        for _x, (r, g, b) in pixels:
-            key = (r >> 4, g >> 4, b >> 4)
-            found = bins.get(key)
-            if found is None:
-                bins[key] = [1, r, g, b]
-            else:
-                found[0] += 1
-                found[1] += r
-                found[2] += g
-                found[3] += b
+    if "bins" not in picture.cache:
+        picture.cache["bins"] = _bins(picture)
+    bins = picture.cache["bins"]
     points = []
-    for n, r, g, b in bins.values():
+    for n, r, g, b in bins:
         rgb = (r / n, g / n, b / n)
         lab = _lab(rgb)
         weight = n
@@ -214,9 +215,14 @@ def main_colors(picture, count, vivid=False, seed=1):
     groups = []
     for _round in range(14):
         groups = [[] for _c in centers]
+        numbered = list(enumerate(centers))
         for point in points:
-            lab = point[0]
-            best = min(range(len(centers)), key=lambda i: _distance2(lab, centers[i]))
+            l, a, b = point[0]
+            best, nearest = 0, math.inf
+            for i, (cl, ca, cb) in numbered:     # written out: this loop is most of the time taken
+                d = (l - cl) * (l - cl) + (a - ca) * (a - ca) + (b - cb) * (b - cb)
+                if d < nearest:
+                    best, nearest = i, d
             groups[best].append(point)
         moved = []
         for center, group in zip(centers, groups):
@@ -237,6 +243,24 @@ def main_colors(picture, count, vivid=False, seed=1):
         found.append(to_hex(tuple(sum(p[3][k] * p[1] for p in group) / total for k in range(3))))
     import palettes
     return sorted(dict.fromkeys(found), key=palettes.SORT_KEYS["hue"])
+
+
+def _bins(picture):
+    """Alike pixels share a bin (16 levels a channel); each bin keeps the true average of its pixels:
+    [(pixels, red total, green total, blue total)]."""
+    bins = {}
+    for _y, pixels in picture.rows(picture.step_for(120_000)):
+        for _x, (r, g, b) in pixels:
+            key = (r >> 4, g >> 4, b >> 4)
+            found = bins.get(key)
+            if found is None:
+                bins[key] = [1, r, g, b]
+            else:
+                found[0] += 1
+                found[1] += r
+                found[2] += g
+                found[3] += b
+    return list(bins.values())
 
 
 def _distance2(a, b):

@@ -981,7 +981,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
                 shown.move(x, y)
                 shown.show()
                 shown.move(x, y)
-            (parent or self).present()
+            if hidden:
+                hidden[0][0].present()     # the one on top; a dialog not shown yet shows when it runs
             done(pixbuf)
 
         # a moment for the compositor to take the windows away before the screen is pictured

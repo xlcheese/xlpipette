@@ -34,6 +34,7 @@ TIPS = {SWATCHES: _("Each flat block of color, left to right: for a palette on a
         COMMON: _("The colors that fill most of the picture: for a photo"),
         VIVID: _("The brightest, most colorful parts of the picture, even small ones: for a photo")}
 LOOKS_LIKE_SWATCHES = 0.6   # swatches that fill this much of a picture (background aside) make it a palette
+COUNT_DELAY_MS = 150        # Colors held down or typed: the colors are found again once it settles
 SCREEN = 1                  # the dialog's response to Select on Screen…, which then comes back to it
 
 
@@ -43,7 +44,7 @@ class PictureDialog(Gtk.Dialog):
 
     def __init__(self, window, parent):
         super().__init__(title=_("Palette from a Picture"), transient_for=parent, modal=True,
-                         destroy_with_parent=True)
+                         destroy_with_parent=True, window_position=Gtk.WindowPosition.CENTER_ON_PARENT)
         self.picker = window
         self.picture = None         # an extract.Picture
         self.source_name = ""
@@ -51,6 +52,9 @@ class PictureDialog(Gtk.Dialog):
         self.setting_name = False
         self.found = []
         self.quiet = False
+        self.count_by_hand = False  # the user set Colors: kept as it is, whatever the picture or the way
+        self.waiting = None         # a count change, worked out once the number stops changing
+        self.connect("destroy", lambda _d: self.waiting and GLib.source_remove(self.waiting))
         self.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
         self.create = self.add_button(_("C_reate"), Gtk.ResponseType.OK)
         self.set_default_response(Gtk.ResponseType.OK)
@@ -78,7 +82,7 @@ class PictureDialog(Gtk.Dialog):
         for key, title in WAYS.items():
             self.way.append(key, title)
         self.way.set_active_id(SWATCHES)
-        self.way.connect("changed", lambda _c: self.update(new_way=True))
+        self.way.connect("changed", lambda _c: self.update())
         label.set_mnemonic_widget(self.way)
         grid.attach(self.way, 1, 2, 1, 1)
 
@@ -87,12 +91,12 @@ class PictureDialog(Gtk.Dialog):
         count_row = Gtk.Box(spacing=8)
         self.count = Gtk.SpinButton.new_with_range(1, extract.MOST, 1)
         self.count.set_value(8)
-        self.count.connect("value-changed", lambda _s: self.update())
+        self.count.connect("value-changed", lambda _s: self.count_changed())
         label.set_mnemonic_widget(self.count)
         count_row.pack_start(self.count, False, False, 0)
         self.background = Gtk.CheckButton.new_with_mnemonic(_("Keep the _background"))
         self.background.set_tooltip_text(_("The color around the edge of the picture, such as a web page's"))
-        self.background.connect("toggled", lambda _b: self.update(new_way=True))
+        self.background.connect("toggled", lambda _b: self.update())
         count_row.pack_start(self.background, False, False, 0)
         grid.attach(count_row, 1, 3, 1, 1)
 
@@ -110,7 +114,7 @@ class PictureDialog(Gtk.Dialog):
         grid.attach(self.name, 1, 6, 1, 1)
         self.get_content_area().add(grid)
         self.update()
-        self.show_all()
+        grid.show_all()     # the dialog itself shows when it runs: after the screen selection, if it starts with one
 
     # --- the picture
 
@@ -125,8 +129,12 @@ class PictureDialog(Gtk.Dialog):
         found = extract.swatches(self.picture)
         palette_like = len(found) >= 2 and extract.coverage(self.picture, found) >= LOOKS_LIKE_SWATCHES * (
             1 - self.background_share(found))
+        self.quiet = True
         self.way.set_active_id(SWATCHES if palette_like else COMMON)
-        self.update(new_way=True)
+        if not self.count_by_hand and palette_like:
+            self.count.set_value(len(found))    # every swatch, until Colors is set by hand
+        self.quiet = False
+        self.update()
 
     def background_share(self, found):
         """How much of the picture is the background left out of found: to judge the rest by."""
@@ -176,9 +184,21 @@ class PictureDialog(Gtk.Dialog):
 
     # --- its colors
 
-    def update(self, new_way=False):
-        """Finds the colors again. new_way: the way (or the picture) changed, so for swatches the count
-        becomes the number found."""
+    def count_changed(self):
+        if self.quiet:
+            return
+        self.count_by_hand = True
+        if self.waiting:
+            GLib.source_remove(self.waiting)
+        self.waiting = GLib.timeout_add(COUNT_DELAY_MS, self.count_settled)
+
+    def count_settled(self):
+        self.waiting = None
+        self.update()
+        return False
+
+    def update(self):
+        """Finds the colors again, as many as Colors says: for swatches, fewer if there aren't as many."""
         if self.quiet:
             return
         way = self.way.get_active_id()
@@ -189,9 +209,6 @@ class PictureDialog(Gtk.Dialog):
             self.message.set_text(_("Open an image, or select colors on the screen."))
         elif way == SWATCHES:
             every = extract.swatches(self.picture, background=self.background.get_active())
-            if new_way and every:
-                self.set_count(len(every))
-                count = len(every)
             # fewer than were found: the biggest blocks, still in their order
             self.found = extract.swatches(self.picture, most=count, background=self.background.get_active())
             if every:
@@ -199,9 +216,7 @@ class PictureDialog(Gtk.Dialog):
             else:
                 self.message.set_text(_("No flat blocks of color found: try Most common colors."))
         else:
-            if new_way and count < 2:
-                self.set_count(8)
-            self.found = extract.main_colors(self.picture, self.count.get_value_as_int(), vivid=way == VIVID)
+            self.found = extract.main_colors(self.picture, count, vivid=way == VIVID)
             self.message.set_text("")
         self.preview.set_colors(self.found or [None])
         self.create.set_sensitive(bool(self.found))
@@ -209,11 +224,6 @@ class PictureDialog(Gtk.Dialog):
             self.setting_name = True
             self.name.set_text(self.source_name)
             self.setting_name = False
-
-    def set_count(self, count):
-        self.quiet = True
-        self.count.set_value(count)
-        self.quiet = False
 
     def run_dialog(self, start=None):
         """start: "image" or "screen", to begin with one; else the dialog opens empty."""

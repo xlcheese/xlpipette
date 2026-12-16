@@ -790,7 +790,21 @@ class PaletteFromAPicture(unittest.TestCase):
         self.assertEqual(dialog.name.get_text(), "Sunset")
         self.assertTrue(dialog.create.get_sensitive())
         dialog.count.set_value(3)                               # fewer: the biggest, still in order
+        dialog.count_settled()                                  # (found again once the number settles)
         self.assertEqual(len(dialog.found), 3)
+        # Colors stays where it was set, whichever way the colors are found
+        dialog.count.set_value(20)
+        dialog.count_settled()
+        self.assertEqual(len(dialog.found), 5)                  # only 5 swatches: all of them
+        dialog.way.set_active_id(picture.COMMON)
+        self.assertEqual(dialog.count.get_value_as_int(), 20)
+        self.assertGreater(len(dialog.found), 5)                # as many as the picture has, up to 20
+        dialog.way.set_active_id(picture.SWATCHES)
+        self.assertEqual(dialog.count.get_value_as_int(), 20)
+        self.assertEqual(dialog.found, SWATCHES)
+        dialog.set_picture(pixbuf_of(palette_page()), "Again")  # a new picture keeps it too
+        self.assertEqual(dialog.count.get_value_as_int(), 20)
+        dialog.count.set_value(3)
         dialog.background.set_active(True)
         self.assertIn("#ffffff", dialog.found)
         dialog.destroy()
@@ -839,7 +853,8 @@ class PaletteFromAPicture(unittest.TestCase):
             window.eyedropper.pick_region, window.HIDE_DELAY_MS = real, delay
         self.assertEqual(seen, [(False, False)])
         self.assertEqual(w.get_position(), where)              # back where it was
-        self.assertTrue(w.get_visible() and w.rack.get_visible() and dialog.get_visible())
+        self.assertTrue(w.get_visible() and w.rack.get_visible())
+        self.assertFalse(dialog.get_visible())         # shown when it runs, over the picker: never at 0, 0
         self.assertEqual(dialog.found, SWATCHES)
         self.assertEqual(dialog.name.get_text(), "From the screen")
         dialog.destroy()
