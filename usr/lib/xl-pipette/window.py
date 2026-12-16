@@ -29,6 +29,7 @@ import generate
 import rack
 import sliders
 import swatches
+import switcher
 import tips
 from i18n import _, ngettext
 
@@ -50,6 +51,10 @@ CSS = b"""
             padding: 0 7px; font-size: 8.5pt; }
 .xl-small { font-size: 9pt; }
 .xl-tip-title { font-weight: bold; font-size: 11pt; }
+.xl-starred { color: #e5a50a; }
+.xl-palette-button { padding-left: 6px; padding-right: 4px; }
+.xl-drop-before { box-shadow: inset 0 3px @theme_selected_bg_color; }
+.xl-drop-after { box-shadow: inset 0 -3px @theme_selected_bg_color; }
 """
 
 VIEW_NAMES = {"triangle": _("Triangle: a hue ring and a saturation/value triangle"),
@@ -58,6 +63,8 @@ VIEW_NAMES = {"triangle": _("Triangle: a hue ring and a saturation/value triangl
               "oklch": _("OKLCH: a lightness bar and a hue/chroma square, for even steps of color")}
 FORMAT_NAMES = {"hex": _("Hex"), "rgb": "RGB", "hsl": "HSL", "oklch": "OKLCH"}
 MODEL_NAMES = {"hsv": "HSV", "hsl": "HSL", "oklch": "OKLCH"}
+
+RECENT_PALETTES = 3     # palettes shown lately, at the top of the switcher
 
 style_ready = False
 
@@ -130,9 +137,10 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.tips = tips.Tips(self)
         self.store = palettes.Store(os.path.join(config.CONFIG_DIR, "palettes.json"))
         self.palette_id = settings["palette"] if settings["palette"] in self.store.keys() else "tango"
-        # the built-in palettes in the palette list: the rest are in the Rack
-        settings["favorites"] = [key for key in settings["favorites"] if key in palettes.BUILT_IN]
-        self.favorites = settings["favorites"]
+        # My Palettes, in their order: yours and the built-in ones you starred (the picker's list)
+        self.mine = [key for key in settings["my_palettes"] if isinstance(key, str)]
+        self.recent_palettes = [key for key in settings["recent_palettes"]
+                                if isinstance(key, str) and key in self.store.keys()][:RECENT_PALETTES]
         self.undo_stack, self.redo_stack = [], []     # palette and Pantry edits: (what, before, after)
         self.model = settings["sliders"] if settings["sliders"] in sliders.MODELS else "hsv"
         self.model_before_oklch = self.model
@@ -298,20 +306,30 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.lock = Gtk.Image.new_from_icon_name("changes-prevent-symbolic", Gtk.IconSize.MENU)
         self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
         self.lock.set_no_show_all(True)     # shown only for a built-in palette, whatever show_all() does
+        self.star_button = Gtk.Button(relief=Gtk.ReliefStyle.NONE, focus_on_click=False, valign=Gtk.Align.CENTER)
+        self.star_button.set_image(Gtk.Image.new_from_icon_name("non-starred-symbolic", Gtk.IconSize.BUTTON))
+        self.star_button.get_style_context().add_class("xl-chip")
+        self.star_button.connect("clicked", lambda _b: self.do_action("palette-mine"))
+        palette_row.pack_start(self.star_button, False, False, 0)
         palette_row.pack_start(self.lock, False, False, 0)
         self.count_label = Gtk.Label(xalign=0)
         self.count_label.get_style_context().add_class("dim-label")
         self.count_label.get_style_context().add_class("xl-small")
         palette_row.pack_start(self.count_label, False, False, 0)
-        # Your palettes, then each collection of built-in ones in a submenu: (label, id)
-        self.palette_combo = Gtk.ComboBox(model=Gtk.TreeStore(str, str), id_column=1,
-                                          tooltip_text=_("The palette shown"))
-        cell = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END, width_chars=8, max_width_chars=11)
-        self.palette_combo.pack_start(cell, True)
-        self.palette_combo.add_attribute(cell, "text", 0)
-        self.palette_combo.set_row_separator_func(lambda model, it: model[it][1] == "sep")
-        self.palette_combo.connect("changed", self.on_palette_chosen)
-        palette_row.pack_end(self.palette_combo, True, True, 0)
+        # The palette shown, as a strip and its name: a click opens the switcher, to choose another
+        self.palette_button = Gtk.MenuButton(tooltip_text=_("The palette shown: click to choose another"))
+        self.palette_button.get_style_context().add_class("xl-palette-button")
+        inside = Gtk.Box(spacing=6)
+        self.palette_strip = swatches.MiniStrip(36, 14, most=8)
+        inside.pack_start(self.palette_strip, False, False, 0)
+        self.palette_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, width_chars=6,
+                                       max_width_chars=9)
+        inside.pack_start(self.palette_label, True, True, 0)
+        inside.pack_start(Gtk.Image.new_from_icon_name("pan-down-symbolic", Gtk.IconSize.BUTTON), False, False, 0)
+        self.palette_button.add(inside)
+        self.switcher = switcher.Switcher(self, self.palette_button)
+        self.palette_button.set_popover(self.switcher)
+        palette_row.pack_end(self.palette_button, True, True, 0)
         self.rack_button = icon_button("xl-pipette-rack-symbolic", _("Palette Rack: see all your palettes (Ctrl+R)"))
         self.rack_button.connect("clicked", lambda _b: self.do_action("rack"))
         palette_row.pack_end(self.rack_button, False, False, 0)
@@ -341,7 +359,6 @@ class PipetteWindow(Gtk.ApplicationWindow):
         if self.mode == "helper":
             column.pack_start(heading(_("Recent")), False, False, 4)
             column.pack_start(self.recent_grid, False, False, 0)
-        self.fill_palette_combo()
         self.set_palette(self.palette_id)
         return column
 
@@ -535,71 +552,68 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.menus.set_active(f"format-{fmt}")
         self.show_value()
 
-    def fill_palette_combo(self):
-        """Your palettes and the favorites (and the palette shown, if it's neither), then New, Generate,
-        Import and the Rack, for all the others."""
-        self.syncing = True
-        model = self.palette_combo.get_model()
-        model.clear()
-        yours = [key for key in self.store.keys() if key not in palettes.BUILT_IN]
-        for key in yours:
-            model.append(None, [self.store.get(key).name, key])
-        built_in = list(self.favorites)
-        if self.palette_id in palettes.BUILT_IN and self.palette_id not in built_in:
-            built_in.append(self.palette_id)    # shown from the Rack: listed while it's shown
-        if yours and built_in:
-            model.append(None, ["", "sep"])
-        for key in built_in:
-            model.append(None, [_(palettes.BUILT_IN[key][0]), key])
-        model.append(None, ["", "sep"])
-        model.append(None, [_("New palette…"), "new"])
-        model.append(None, [_("Generate a palette…"), "generate"])
-        model.append(None, [_("Import a GIMP palette…"), "import"])
-        model.append(None, [_("More palettes…"), "rack"])
-        self.choose_in_combo(self.palette_id)
-        self.syncing = False
+    # --- My Palettes: the picker's list, in your order
 
-    def is_favorite(self, key):
-        return key in self.favorites or key not in palettes.BUILT_IN
+    def my_palettes(self):
+        """The keys of My Palettes, in order: the ones listed, then any of yours that aren't yet (new ones)."""
+        keys = self.store.keys()
+        known = set(keys)
+        listed = [key for key in dict.fromkeys(self.mine) if key in known]
+        return listed + [key for key in keys if key not in palettes.BUILT_IN and key not in listed]
 
-    def set_favorite(self, key, favorite):
-        """Puts a built-in palette in the palette list, or takes it out (it stays in the Rack)."""
-        if key not in palettes.BUILT_IN or (key in self.favorites) == favorite:
+    def in_mine(self, key):
+        return key not in palettes.BUILT_IN or key in self.mine
+
+    def set_in_mine(self, key, starred):
+        """Stars a built-in palette, to put it in My Palettes (at the end), or takes it out. Yours are
+        always there."""
+        if key not in palettes.BUILT_IN or self.in_mine(key) == starred:
             return
-        if favorite:
-            self.favorites.append(key)
-        else:
-            self.favorites.remove(key)
-        self.fill_palette_combo()
-        self.menus.set_active("palette-favorite", self.is_favorite(self.palette_id))
+        order = self.my_palettes()
+        self.mine = order + [key] if starred else [k for k in order if k != key]
+        self.mine_changed()
+
+    def move_in_mine(self, key, beside, after=False):
+        """Moves a palette in My Palettes to just before (or after) another."""
+        order = self.my_palettes()
+        if key not in order or beside not in order or key == beside:
+            return
+        order.remove(key)
+        order.insert(order.index(beside) + (1 if after else 0), key)
+        self.mine = order
+        self.mine_changed()
+
+    def mine_changed(self):
+        self.show_star(self.palette())
         if self.rack:
             self.rack.refresh()
         self.save()
 
+    def browse_library(self):
+        """The Extended Library, in the Rack."""
+        if self.rack is None:
+            self.rack = rack.Rack(self)
+        self.rack.open_rack(rack.LIBRARY)
+
+    def show_star(self, palette):
+        starred = self.in_mine(palette.key)
+        self.star_button.get_image().set_from_icon_name("starred-symbolic" if starred else "non-starred-symbolic",
+                                                        Gtk.IconSize.BUTTON)
+        style = self.star_button.get_style_context()
+        (style.add_class if starred else style.remove_class)("xl-starred")
+        self.star_button.set_sensitive(palette.built_in)
+        if not palette.built_in:
+            tip = _("Yours: always in My Palettes")
+        else:
+            tip = _("Remove from My Palettes") if starred else _("Add to My Palettes")
+        self.star_button.set_tooltip_text(tip)
+        self.star_button.get_accessible().set_name(tip)
+        self.menus.set_sensitive("palette-mine", palette.built_in)    # yours are always in My Palettes
+        self.menus.set_active("palette-mine", starred)
+
     def show_count(self, palette):
         count = sum(1 for c in palette.colors if c)
         self.count_label.set_text(ngettext("%d color", "%d colors", count) % count)
-
-    def choose_in_combo(self, key):
-        """Like set_active_id, which in GTK 3 looks only at the top rows, but finds a palette in a collection."""
-        found = []
-        model = self.palette_combo.get_model()
-        model.foreach(lambda m, path, it: m[it][1] == key and not found.append(it.copy()))
-        if found:
-            self.palette_combo.set_active_iter(found[0])
-
-    def on_palette_chosen(self, combo):
-        if self.syncing:
-            return
-        key = combo.get_active_id()
-        if key in ("new", "generate", "import", "rack"):
-            self.syncing = True
-            self.choose_in_combo(self.palette_id)    # the palette shown stays chosen
-            self.syncing = False
-            action = "rack" if key == "rack" else "palette-" + key
-            GLib.idle_add(lambda: self.do_action(action) and False)
-        elif key and key != "sep":
-            self.set_palette(key)
 
     def set_palette(self, key):
         palette = self.store.get(key) or self.store.get("tango")
@@ -608,19 +622,16 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.palette_grid.set_current(self.state.hex.lower())
         self.lock.set_visible(palette.built_in)
         self.show_count(palette)
-        if self.palette_combo.get_active_id() != palette.key:
-            self.syncing = True
-            self.choose_in_combo(palette.key)
-            self.syncing = False
+        name = self.shown_name(palette)
+        self.palette_label.set_text(name)
+        self.palette_strip.set_colors(palette.colors)
+        self.palette_button.get_accessible().set_name(_("Palette: %s") % name)
+        if not self.recent_palettes or self.recent_palettes[0] != palette.key:
+            self.recent_palettes = ([palette.key] + [k for k in self.recent_palettes if k != palette.key])[
+                :RECENT_PALETTES]
         for action in ("palette-rename", "palette-delete"):
             self.menus.set_sensitive(action, not palette.built_in)
-        self.menus.set_sensitive("palette-favorite", palette.built_in)    # yours are always in the list
-        self.menus.set_active("palette-favorite", self.is_favorite(palette.key))
-        listed = {row[1] for row in self.palette_combo.get_model()}
-        stays = set(self.favorites) | {palette.key}
-        if palette.key not in listed or any(key in palettes.BUILT_IN and key not in stays for key in listed):
-            # one shown from the Rack joins the list while it's shown, and leaves it afterwards
-            self.fill_palette_combo()
+        self.show_star(palette)
         if self.rack:
             self.rack.refresh()
 
@@ -648,7 +659,6 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.pantry_grid.set_colors(self.pantry)
         if self.rack:
             self.rack.refresh()
-        self.fill_palette_combo()
         self.set_palette(self.palette_id)
         self.update_undo()
         self.save()
@@ -879,8 +889,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.edit(_("Clear the Pantry"), lambda: setattr(self, "pantry", [None] * config.PANTRY_COUNT))
         elif action == "palette-new":
             self.new_palette()
-        elif action == "palette-favorite":
-            self.set_favorite(self.palette_id, self.menus.items["palette-favorite"].get_active())
+        elif action == "palette-mine":
+            self.set_in_mine(self.palette_id, not self.in_mine(self.palette_id))
         elif action == "palette-generate":
             self.generate_palette()
         elif action == "palette-duplicate":
@@ -1101,7 +1111,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             (_("Undo or redo a change to the palettes"), "Ctrl+Z, Ctrl+Shift+Z"),
             (_("Generate a palette from the color"), "Ctrl+G"),
             (_("Open or close the Palette Rack"), "Ctrl+R"),
-            (_("Find a palette in the Rack"), "Ctrl+F"),
+            (_("Search the Extended Library, in the Rack"), "Ctrl+F"),
             (_("Open the menu"), "F10"),
         ]
         dialog = Gtk.Dialog(title=_("Keyboard Shortcuts"), transient_for=self, modal=True)
@@ -1162,6 +1172,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             "view": self.view, "sliders": self.model_before_oklch if self.view == "oklch" else self.model,
             "format": self.format,
             "recent": self.recent, "pantry": self.pantry, "palette": self.palette_id,
+            "my_palettes": self.my_palettes(), "recent_palettes": self.recent_palettes,
         })
         if self.rack and self.rack.get_visible():
             self.settings["rack_size"] = list(self.rack.get_size())

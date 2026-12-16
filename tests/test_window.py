@@ -1,4 +1,5 @@
 # xl-Pipette tests: the window, under a display (on a server: xvfb-run python3 -m unittest tests.test_window).
+import json
 import os
 import sys
 import tempfile
@@ -41,32 +42,61 @@ class Window(unittest.TestCase):
         for name in os.listdir(config.CONFIG_DIR) if os.path.isdir(config.CONFIG_DIR) else ():
             os.remove(os.path.join(config.CONFIG_DIR, name))
 
-    def test_palette_list_holds_yours_and_the_favorites(self):
+    def test_my_palettes_and_the_switcher(self):
         w = self.window
         mine = w.store.add("Mine", ["#112233"])
-        w.fill_palette_combo()
-        listed = lambda: [row[1] for row in w.palette_combo.get_model() if row[1] != "sep"]
-        self.assertEqual(listed(), [mine, "tango", "grays", "new", "generate", "import", "rack"])
-        # one shown from the Rack is listed while it's shown
-        w.set_palette("materialize-css")
-        self.assertEqual(w.palette_combo.get_active_id(), "materialize-css")
+        w.refresh_palettes()
+        self.assertEqual(w.my_palettes(), ["tango", "grays", mine])      # a new one of yours goes at the end
+        listed = lambda: [(row.section, row.key) for row in w.switcher.list.get_children()]
+        w.palette_button.clicked()
+        settle()
+        self.assertTrue(w.switcher.get_visible())
+        self.assertEqual(listed(), [("Recent", "tango"), ("My Palettes", "tango"), ("My Palettes", "grays"),
+                                    ("My Palettes", mine)])
+        # a search looks in the Extended Library too, by name and by color, the best match first
+        w.switcher.search.set_text("red blue")
+        w.switcher.fill()
+        found = listed()
+        self.assertIn(("In the Extended Library", "brewer-rdbu"), found)
+        self.assertEqual(found[0], ("My Palettes", "tango"))
+        w.switcher.search.set_text("no such palette")
+        w.switcher.fill()
+        self.assertTrue(w.switcher.nothing.get_visible())
+        w.switcher.search.set_text("materialize")
+        w.switcher.fill()
+        w.switcher.on_activate(w.switcher.search)         # Enter takes the first
+        self.assertEqual(w.palette_id, "materialize-css")
+        self.assertEqual(w.palette_label.get_text(), "Materialize CSS")
         self.assertEqual(w.count_label.get_text(), "256 colors")
-        self.assertIn("materialize-css", listed())
-        self.assertFalse(w.menus.items["palette-favorite"].get_active())
-        w.set_palette("tango")
-        self.assertNotIn("materialize-css", listed())
-        # a favorite stays, and is remembered
-        w.set_favorite("nes", True)
-        self.assertIn("nes", listed())
-        self.assertEqual(w.settings["favorites"], ["tango", "grays", "nes"])
-        w.set_palette("nes")
-        self.assertTrue(w.menus.items["palette-favorite"].get_active())
-        w.menus.items["palette-favorite"].activate()        # Palette > In the Favorites, unticked
-        self.assertNotIn("nes", w.settings["favorites"])
-        self.assertIn("nes", listed())                      # still shown, so still listed
+        self.assertEqual(w.recent_palettes, ["materialize-css", "tango"])
+        # the star: not in My Palettes yet; starring it puts it at the end, and it's remembered
+        self.assertFalse(w.in_mine("materialize-css"))
+        self.assertEqual(w.star_button.get_tooltip_text(), "Add to My Palettes")
+        w.star_button.clicked()
+        self.assertEqual(w.my_palettes()[-1], "materialize-css")
+        self.assertTrue(w.menus.items["palette-mine"].get_active())
+        self.assertEqual(config.load_settings()["my_palettes"], ["tango", "grays", mine, "materialize-css"])
+        w.menus.items["palette-mine"].activate()        # Palette > In My Palettes, unticked
+        self.assertNotIn("materialize-css", w.my_palettes())
+        # yours are always in My Palettes
         w.set_palette(mine)
-        self.assertNotIn("nes", listed())
-        self.assertFalse(w.menus.items["palette-favorite"].get_sensitive())    # yours are always listed
+        self.assertFalse(w.star_button.get_sensitive())
+        self.assertFalse(w.menus.items["palette-mine"].get_sensitive())
+        w.set_in_mine(mine, False)
+        self.assertIn(mine, w.my_palettes())
+        # the order is yours to change
+        w.move_in_mine(mine, "tango")
+        self.assertEqual(w.my_palettes(), [mine, "tango", "grays"])
+        w.move_in_mine(mine, "grays", after=True)
+        self.assertEqual(w.my_palettes(), ["tango", "grays", mine])
+        # "Browse the Extended Library…" opens the Rack there
+        w.switcher.browse()
+        self.assertEqual(w.rack.page(), "library")
+
+    def test_favorites_become_my_palettes(self):
+        with open(config.SETTINGS_FILE, "w", encoding="utf-8") as file:
+            json.dump({"favorites": ["tango", "nes"]}, file)
+        self.assertEqual(config.load_settings()["my_palettes"], ["tango", "nes"])
 
     def test_long_palette_fits_in_four_rows(self):
         w = self.window
@@ -303,7 +333,7 @@ class Window(unittest.TestCase):
         self.assertTrue(rack.get_visible())
         self.assertEqual(set(rack.cards), set(w.store.keys()))
         self.assertTrue(rack.cards[w.palette_id].loaded)
-        self.assertEqual(rack.cards[mine].count.get_text(), "2 colors")
+        self.assertEqual(rack.cards[mine].kind.get_text(), "2 colors · Yours")
         rack.load(mine)
         self.assertEqual(w.palette_id, mine)
         self.assertTrue(rack.cards[mine].badge.get_visible())
@@ -311,64 +341,79 @@ class Window(unittest.TestCase):
         w.do_action("rack")
         self.assertFalse(rack.get_visible())
 
-    def test_rack_search_and_sort(self):
+    def test_rack_library_search(self):
         w = self.window
-        w.store.add("Zebra", ["#2e4a62"])
         w.toggle_rack()
         rack = w.rack
-        cards = {card.shown_name(): card for card in rack.cards.values()}
-        rack.search.set_text("zeb")
-        self.assertTrue(rack.matches(cards["Zebra"]))
-        self.assertFalse(rack.matches(cards["Tango"]))
-        rack.search.set_text("#2E4A62")            # by a color in it
-        self.assertTrue(rack.matches(cards["Zebra"]))
-        self.assertFalse(rack.matches(cards["Grays"]))
+        cards = rack.library_cards
+        self.assertEqual(len(cards), len(palettes.BUILT_IN))
+        rack.search.set_text("kitchen")                 # by collection
+        rack.refilter()
+        self.assertIn("cheese-board", rack.found)
+        self.assertNotIn("tango", rack.found)
+        rack.search.set_text("#FCE94F")                 # by a color in it: Tango's butter yellow
+        rack.refilter()
+        self.assertIn("tango", rack.found)
+        self.assertIn("#fce94f", cards["tango"].strip.marked)
+        self.assertIn("palettes match", rack.library_hint.get_text())
+        rack.search.set_text("blue")                    # by a color word: the bluest first
+        rack.refilter()
+        best = min(rack.found, key=lambda key: (-rack.found[key].score, rack.library_index[key]))
+        self.assertEqual(best, "brewer-blues")
         rack.search.set_text("no such palette")
         rack.refilter()
         self.assertTrue(rack.nothing.get_visible())
-        self.assertLess(rack.order(cards["Tango"], cards["Grays"]), 0)    # in the order they're listed
-        rack.sort_combo.set_active_id("name")
-        self.assertGreater(rack.order(cards["Tango"], cards["Grays"]), 0)
-        self.assertEqual(w.settings["rack_sort"], "name")
+        rack.search.set_text("")
+        rack.refilter()
+        self.assertFalse(cards["tango"].strip.marked)
 
-    def test_rack_sections(self):
+    def test_rack_pages_and_stars(self):
         w = self.window
         mine = w.store.add("Zebra", ["#2e4a62"])
+        w.refresh_palettes()
         w.set_palette("nes")
         w.toggle_rack()
         settle()
         rack = w.rack
-        sections = rack.sections
-        self.assertEqual(list(sections)[0], "yours")
-        self.assertIs(rack.cards[mine].get_parent(), sections["yours"].flow)
-        self.assertIs(rack.cards["nes"].get_parent(), sections["Retro & Web"].flow)
-        self.assertEqual(sections["The Kitchen"].count.get_text(), "28 palettes")
-        # yours and the shown palette's collection open; the rest closed, and remembered
-        self.assertTrue(sections["yours"].expander.get_expanded())
-        self.assertTrue(sections["Retro & Web"].expander.get_expanded())
-        self.assertFalse(sections["ColorBrewer"].expander.get_expanded())
-        sections["yours"].expander.set_expanded(False)
-        self.assertEqual(w.settings["rack_open"], ["Retro & Web"])
-        # a search opens and shows only the sections with a match, then puts them back
-        rack.search.set_text("Cheese")
-        rack.refilter()
-        self.assertTrue(sections["The Kitchen"].expander.get_expanded())
-        self.assertEqual(sections["The Kitchen"].count.get_text(), "1 palette")
-        self.assertFalse(sections["ColorBrewer"].get_visible())
-        self.assertEqual(w.settings["rack_open"], ["Retro & Web"])
-        rack.search.set_text("")
-        rack.refilter()
-        self.assertFalse(sections["The Kitchen"].expander.get_expanded())
-        self.assertTrue(sections["ColorBrewer"].get_visible())
-        # showing a palette from the Rack opens its section
-        rack.load("viridis")
-        self.assertTrue(sections["Charts"].expander.get_expanded())
-        # a star marks the favorites
-        self.assertTrue(rack.cards["tango"].star.get_visible())
-        self.assertFalse(rack.cards["viridis"].star.get_visible())
-        w.set_favorite("viridis", True)
-        self.assertTrue(rack.cards["viridis"].star.get_visible())
-        self.assertFalse(rack.cards[mine].star.get_visible())
+        self.assertEqual(list(rack.mine_rows), ["tango", "grays", mine])
+        self.assertEqual(rack.cards[mine].kind.get_text(), "1 color · Yours")
+        self.assertEqual(rack.cards["nes"].kind.get_text(), "65 colors · Retro & Web")
+        self.assertIs(rack.cards["nes"], rack.library_cards["nes"])         # not in My Palettes
+        self.assertTrue(rack.library_cards["nes"].badge.get_visible())
+        # a star puts a palette in My Palettes, and takes it out
+        rack.library_cards["nes"].star.clicked()
+        self.assertIn("nes", rack.mine_rows)
+        self.assertTrue(rack.mine_rows["nes"].card.badge.get_visible())
+        self.assertTrue(w.in_mine("nes"))
+        self.assertEqual(rack.stack.child_get_property(rack.mine_scroller, "title"), "My Palettes · 4")
+        rack.mine_rows["grays"].card.star.clicked()
+        self.assertNotIn("grays", rack.mine_rows)
+        self.assertFalse(rack.library_cards["grays"].starred())
+        self.assertFalse(rack.mine_rows[mine].card.star.get_sensitive())       # yours stay
+        # the page is remembered
+        rack.find()
+        self.assertEqual(w.settings["rack_page"], "library")
+        self.assertIs(rack.get_focus(), rack.search)
+
+    def test_rack_drag_by_the_handle(self):
+        w = self.window
+        mine = w.store.add("Zebra", ["#2e4a62"])
+        w.refresh_palettes()
+        w.toggle_rack()
+        settle()
+        rack = w.rack
+        rows = rack.mine_rows
+        tango = rows["tango"].get_allocation()
+        row, side = rack.drop_at(tango.y + 2)
+        self.assertEqual((row.key, side), ("tango", "before"))
+        rack.show_drop_place((row, side))
+        self.assertTrue(row.get_style_context().has_class("xl-drop-before"))
+        rack.show_drop_place(None)
+        self.assertFalse(row.get_style_context().has_class("xl-drop-before"))
+        self.assertEqual(rack.drop_at(10000)[0].key, mine)          # below the last: after it
+        w.move_in_mine(mine, "tango")
+        self.assertEqual(rack.mine_index[mine], 0)
+        self.assertLess(rows[mine].get_index(), rows["tango"].get_index())
 
     def test_rack_drops_and_deletes(self):
         w = self.window

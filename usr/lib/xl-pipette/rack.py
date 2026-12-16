@@ -6,14 +6,16 @@
 # either version 3 of the License, or (at your option) any later version.
 # It is distributed WITHOUT ANY WARRANTY; see <https://www.gnu.org/licenses/>.
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Palette Rack: every palette at once, in a window of its own beside the picker.
+"""The Palette Rack: every palette, in a window of its own beside the picker.
 
-Each palette is a strip of its colors. Hovering a color widens it and shows its value; clicking the
-strip shows that palette in the picker. Your palettes come first, then each collection of built-in
-ones, each in a section that opens and closes. The palettes flow into more columns as the window is
-made wider. New, Import, a search and a sort sit above them, and each palette has a menu for the rest.
+Two pages, switched in the title bar. My Palettes is a bookmark list: the palettes you made and the
+built-in ones you starred, in the order of the picker's palette list; drag one by its handle to move it.
+The Extended Library is every palette that comes with xl-Pipette, in two columns, with a search by name
+and by color. New, Generate and Import sit above both.
 
-Colors can be dragged out of a strip, and dropped on one of your own palettes to add them to it."""
+Each palette is a strip of its colors. Hovering a color widens it and shows its value; clicking the strip
+shows that palette in the picker. Colors can be dragged out of a strip, and dropped on one of your own
+palettes to add them to it."""
 
 import gi
 gi.require_version("Gdk", "3.0")
@@ -22,18 +24,20 @@ gi.require_version("Pango", "1.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, Gtk, Pango, PangoCairo
 
+import cairo
+
 import colors
 import dnd
 import names
 import palettes
+import search
 import swatches
 from i18n import _, ngettext
 
-STRIP_HEIGHT = 56
-CARD_WIDTH = 260        # the narrowest a palette gets: a wider window fits more columns
+MINE, LIBRARY = "mine", "library"       # the Rack's two pages
+STRIP = {MINE: (48, 220), LIBRARY: (36, 150)}  # a strip's height and narrowest width, on each page
 RING = 4                # room around a strip for the ring that marks the palette shown
-SORTS = {"mine": _("Original order"), "name": _("By name")}
-YOURS = "yours"         # the section of your own palettes; the others are named after their collection
+PALETTE_TARGET = "XL_PIPETTE_PALETTE"   # a palette dragged by its handle, to a new place in My Palettes
 
 
 def accent(widget):
@@ -44,16 +48,17 @@ def accent(widget):
 class Strip(Gtk.DrawingArea):
     """A palette's colors side by side. The one under the pointer grows, to show its value."""
 
-    def __init__(self, card):
+    def __init__(self, card, height, width):
         super().__init__(has_tooltip=True)
         self.card = card
         self.colors = []
         self.weights = []
+        self.marked = set()         # colors a search picked out: drawn wider, with a mark
         self.hover = None
         self.drop_over = False
         self.drop_place = None      # where a dropped color would go: before the drop_place-th color
         self.ticking = False
-        self.set_size_request(CARD_WIDTH, STRIP_HEIGHT + 2 * RING)
+        self.set_size_request(width, height + 2 * RING)
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
                         | Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK)
         self.pressed = False
@@ -80,11 +85,18 @@ class Strip(Gtk.DrawingArea):
         """How much wider the color under the pointer gets: more in a long palette, so its value fits."""
         return 9.0 if len(self.colors) > 12 else 2.2
 
-    def targets(self):
-        return [self.grown() if i == self.hover else 1.0 for i in range(len(self.colors))]
+    def set_marked(self, marked):
+        marked = set(marked)
+        if marked != self.marked:
+            self.marked = marked
+            self.set_hover(self.hover, force=True)
 
-    def set_hover(self, index):
-        if index != self.hover:
+    def targets(self):
+        return [self.grown() if i == self.hover else swatches.MARK_WEIGHT if c in self.marked else 1.0
+                for i, c in enumerate(self.colors)]
+
+    def set_hover(self, index, force=False):
+        if index != self.hover or force:
             self.hover = index
             if not self.ticking:
                 self.ticking = True
@@ -152,6 +164,14 @@ class Strip(Gtk.DrawingArea):
                 cr.rectangle(x, RING, w + 0.6, inner[3])     # a hair wider: no seams between them
                 cr.set_source_rgb(*(c / 255 for c in rgb))
                 cr.fill()
+            for color, (x, w) in zip(self.colors, self.stripes()):
+                if color in self.marked:        # picked out by a search: a light line over, a dark one under
+                    cr.rectangle(x, RING, w, 3)
+                    cr.set_source_rgba(1, 1, 1, 0.7)
+                    cr.fill()
+                    cr.rectangle(x, height - RING - 3, w, 3)
+                    cr.set_source_rgba(0, 0, 0, 0.55)
+                    cr.fill()
             cr.restore()
             swatches.rounded(cr, inner[0] + 0.5, inner[1] + 0.5, inner[2] - 1, inner[3] - 1, 6)
             cr.set_source_rgba(0, 0, 0, 0.15)
@@ -210,7 +230,7 @@ class Strip(Gtk.DrawingArea):
         if event.type != Gdk.EventType.BUTTON_PRESS:
             return True
         if event.button == 3 or event.triggers_context_menu():
-            self.card.rack.open_menu(self.card.key, event)
+            self.card.rack.open_menu(self.card.key, event, None, self.card.page)
             return True
         self.pressed = event.button == 1
         return self.pressed
@@ -259,30 +279,28 @@ class Strip(Gtk.DrawingArea):
         return True
 
 
-class Card(Gtk.FlowBoxChild):
-    """One palette in the Rack: its strip, and under it its name, a lock if it's built in, "Shown" if
-    it's the palette in the picker, how many colors it has, and its menu."""
+class Card(Gtk.Box):
+    """One palette in the Rack: its strip, and under it its name, where it's from and how many colors it
+    has, "Shown" if it's the palette in the picker, and its menu; beside it, a star for a built-in one,
+    to keep it in My Palettes."""
 
-    def __init__(self, rack, key):
-        super().__init__()
-        self.rack, self.key = rack, key
+    def __init__(self, rack, key, page):
+        super().__init__(spacing=4)
+        self.rack, self.key, self.page = rack, key, page
         self.palette = None
         self.loaded = False
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        self.strip = Strip(self)
+        self.strip = Strip(self, *STRIP[page])
         box.pack_start(self.strip, False, False, 0)
         row = Gtk.Box(spacing=6, margin_start=RING, margin_end=RING - 2)
         self.name = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
         self.name.get_style_context().add_class("xl-heading")
         row.pack_start(self.name, False, False, 0)
-        self.lock = Gtk.Image.new_from_icon_name("changes-prevent-symbolic", Gtk.IconSize.MENU)
-        self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
-        self.lock.set_no_show_all(True)
-        row.pack_start(self.lock, False, False, 0)
-        self.star = Gtk.Image.new_from_icon_name("starred-symbolic", Gtk.IconSize.MENU)
-        self.star.set_tooltip_text(_("A favorite: in the picker's palette list"))
-        self.star.set_no_show_all(True)
-        row.pack_start(self.star, False, False, 0)
+        self.kind = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        self.kind.get_style_context().add_class("dim-label")
+        self.kind.get_style_context().add_class("xl-small")
+        if page == MINE:
+            row.pack_start(self.kind, False, True, 0)
         self.badge = Gtk.Label(label=_("Shown"), tooltip_text=_("The palette shown in the picker"),
                                valign=Gtk.Align.CENTER)
         self.badge.get_style_context().add_class("xl-badge")
@@ -290,29 +308,47 @@ class Card(Gtk.FlowBoxChild):
         row.pack_start(self.badge, False, False, 0)
         self.more = Gtk.Button(relief=Gtk.ReliefStyle.NONE, focus_on_click=False)
         self.more.set_image(Gtk.Image.new_from_icon_name("view-more-symbolic", Gtk.IconSize.MENU))
-        self.more.connect("clicked", lambda button: self.rack.open_menu(self.key, None, button))
+        self.more.connect("clicked", lambda button: self.rack.open_menu(self.key, None, button, self.page))
         row.pack_end(self.more, False, False, 0)
-        self.count = Gtk.Label()
-        self.count.get_style_context().add_class("dim-label")
-        row.pack_end(self.count, False, False, 0)
         box.pack_start(row, False, False, 0)
-        self.add(box)
-        self.connect("popup-menu", lambda _c: self.rack.open_menu(self.key, None, self.more) or True)
-        box.show_all()
+        if page == LIBRARY:       # two columns leave little room: where it's from goes on a line of its own
+            self.kind.set_margin_start(RING)
+            box.pack_start(self.kind, False, False, 0)
+        self.pack_start(box, True, True, 0)
+        self.star = Gtk.Button(relief=Gtk.ReliefStyle.NONE, focus_on_click=False, valign=Gtk.Align.CENTER)
+        self.star.set_image(Gtk.Image.new_from_icon_name("non-starred-symbolic", Gtk.IconSize.LARGE_TOOLBAR))
+        self.star.connect("clicked", lambda _b: self.rack.window.set_in_mine(self.key, not self.starred()))
+        self.pack_start(self.star, False, False, 0)
+        self.show_all()
+
+    def starred(self):
+        return self.rack.window.in_mine(self.key)
 
     def update(self, palette, loaded):
         self.palette, self.loaded = palette, loaded
-        name = _(palette.name) if palette.built_in else palette.name
+        name = self.rack.window.shown_name(palette)
         self.name.set_text(name)
         self.name.set_tooltip_text(name)
-        self.lock.set_visible(palette.built_in)
-        self.star.set_visible(palette.built_in and self.rack.window.is_favorite(palette.key))
-        self.badge.set_visible(loaded)
         count = sum(1 for c in palette.colors if c)
-        self.count.set_text(ngettext("%d color", "%d colors", count) % count)
+        where = _(palettes.COLLECTION_OF[palette.key]) if palette.built_in else _("Yours")
+        # TRANSLATORS: under a palette in the Rack: "36 colors · Basics", or "5 colors · Yours"
+        self.kind.set_text(_("%(colors)s · %(where)s") % {
+            "colors": ngettext("%d color", "%d colors", count) % count, "where": where})
+        self.badge.set_visible(loaded)
+        starred = self.starred()
+        set_star(self.star, starred)
+        if palette.built_in:
+            self.star.set_opacity(1)
+            self.star.set_sensitive(True)
+            tip = _("Remove %s from My Palettes") if starred else _("Add %s to My Palettes")
+            self.star.set_tooltip_text(tip % name)
+            self.star.get_accessible().set_name(tip % name)
+        else:
+            self.star.set_opacity(0)         # yours are always in My Palettes: the room keeps them in line
+            self.star.set_sensitive(False)
+            self.star.set_tooltip_text(None)
         self.more.set_tooltip_text(_("More for %s") % name)
         self.more.get_accessible().set_name(_("More for %s") % name)
-        self.get_accessible().set_name(name)
         self.strip.set_colors(palette.colors)
         self.strip.queue_draw()
 
@@ -320,56 +356,95 @@ class Card(Gtk.FlowBoxChild):
         return self.name.get_text()
 
 
-class Section(Gtk.Box):
-    """A heading that opens and closes, with the palettes of one collection (or your own) under it."""
+def set_star(button, starred, size=Gtk.IconSize.LARGE_TOOLBAR):
+    """A star button, filled and gold when starred."""
+    button.get_image().set_from_icon_name("starred-symbolic" if starred else "non-starred-symbolic", size)
+    style = button.get_style_context()
+    (style.add_class if starred else style.remove_class)("xl-starred")
 
-    def __init__(self, rack, key, title):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, margin_start=12, margin_end=12)
-        self.key = key
-        heading = Gtk.Box(spacing=8)
-        self.title = Gtk.Label(label=title, xalign=0)
-        self.title.get_style_context().add_class("xl-heading")
-        heading.pack_start(self.title, False, False, 0)
-        self.count = Gtk.Label(xalign=0)
-        self.count.get_style_context().add_class("dim-label")
-        self.count.get_style_context().add_class("xl-small")
-        heading.pack_start(self.count, False, False, 0)
-        self.expander = Gtk.Expander(label_widget=heading, margin_top=6, margin_bottom=6)
-        self.flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, valign=Gtk.Align.START,
-                                min_children_per_line=1, max_children_per_line=8, column_spacing=18,
-                                row_spacing=12, margin_top=8, margin_bottom=6, activate_on_single_click=False)
-        self.flow.set_sort_func(rack.order)
-        self.flow.set_filter_func(rack.matches)
-        self.flow.connect("child-activated", lambda _f, card: rack.load(card.key))
-        self.flow.get_accessible().set_name(title)
-        self.expander.add(self.flow)
-        self.expander.connect("notify::expanded", lambda *_a: rack.section_toggled(self))
-        self.pack_start(self.expander, False, False, 0)
-        self.cards = 0
 
-    def show_count(self, count):
-        self.count.set_text(ngettext("%d palette", "%d palettes", count) % count)
+class Grip(Gtk.DrawingArea):
+    """The handle a palette in My Palettes is dragged by: six dots."""
+
+    def __init__(self):
+        super().__init__()
+        self.set_size_request(22, -1)
+
+    def do_draw(self, cr):
+        fg = self.get_style_context().get_color(self.get_state_flags())
+        width, height = self.get_allocated_width(), self.get_allocated_height()
+        cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.5)
+        for dx in (-2.5, 2.5):
+            for dy in (-6, 0, 6):
+                cr.arc(width / 2 + dx, height / 2 + dy - 8, 1.5, 0, 6.3)
+                cr.fill()
+        return True
+
+
+class MineRow(Gtk.ListBoxRow):
+    """A palette in My Palettes: its handle, then its card."""
+
+    def __init__(self, rack, key):
+        super().__init__(activatable=False, selectable=False)
+        self.rack, self.key = rack, key
+        box = Gtk.Box(spacing=2, margin_top=4, margin_bottom=4, margin_end=6)
+        self.grip = Gtk.EventBox()
+        self.grip.add(Grip())
+        self.grip.set_tooltip_text(_("Drag to change the order"))
+        self.grip.connect("realize", lambda w: w.get_window().set_cursor(
+            Gdk.Cursor.new_from_name(w.get_display(), "grab")))
+        self.grip.drag_source_set(Gdk.ModifierType.BUTTON1_MASK,
+                                  [Gtk.TargetEntry.new(PALETTE_TARGET, Gtk.TargetFlags.SAME_APP, 0)],
+                                  Gdk.DragAction.MOVE)
+        self.grip.connect("drag-begin", self.on_drag_begin)
+        self.grip.connect("drag-data-get", lambda _w, _c, data, _i, _t: data.set(
+            Gdk.Atom.intern(PALETTE_TARGET, False), 8, self.key.encode()))
+        self.grip.connect("drag-end", lambda *_a: self.set_opacity(1))
+        box.pack_start(self.grip, False, False, 0)
+        self.card = Card(rack, key, MINE)
+        box.pack_start(self.card, True, True, 0)
+        self.add(box)
+        self.connect("popup-menu", lambda _r: self.rack.open_menu(self.key, None, self.card.more, MINE) or True)
+        box.show_all()
+
+    def on_drag_begin(self, grip, context):
+        """The row itself follows the pointer, and its place is dimmed until it's dropped."""
+        width, height = self.get_allocated_width(), self.get_allocated_height()
+        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
+        cr = cairo.Context(surface)
+        found, bg = self.get_style_context().lookup_color("theme_base_color")
+        cr.set_source_rgba(*((bg.red, bg.green, bg.blue, 0.92) if found else (1, 1, 1, 0.92)))
+        cr.paint()
+        self.draw(cr)
+        x, y = grip.translate_coordinates(self, grip.get_allocated_width() // 2, grip.get_allocated_height() // 2)
+        surface.set_device_offset(-x, -y)
+        Gtk.drag_set_icon_surface(context, surface)
+        self.set_opacity(0.45)
 
 
 class Rack(Gtk.Window):
     """The Rack, for a picker window: it reads and changes the picker's palettes through it, so each
-    change can be undone there."""
+    change can be undone there. Two pages, switched in its title bar: My Palettes, in the order of the
+    picker's list, and the Extended Library, every palette that comes with xl-Pipette."""
 
     def __init__(self, window):
         super().__init__(title=_("Palette Rack"), transient_for=window, destroy_with_parent=True,
                          type_hint=Gdk.WindowTypeHint.NORMAL, skip_taskbar_hint=True)
         self.window = window
-        self.cards = {}
+        self.mine_rows = {}
+        self.library_cards = {}
+        self.found = {}         # a search's matches in the Extended Library, by key
         settings = window.settings
         width, height = settings.get("rack_size") or [0, 0]
-        self.set_default_size(max(width, 340) if width else 460,
+        self.set_default_size(max(width, 380) if width else 580,
                               max(height, 300) if height else window.get_size()[1])
-        self.sort = settings.get("rack_sort") if settings.get("rack_sort") in SORTS else "mine"
-        self.open = set(settings.get("rack_open") or [])    # the sections left open
-        self.searching = False
 
         header = Gtk.HeaderBar(title=_("Palette Rack"), show_close_button=True)
         self.set_titlebar(header)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        switch = Gtk.StackSwitcher(stack=self.stack)
+        switch.get_accessible().set_name(_("Palette Rack"))
+        header.set_custom_title(switch)
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         tools = Gtk.Box(spacing=6, margin_start=16, margin_end=16, margin_top=12, margin_bottom=6)
@@ -385,33 +460,64 @@ class Rack(Gtk.Window):
         imports.set_tooltip_text(_("Import a GIMP palette (Ctrl+O)"))
         imports.connect("clicked", lambda _b: self.window.import_palette(self))
         tools.pack_start(imports, False, False, 0)
-        self.search = Gtk.SearchEntry(placeholder_text=_("Search"), hexpand=True, width_chars=8)
-        self.search.set_tooltip_text(_("Find a palette by its name, or by a color in it: #3465a4 (Ctrl+F)"))
-        self.search.connect("search-changed", lambda _e: self.refilter())
-        self.sort_combo = Gtk.ComboBoxText(tooltip_text=_("The order of the palettes"))
-        for key, label in SORTS.items():
-            self.sort_combo.append(key, label)
-        self.sort_combo.set_active_id(self.sort)
-        self.sort_combo.connect("changed", self.on_sort)
-        tools.pack_end(self.sort_combo, False, False, 0)
         outer.pack_start(tools, False, False, 0)
-        finding = Gtk.Box(margin_start=16, margin_end=16, margin_bottom=8)     # the search, on a row of its own
-        finding.pack_start(self.search, True, True, 0)
-        outer.pack_start(finding, False, False, 0)
+        outer.pack_start(self.stack, True, True, 0)
 
-        stack = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_bottom=12)
-        self.sections = {}
-        for key, title in [(YOURS, _("Your Palettes"))] + [(t, _(t)) for t, _keys in palettes.COLLECTIONS]:
-            section = self.sections[key] = Section(self, key, title)
-            section.expander.set_expanded(key in self.open)
-            stack.pack_start(section, False, False, 0)
+        # My Palettes: a list in your order, rearranged by dragging a palette by its handle
+        mine = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=10, margin_end=10, margin_bottom=12)
+        intro = Gtk.Label(label=_("Your palettes, and the Extended Library palettes you starred: the picker's "
+                                  "list. Drag a palette by its handle to change their order."),
+                          xalign=0, wrap=True, margin_start=6, margin_top=4, margin_bottom=6)
+        intro.get_style_context().add_class("dim-label")
+        intro.get_style_context().add_class("xl-small")
+        mine.pack_start(intro, False, False, 0)
+        self.mine_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        self.mine_list.get_style_context().add_class("xl-rack-list")
+        self.mine_list.set_sort_func(self.mine_order)
+        self.mine_list.get_accessible().set_name(_("My Palettes"))
+        self.mine_list.drag_dest_set(0, [Gtk.TargetEntry.new(PALETTE_TARGET, Gtk.TargetFlags.SAME_APP, 0)],
+                                     Gdk.DragAction.MOVE)
+        self.mine_list.connect("drag-motion", self.on_mine_motion)
+        self.mine_list.connect("drag-leave", lambda *_a: self.show_drop_place(None))
+        self.mine_list.connect("drag-drop", self.on_mine_drop)
+        self.mine_list.connect("drag-data-received", self.on_mine_data)
+        self.drop_place = None      # (row, "before" or "after") while a palette is dragged over the list
+        mine.pack_start(self.mine_list, False, False, 0)
+        self.mine_scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        self.mine_scroller.add(mine)
+        self.stack.add_titled(self.mine_scroller, MINE, _("My Palettes"))
+
+        # The Extended Library: every built-in palette, in two columns, with a search
+        library = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.search = Gtk.SearchEntry(placeholder_text=_("A name or a color: retro, blue, pastel, warm, #e63946"),
+                                      hexpand=True, width_chars=8, margin_start=16, margin_end=16, margin_top=4)
+        self.search.set_tooltip_text(_("Find a palette by its name, or by its colors: a word such as blue, "
+                                       "pastel or warm, or a code such as #e63946 (Ctrl+F)"))
+        self.search.get_accessible().set_name(_("Search the Extended Library by name or color"))
+        self.search.connect("search-changed", lambda _e: self.refilter())
+        library.pack_start(self.search, False, False, 0)
+        self.library_hint = Gtk.Label(xalign=0, wrap=True, margin_start=16, margin_end=16, margin_top=6,
+                                      margin_bottom=4)
+        self.library_hint.get_style_context().add_class("dim-label")
+        self.library_hint.get_style_context().add_class("xl-small")
+        library.pack_start(self.library_hint, False, False, 0)
+        self.flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, valign=Gtk.Align.START,
+                                min_children_per_line=2, max_children_per_line=2, column_spacing=12,
+                                row_spacing=10, margin=12, margin_top=6, activate_on_single_click=False)
+        self.flow.set_sort_func(self.library_order)
+        self.flow.set_filter_func(lambda child: not self.searching() or child.get_child().key in self.found)
+        self.flow.get_accessible().set_name(_("Extended Library"))
+        stack = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        stack.pack_start(self.flow, False, False, 0)
         self.nothing = Gtk.Label(label=_("No palettes match."), margin=24)
         self.nothing.get_style_context().add_class("dim-label")
         self.nothing.set_no_show_all(True)
         stack.pack_start(self.nothing, False, False, 0)
-        scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-        scroller.add(stack)
-        outer.pack_start(scroller, True, True, 0)
+        self.library_scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        self.library_scroller.add(stack)
+        library.pack_start(self.library_scroller, True, True, 0)
+        self.stack.add_titled(library, LIBRARY, _("Extended Library"))
+        self.library_page = library
 
         outer.pack_start(Gtk.Separator(), False, False, 0)
         hint = Gtk.Label(label=_("Click a palette to show it in the picker. Hover a color to see its value; drag "
@@ -422,10 +528,19 @@ class Rack(Gtk.Window):
         outer.pack_start(hint, False, False, 0)
         self.add(outer)
 
+        for key in palettes.BUILT_IN:
+            card = self.library_cards[key] = Card(self, key, LIBRARY)
+            child = Gtk.FlowBoxChild()
+            child.add(card)
+            child.connect("popup-menu", lambda _c, key=key: self.open_menu(
+                key, None, self.library_cards[key].more, LIBRARY) or True)
+            self.flow.add(child)
+            child.show()
+
         keys = Gtk.AccelGroup()
         for accel, run in (("<Primary>z", window.undo), ("<Primary><Shift>z", window.redo),
                            ("<Primary>y", window.redo), ("<Primary>r", self.close_rack),
-                           ("<Primary>w", self.close_rack), ("<Primary>f", self.search.grab_focus),
+                           ("<Primary>w", self.close_rack), ("<Primary>f", self.find),
                            ("<Primary>n", lambda: self.window.new_palette(self)),
                            ("<Primary>g", lambda: self.window.generate_palette(self)),
                            ("<Primary>o", lambda: self.window.import_palette(self))):
@@ -436,14 +551,18 @@ class Rack(Gtk.Window):
         self.connect("delete-event", lambda *_a: self.close_rack() or True)
         outer.show_all()
         header.show_all()
+        self.stack.set_visible_child_name(settings.get("rack_page") if settings.get("rack_page") == LIBRARY
+                                          else MINE)
+        self.stack.connect("notify::visible-child-name", self.on_page)
         self.refresh()
 
     # --- showing it
 
-    def open_rack(self):
+    def open_rack(self, page=None):
         if not self.get_visible():
             self.place()
-            self.open_section(self.section_of(self.window.palette_id))
+        if page:
+            self.stack.set_visible_child_name(page)
         self.present()
 
     def close_rack(self):
@@ -465,9 +584,20 @@ class Rack(Gtk.Window):
             right = x - own - 12        # no room on the right: on the left instead
         self.move(right, y)
 
+    def page(self):
+        return self.stack.get_visible_child_name()
+
+    def on_page(self, *_args):
+        self.window.settings["rack_page"] = self.page()
+
+    def find(self):
+        """Ctrl+F: the Extended Library's search."""
+        self.stack.set_visible_child_name(LIBRARY)
+        self.search.grab_focus()
+
     def on_key(self, _widget, event):
         if event.keyval == Gdk.KEY_Escape:
-            if self.search.get_text():
+            if self.page() == LIBRARY and self.search.get_text():
                 self.search.set_text("")
             else:
                 self.close_rack()
@@ -476,100 +606,134 @@ class Rack(Gtk.Window):
 
     # --- the palettes
 
-    # --- the sections
-
-    @staticmethod
-    def section_of(key):
-        return palettes.COLLECTION_OF.get(key, YOURS)
-
-    def section_toggled(self, section):
-        if self.searching:
-            return      # a search opens the sections with matches; it doesn't change which are left open
-        if section.expander.get_expanded():
-            self.open.add(section.key)
-        else:
-            self.open.discard(section.key)
-        self.window.settings["rack_open"] = [key for key in self.sections if key in self.open]
-
-    def open_section(self, key):
-        if key in self.sections and not self.sections[key].expander.get_expanded():
-            self.sections[key].expander.set_expanded(True)
-
-    # --- the palettes
+    @property
+    def cards(self):
+        """Every card, by key: a palette in My Palettes by its card there."""
+        found = dict(self.library_cards)
+        found.update({key: row.card for key, row in self.mine_rows.items()})
+        return found
 
     def refresh(self):
         """Brings the cards up to date with the palettes: called whenever they change."""
         store = self.window.store
-        keys = store.keys()
-        for key in list(self.cards):
-            if key not in keys:
-                card = self.cards.pop(key)
-                card.get_parent().remove(card)
-        for key in keys:
-            card = self.cards.get(key)
-            if card is None:
-                card = self.cards[key] = Card(self, key)
-                card.update(store.get(key), key == self.window.palette_id)     # before it's sorted
-                self.sections[self.section_of(key)].flow.add(card)
-                card.show()
+        mine = self.window.my_palettes()
+        self.mine_index = {key: i for i, key in enumerate(mine)}
+        for key in list(self.mine_rows):
+            if key not in self.mine_index:
+                self.mine_list.remove(self.mine_rows.pop(key))
+        for key in mine:
+            row = self.mine_rows.get(key)
+            if row is None:
+                row = self.mine_rows[key] = MineRow(self, key)
+                self.mine_list.add(row)
+                row.show()
+            row.card.update(store.get(key), key == self.window.palette_id)
+        for key, card in self.library_cards.items():
             card.update(store.get(key), key == self.window.palette_id)
-        for section in self.sections.values():
-            section.flow.invalidate_sort()
+        self.mine_list.invalidate_sort()
+        self.stack.child_set_property(self.mine_scroller, "title", _("My Palettes · %d") % len(mine))
         self.refilter()
 
-    def order(self, one, other):
-        """Within a section: in the order they were made (or are listed in), or by name."""
-        def place(card):
-            index = self.window.store.keys().index(card.key)
-            if self.sort == "name":
-                return (card.shown_name().casefold(), index)
-            return (index,)
+    def mine_order(self, one, other):
+        a, b = self.mine_index.get(one.key, 0), self.mine_index.get(other.key, 0)
+        return (a > b) - (a < b)
+
+    def searching(self):
+        return bool(self.search.get_text().strip())
+
+    def library_order(self, one, other):
+        """The collections' order; while searching, the best matches first."""
+        def place(child):
+            key = child.get_child().key
+            match = self.found.get(key)
+            return (-match.score if match else 0, self.library_index[key])
         a, b = place(one), place(other)
         return (a > b) - (a < b)
 
+    library_index = {key: i for i, key in enumerate(palettes.BUILT_IN)}
+
     def matches(self, card):
-        query = self.search.get_text().strip().casefold()
-        if not query:
-            return True
-        if query in card.shown_name().casefold():
-            return True
-        found = colors.parse(query) if query.startswith("#") or query.startswith("rgb") else None
-        if found:
-            wanted = colors.hex_of(found["rgb"]).lower()
-            return any(c and c.lower() == wanted for c in card.palette.colors)
-        return False
+        where = _(palettes.COLLECTION_OF[card.key]) if card.palette.built_in else _("Yours")
+        return search.search(self.search.get_text(), card.shown_name(), where, card.palette.colors)
 
     def refilter(self):
-        """Shows the palettes that match the search. While searching, only the sections with a match
-        show, and they're open; afterwards, the sections are as they were."""
-        searching = bool(self.search.get_text().strip())
-        found = {key: 0 for key in self.sections}
-        total = {key: 0 for key in self.sections}
-        for card in self.cards.values():
-            key = self.section_of(card.key)
-            total[key] += 1
-            found[key] += self.matches(card)
-        self.searching = True
-        for key, section in self.sections.items():
-            section.flow.invalidate_filter()
-            section.show_count(found[key] if searching else total[key])
-            section.set_visible(found[key] > 0 if searching else total[key] > 0)
-            section.expander.set_expanded(searching or key in self.open)
-        self.searching = False
-        self.nothing.set_visible(sum(found.values()) == 0)
-
-    def on_sort(self, combo):
-        self.sort = combo.get_active_id() or "mine"
-        self.window.settings["rack_sort"] = self.sort
-        for section in self.sections.values():
-            section.flow.invalidate_sort()
+        """Shows the Extended Library palettes that match the search, the best first, with the colors that
+        matched picked out."""
+        query = self.search.get_text().strip()
+        self.found = {}
+        if query:
+            for key, card in self.library_cards.items():
+                match = self.matches(card)
+                if match:
+                    self.found[key] = match
+        for key, card in self.library_cards.items():
+            card.strip.set_marked(self.found[key].marked if key in self.found else ())
+        self.flow.invalidate_filter()
+        self.flow.invalidate_sort()
+        self.nothing.set_visible(bool(query) and not self.found)
+        if query:
+            count = len(self.found)
+            self.library_hint.set_text(ngettext("%d palette matches. The colors that matched are wider and marked.",
+                                                "%d palettes match. The colors that matched are wider and marked.",
+                                                count) % count)
+        else:
+            self.library_hint.set_text(_("Extra palettes that come with xl-Pipette. Star the ones you want in My "
+                                         "Palettes. Search by name, or by color: a word such as blue, pastel or "
+                                         "warm, or a code such as #e63946."))
 
     def load(self, key):
-        self.open_section(self.section_of(key))
         self.window.set_palette(key)
         self.window.save()
 
-    def open_menu(self, key, event, button=None):
+    # --- dragging a palette to a new place in My Palettes
+
+    def drop_at(self, y):
+        """Where a palette dropped at y goes: (the row it lands by, "before" or "after")."""
+        row = self.mine_list.get_row_at_y(int(y))
+        if row is None:
+            rows = sorted(self.mine_rows.values(), key=lambda r: self.mine_index[r.key])
+            return (rows[-1], "after") if rows else None
+        allocation = row.get_allocation()
+        return (row, "before" if y < allocation.y + allocation.height / 2 else "after")
+
+    def show_drop_place(self, place):
+        if place == self.drop_place:
+            return
+        if self.drop_place:
+            self.drop_place[0].get_style_context().remove_class("xl-drop-" + self.drop_place[1])
+        self.drop_place = place
+        if place:
+            place[0].get_style_context().add_class("xl-drop-" + place[1])
+
+    def on_mine_motion(self, widget, context, _x, y, time):
+        if widget.drag_dest_find_target(context, None).name() != PALETTE_TARGET:
+            Gdk.drag_status(context, 0, time)
+            return False
+        self.show_drop_place(self.drop_at(y))
+        Gdk.drag_status(context, Gdk.DragAction.MOVE, time)
+        return True
+
+    def on_mine_drop(self, widget, context, _x, _y, time):
+        target = widget.drag_dest_find_target(context, None)
+        if target.name() != PALETTE_TARGET:
+            return False
+        widget.drag_get_data(context, target, time)
+        return True
+
+    def on_mine_data(self, _widget, context, _x, y, data, _info, time):
+        key = bytes(data.get_data() or b"").decode("utf-8", "replace")
+        place = self.drop_at(y)
+        self.show_drop_place(None)
+        if key not in self.mine_index or place is None:
+            Gtk.drag_finish(context, False, False, time)
+            return
+        row, side = place
+        self.window.move_in_mine(key, row.key, after=side == "after")
+        Gtk.drag_finish(context, True, False, time)
+
+    # --- a palette's menu
+
+    def open_menu(self, key, event, button=None, page=None):
         palette = self.window.store.get(key)
         if palette is None:
             return
@@ -577,11 +741,17 @@ class Rack(Gtk.Window):
         entries = [(_("_Show in the Picker"), lambda: self.load(key)),
                    (_("_Duplicate…"), lambda: self.window.duplicate_palette(key, self))]
         if palette.built_in:
-            favorite = self.window.is_favorite(key)
-            entries.append((_("Remove from _Favorites") if favorite else _("Add to _Favorites"),
-                            lambda: self.window.set_favorite(key, not favorite)))
+            starred = self.window.in_mine(key)
+            entries.append((_("Remove from _My Palettes") if starred else _("Add to _My Palettes"),
+                            lambda: self.window.set_in_mine(key, not starred)))
         else:
             entries.append((_("_Rename…"), lambda: self.window.rename_palette(key, self)))
+        if page == MINE:
+            order = self.window.my_palettes()
+            index = order.index(key)
+            up = (_("Move _Up"), lambda: self.window.move_in_mine(key, order[index - 1]))
+            down = (_("Move Do_wn"), lambda: self.window.move_in_mine(key, order[index + 1], after=True))
+            entries += [up if index > 0 else (up[0], None), down if index < len(order) - 1 else (down[0], None)]
         sorts = [(_("By _Hue"), "hue"), (_("By _Lightness"), "lightness"), (_("By _Chroma"), "chroma"),
                  (_("_Reverse"), "reverse")]
         entries.append((_("Sort a _Copy") if palette.built_in else _("_Sort Colors"),
@@ -601,6 +771,8 @@ class Rack(Gtk.Window):
                     sub.connect("activate", lambda _i, run=run: run())
                     submenu.append(sub)
                 item.set_submenu(submenu)
+            elif entry[1] is None:
+                item.set_sensitive(False)
             else:
                 item.connect("activate", lambda _i, run=entry[1]: run())
             menu.append(item)

@@ -47,7 +47,7 @@ def menu_layout():
             ("palette-duplicate", _("_Duplicate"), None, "item"),
             ("palette-rename", _("_Rename…"), "F2", "item"),
             ("palette-delete", _("De_lete"), None, "item"),
-            ("palette-favorite", _("In the _Favorites"), None, "check"),
+            ("palette-mine", _("In _My Palettes"), None, "check"),
             (None, None, None, "sep"),
             ("palette-import", _("_Import GIMP Palette…"), "<Primary>o", "item"),
             ("palette-export", _("_Export Palette…"), "<Primary><Shift>s", "item"),

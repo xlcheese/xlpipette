@@ -19,9 +19,14 @@ button in the title bar.
   (Okabe–Ito, Viridis and friends, colorblind-friendly colors), Retro & Web (old computers and consoles,
   desktops and web frameworks, from Robert-96/gimp-color-palettes) and ColorBrewer. The Pantry keeps
   colors for later, and Recent shows your last colors.
-- The palette list beside the Palette heading is a short list of favorites: your own palettes, then the
-  built-in ones you've added (Tango and Grays to start). Browse the whole library in the Rack, and add a
-  palette to the favorites from its menu there, or with Palette → In the Favorites.
+- My Palettes, your bookmarks: the palettes you made and the built-in ones you starred (Tango and Grays to
+  start). The button beside the Palette heading shows the palette shown as a strip of its colors; click it
+  to choose another from Recent or My Palettes, or search them and the Extended Library by name or color.
+  The star beside the heading adds the palette shown to My Palettes, or takes it out.
+- The Palette Rack (Ctrl+R) has two pages, switched in its title bar. My Palettes is in your order: drag a
+  palette by its handle to move it. The Extended Library is every built-in palette, in two columns, with
+  a search by name and by color: a word such as blue, pastel or warm, or a code such as #e63946. The
+  colors that matched are drawn wider. A star on each card adds it to My Palettes.
 - A palette always takes the same room in the window: a long one gets smaller swatches, so even 256 colors
   show at once. The number of colors shows beside its name.
 - Palettes of your own, changed in place: click a "+" to keep the current color there, right-click a color
@@ -39,13 +44,10 @@ button in the title bar.
   simple words, such as "Moderate greenish blue" or "Greenish white".
 - Contrast: the color as text on a background of your choice, with the contrast ratio and whether it is
   enough for text (WCAG 2 AA and AAA) and for large text and icons. Swap the two to try it the other way.
-- The Palette Rack (Ctrl+R): every palette at once, in a window beside the picker. Each is a strip of its
-  colors; hover a color to see its value, click a strip to show that palette in the picker. Your
-  palettes come first, then a section for each collection; open the ones you want, and the Rack
-  remembers. Make the window wider and the palettes flow into more columns. Search by name or by a color
-  (`#3465a4`) across every section, sort each section in its own order or by name, and duplicate, rename, sort, export or delete any of them from its menu.
-  Drag a color to a new place in its strip to arrange a palette by hand, or drop one in just where you
-  want it. Sorting a built-in palette makes a sorted copy.
+- In the Rack, each palette is a strip of its colors: hover a color to see its value, click a strip to
+  show that palette in the picker. Duplicate, rename, sort, export or delete one from its menu. Drag a
+  color to a new place in its strip to arrange a palette by hand, or drop one in just where you want it.
+  Sorting a built-in palette makes a sorted copy.
 - Drag and drop: drag any swatch, the current or previous color, or the Contrast background, and drop it
   on the Pantry, one of your palettes, the color area or the background. Inside a palette or the Pantry a
   drag moves a color (hold Ctrl to copy it instead), and Undo takes it back. Colors also travel to and

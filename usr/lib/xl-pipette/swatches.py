@@ -454,3 +454,54 @@ class CurrentSwatch(Gtk.DrawingArea):
         else:
             tooltip.set_text(_("Current color, %s: drag it to keep it, or drop a color here") % self.state.hex.upper())
         return True
+
+
+MARK_WEIGHT = 2.4       # how much wider a color a search picked out is drawn
+
+
+def sample(colors_, most, marked=()):
+    """At most `most` of a palette's colors, spread evenly over it, and every marked one."""
+    colors_ = [c for c in colors_ if c]
+    if len(colors_) <= most:
+        return colors_
+    keep = {round(i * (len(colors_) - 1) / (most - 1)) for i in range(most)}
+    keep |= {i for i, c in enumerate(colors_) if c in marked}
+    return [colors_[i] for i in sorted(keep)]
+
+
+class MiniStrip(Gtk.DrawingArea):
+    """A small picture of a palette, for a list of them: its colors side by side, the marked ones wider."""
+
+    def __init__(self, width, height, most=12):
+        super().__init__()
+        self.most = most
+        self.colors, self.marked = [], set()
+        self.set_size_request(width, height)
+        self.set_valign(Gtk.Align.CENTER)
+        self.connect("draw", self.on_draw)
+
+    def set_colors(self, colors_, marked=()):
+        self.marked = set(marked)
+        self.colors = sample(colors_, self.most, self.marked)
+        self.queue_draw()
+
+    def on_draw(self, _widget, cr):
+        width, height = self.get_allocated_width(), self.get_allocated_height()
+        weights = [MARK_WEIGHT if c in self.marked else 1.0 for c in self.colors]
+        total = sum(weights) or 1
+        cr.save()
+        rounded(cr, 0, 0, width, height, 3)
+        cr.clip()
+        x = 0
+        for color, weight in zip(self.colors, weights):
+            w = width * weight / total
+            cr.rectangle(x, 0, w + 0.6, height)
+            cr.set_source_rgb(*(c / 255 for c in rgb_of_hex(color)))
+            cr.fill()
+            x += w
+        cr.restore()
+        rounded(cr, 0.5, 0.5, width - 1, height - 1, 3)
+        cr.set_source_rgba(0, 0, 0, 0.15)
+        cr.set_line_width(1)
+        cr.stroke()
+        return True

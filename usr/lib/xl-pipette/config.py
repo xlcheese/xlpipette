@@ -38,13 +38,13 @@ DEFAULTS = {
     "recent": [],
     "pantry": [None] * PANTRY_COUNT,
     "palette": "tango",
-    "favorites": ["tango", "grays"],    # the built-in palettes in the palette list (yours are always there)
+    "my_palettes": ["tango", "grays"],  # the picker's list, in order: yours and the starred built-in ones
+    "recent_palettes": [],      # the palettes shown lately, newest first
     "against": "#ffffff",       # Contrast: the background color
     "rack_size": [],            # the Palette Rack's width and height, once it has been opened
-    "rack_sort": "mine",
-    "rack_open": ["yours"],     # the Rack's open sections (the shown palette's opens with the Rack)
+    "rack_page": "mine",        # the Rack's page: mine (My Palettes) or library (the Extended Library)
     "tips": True,               # a tip when the picker starts, until each has been seen once
-    "tip_next": 0,              # the next tip to show        # the Rack's order: mine (your palettes first) or name
+    "tip_next": 0,              # the next tip to show
 }
 
 
@@ -60,6 +60,8 @@ def load_settings():
         for key, default in DEFAULTS.items():
             if key in saved and isinstance(saved[key], type(default)):
                 settings[key] = saved[key]
+        if "my_palettes" not in saved and isinstance(saved.get("favorites"), list):
+            settings["my_palettes"] = saved["favorites"]    # the favorites of version 0.1's first builds
     return settings
 
 

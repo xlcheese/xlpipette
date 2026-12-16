@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Pipette 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlpipette/issues\n"
-"POT-Creation-Date: 2026-12-16 15:40+0000\n"
+"POT-Creation-Date: 2026-12-16 15:54+0000\n"
 "PO-Revision-Date: 2026-12-15 19:24+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -70,8 +70,8 @@ msgstr "Fechar o menu"
 msgid "Preferences"
 msgstr "Preferências"
 
-#: usr/lib/xl-pipette/buffet.py:1293 usr/lib/xl-pipette/window.py:361
-#: usr/lib/xl-pipette/window.py:1108
+#: usr/lib/xl-pipette/buffet.py:1293 usr/lib/xl-pipette/window.py:378
+#: usr/lib/xl-pipette/window.py:1118
 msgid "_Close"
 msgstr "_Fechar"
 
@@ -365,13 +365,13 @@ msgstr "_Embaralhar"
 msgid "Vary the hues, lightness and chroma a little"
 msgstr "Variar um pouco os matizes, a luminosidade e o croma"
 
-#: usr/lib/xl-pipette/generate.py:117 usr/lib/xl-pipette/window.py:351
-#: usr/lib/xl-pipette/window.py:1017 usr/lib/xl-pipette/window.py:1041
-#: usr/lib/xl-pipette/window.py:1063
+#: usr/lib/xl-pipette/generate.py:117 usr/lib/xl-pipette/window.py:368
+#: usr/lib/xl-pipette/window.py:1027 usr/lib/xl-pipette/window.py:1051
+#: usr/lib/xl-pipette/window.py:1073
 msgid "_Cancel"
 msgstr "_Cancelar"
 
-#: usr/lib/xl-pipette/generate.py:118 usr/lib/xl-pipette/window.py:974
+#: usr/lib/xl-pipette/generate.py:118 usr/lib/xl-pipette/window.py:984
 msgid "C_reate"
 msgstr "C_riar"
 
@@ -410,7 +410,7 @@ msgstr "_Nome:"
 msgid "%(color)s %(harmony)s"
 msgstr "%(color)s (%(harmony)s)"
 
-#: usr/lib/xl-pipette/generate.py:216 usr/lib/xl-pipette/window.py:974
+#: usr/lib/xl-pipette/generate.py:216 usr/lib/xl-pipette/window.py:984
 msgid "My palette"
 msgstr "Minha paleta"
 
@@ -510,7 +510,7 @@ msgstr "%s médio"
 
 #. Translators: ISCC-NBS colors, used in the modifiers above ("dark %s") or on
 #. their own.
-#: usr/lib/xl-pipette/iscc_nbs.py:51
+#: usr/lib/xl-pipette/iscc_nbs.py:51 usr/lib/xl-pipette/search.py:57
 msgid "pink"
 msgstr "rosa"
 
@@ -522,7 +522,7 @@ msgstr "rosa amarelado"
 msgid "purplish pink"
 msgstr "rosa arroxeado"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:54
+#: usr/lib/xl-pipette/iscc_nbs.py:54 usr/lib/xl-pipette/search.py:56
 msgid "red"
 msgstr "vermelho"
 
@@ -534,7 +534,7 @@ msgstr "vermelho arroxeado"
 msgid "reddish orange"
 msgstr "laranja avermelhado"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:57
+#: usr/lib/xl-pipette/iscc_nbs.py:57 usr/lib/xl-pipette/search.py:56
 msgid "orange"
 msgstr "laranja"
 
@@ -542,7 +542,7 @@ msgstr "laranja"
 msgid "reddish brown"
 msgstr "marrom avermelhado"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:59
+#: usr/lib/xl-pipette/iscc_nbs.py:59 usr/lib/xl-pipette/search.py:58
 msgid "brown"
 msgstr "marrom"
 
@@ -554,7 +554,7 @@ msgstr "marrom amarelado"
 msgid "orange yellow"
 msgstr "amarelo alaranjado"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:62
+#: usr/lib/xl-pipette/iscc_nbs.py:62 usr/lib/xl-pipette/search.py:56
 msgid "yellow"
 msgstr "amarelo"
 
@@ -582,7 +582,7 @@ msgstr "verde-amarelo"
 msgid "yellowish green"
 msgstr "verde amarelado"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:69
+#: usr/lib/xl-pipette/iscc_nbs.py:69 usr/lib/xl-pipette/search.py:56
 msgid "green"
 msgstr "verde"
 
@@ -594,7 +594,7 @@ msgstr "verde azulado"
 msgid "greenish blue"
 msgstr "azul esverdeado"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:72
+#: usr/lib/xl-pipette/iscc_nbs.py:72 usr/lib/xl-pipette/search.py:57
 msgid "blue"
 msgstr "azul"
 
@@ -602,11 +602,11 @@ msgstr "azul"
 msgid "purplish blue"
 msgstr "azul arroxeado"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:74
+#: usr/lib/xl-pipette/iscc_nbs.py:74 usr/lib/xl-pipette/search.py:57
 msgid "violet"
 msgstr "violeta"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:75
+#: usr/lib/xl-pipette/iscc_nbs.py:75 usr/lib/xl-pipette/search.py:57
 msgid "purple"
 msgstr "roxo"
 
@@ -614,15 +614,15 @@ msgstr "roxo"
 msgid "reddish purple"
 msgstr "roxo avermelhado"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:77
+#: usr/lib/xl-pipette/iscc_nbs.py:77 usr/lib/xl-pipette/search.py:59
 msgid "white"
 msgstr "branco"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:78
+#: usr/lib/xl-pipette/iscc_nbs.py:78 usr/lib/xl-pipette/search.py:58
 msgid "gray"
 msgstr "cinza"
 
-#: usr/lib/xl-pipette/iscc_nbs.py:79
+#: usr/lib/xl-pipette/iscc_nbs.py:79 usr/lib/xl-pipette/search.py:58
 msgid "black"
 msgstr "preto"
 
@@ -1018,21 +1018,21 @@ msgstr "_Nova paleta…"
 msgid "_Generate a Palette…"
 msgstr "_Gerar uma paleta…"
 
-#: usr/lib/xl-pipette/menus.py:47 usr/lib/xl-pipette/window.py:988
+#: usr/lib/xl-pipette/menus.py:47 usr/lib/xl-pipette/window.py:998
 msgid "_Duplicate"
 msgstr "_Duplicar"
 
-#: usr/lib/xl-pipette/menus.py:48 usr/lib/xl-pipette/rack.py:584
+#: usr/lib/xl-pipette/menus.py:48 usr/lib/xl-pipette/rack.py:748
 msgid "_Rename…"
 msgstr "_Renomear…"
 
-#: usr/lib/xl-pipette/menus.py:49 usr/lib/xl-pipette/rack.py:591
+#: usr/lib/xl-pipette/menus.py:49 usr/lib/xl-pipette/rack.py:761
 msgid "De_lete"
 msgstr "_Excluir"
 
 #: usr/lib/xl-pipette/menus.py:50
-msgid "In the _Favorites"
-msgstr "Nos _favoritos"
+msgid "In _My Palettes"
+msgstr "Em Minhas _paletas"
 
 #: usr/lib/xl-pipette/menus.py:52
 msgid "_Import GIMP Palette…"
@@ -1042,23 +1042,23 @@ msgstr "_Importar paleta do GIMP…"
 msgid "_Export Palette…"
 msgstr "E_xportar paleta…"
 
-#: usr/lib/xl-pipette/menus.py:55 usr/lib/xl-pipette/rack.py:587
+#: usr/lib/xl-pipette/menus.py:55 usr/lib/xl-pipette/rack.py:757
 msgid "_Sort Colors"
 msgstr "_Ordenar cores"
 
-#: usr/lib/xl-pipette/menus.py:56 usr/lib/xl-pipette/rack.py:585
+#: usr/lib/xl-pipette/menus.py:56 usr/lib/xl-pipette/rack.py:755
 msgid "By _Hue"
 msgstr "Por _matiz"
 
-#: usr/lib/xl-pipette/menus.py:57 usr/lib/xl-pipette/rack.py:585
+#: usr/lib/xl-pipette/menus.py:57 usr/lib/xl-pipette/rack.py:755
 msgid "By _Lightness"
 msgstr "Por _luminosidade"
 
-#: usr/lib/xl-pipette/menus.py:58 usr/lib/xl-pipette/rack.py:585
+#: usr/lib/xl-pipette/menus.py:58 usr/lib/xl-pipette/rack.py:755
 msgid "By _Chroma"
 msgstr "Por _croma"
 
-#: usr/lib/xl-pipette/menus.py:59 usr/lib/xl-pipette/rack.py:586
+#: usr/lib/xl-pipette/menus.py:59 usr/lib/xl-pipette/rack.py:756
 msgid "_Reverse"
 msgstr "_Inverter"
 
@@ -1142,104 +1142,123 @@ msgstr "Isto não é uma paleta do GIMP: a primeira linha não é “GIMP Palett
 msgid "This GIMP palette has no colors in it."
 msgstr "Esta paleta do GIMP não tem cores."
 
-#: usr/lib/xl-pipette/rack.py:35
-msgid "Original order"
-msgstr "Ordem original"
-
-#: usr/lib/xl-pipette/rack.py:35
-msgid "By name"
-msgstr "Por nome"
-
-#: usr/lib/xl-pipette/rack.py:144
+#: usr/lib/xl-pipette/rack.py:156
 msgid "Empty: drop colors here"
 msgstr "Vazia: solte cores aqui"
 
-#: usr/lib/xl-pipette/rack.py:279 usr/lib/xl-pipette/window.py:299
-msgid "Built in: make a copy to change it"
-msgstr "Incluída: faça uma cópia para alterá-la"
-
-#: usr/lib/xl-pipette/rack.py:283
-msgid "A favorite: in the picker's palette list"
-msgstr "Um favorito: na lista de paletas do seletor"
-
-#: usr/lib/xl-pipette/rack.py:286
+#: usr/lib/xl-pipette/rack.py:304
 msgid "Shown"
 msgstr "Mostrada"
 
-#: usr/lib/xl-pipette/rack.py:286
+#: usr/lib/xl-pipette/rack.py:304
 msgid "The palette shown in the picker"
 msgstr "A paleta mostrada no seletor"
 
-#: usr/lib/xl-pipette/rack.py:312 usr/lib/xl-pipette/window.py:581
+#: usr/lib/xl-pipette/rack.py:333 usr/lib/xl-pipette/rack.py:656
+#: usr/lib/xl-pipette/switcher.py:107
+msgid "Yours"
+msgstr "Suas"
+
+#: usr/lib/xl-pipette/rack.py:335
+#, python-format
+msgid "%(colors)s · %(where)s"
+msgstr "%(colors)s · %(where)s"
+
+#: usr/lib/xl-pipette/rack.py:336 usr/lib/xl-pipette/window.py:616
 #, python-format
 msgid "%d color"
 msgid_plural "%d colors"
 msgstr[0] "%d cor"
 msgstr[1] "%d cores"
 
-#: usr/lib/xl-pipette/rack.py:313 usr/lib/xl-pipette/rack.py:314
+#: usr/lib/xl-pipette/rack.py:343
+#, python-format
+msgid "Remove %s from My Palettes"
+msgstr "Remover %s de Minhas paletas"
+
+#: usr/lib/xl-pipette/rack.py:343
+#, python-format
+msgid "Add %s to My Palettes"
+msgstr "Adicionar %s a Minhas paletas"
+
+#: usr/lib/xl-pipette/rack.py:350 usr/lib/xl-pipette/rack.py:351
 #, python-format
 msgid "More for %s"
 msgstr "Mais para %s"
 
-#: usr/lib/xl-pipette/rack.py:351
-#, python-format
-msgid "%d palette"
-msgid_plural "%d palettes"
-msgstr[0] "%d paleta"
-msgstr[1] "%d paletas"
+#: usr/lib/xl-pipette/rack.py:393
+msgid "Drag to change the order"
+msgstr "Arraste para mudar a ordem"
 
-#: usr/lib/xl-pipette/rack.py:359 usr/lib/xl-pipette/rack.py:371
+#: usr/lib/xl-pipette/rack.py:431 usr/lib/xl-pipette/rack.py:442
+#: usr/lib/xl-pipette/rack.py:446
 msgid "Palette Rack"
 msgstr "Prateleira de paletas"
 
-#: usr/lib/xl-pipette/rack.py:376
+#: usr/lib/xl-pipette/rack.py:451
 msgid "_New…"
 msgstr "_Nova…"
 
-#: usr/lib/xl-pipette/rack.py:377
+#: usr/lib/xl-pipette/rack.py:452
 msgid "A new, empty palette (Ctrl+N)"
 msgstr "Uma paleta nova e vazia (Ctrl+N)"
 
-#: usr/lib/xl-pipette/rack.py:380
+#: usr/lib/xl-pipette/rack.py:455
 msgid "_Generate…"
 msgstr "_Gerar…"
 
-#: usr/lib/xl-pipette/rack.py:381
+#: usr/lib/xl-pipette/rack.py:456
 msgid "A palette made from the picker's color by a color harmony (Ctrl+G)"
 msgstr ""
 "Uma paleta feita a partir da cor do seletor segundo uma harmonia de cores "
 "(Ctrl+G)"
 
-#: usr/lib/xl-pipette/rack.py:384
+#: usr/lib/xl-pipette/rack.py:459
 msgid "_Import…"
 msgstr "_Importar…"
 
-#: usr/lib/xl-pipette/rack.py:385
+#: usr/lib/xl-pipette/rack.py:460
 msgid "Import a GIMP palette (Ctrl+O)"
 msgstr "Importar uma paleta do GIMP (Ctrl+O)"
 
-#: usr/lib/xl-pipette/rack.py:388
-msgid "Search"
-msgstr "Pesquisar"
+#: usr/lib/xl-pipette/rack.py:468
+msgid ""
+"Your palettes, and the Extended Library palettes you starred: the picker's "
+"list. Drag a palette by its handle to change their order."
+msgstr ""
+"Suas paletas e as paletas da biblioteca estendida que você marcou com "
+"estrela: a lista do seletor. Arraste uma paleta pela alça para mudar a ordem."
 
-#: usr/lib/xl-pipette/rack.py:389
-msgid "Find a palette by its name, or by a color in it: #3465a4 (Ctrl+F)"
-msgstr "Encontre uma paleta pelo nome ou por uma cor dela: #3465a4 (Ctrl+F)"
+#: usr/lib/xl-pipette/rack.py:477 usr/lib/xl-pipette/rack.py:488
+#: usr/lib/xl-pipette/switcher.py:113 usr/lib/xl-pipette/switcher.py:122
+msgid "My Palettes"
+msgstr "Minhas paletas"
 
-#: usr/lib/xl-pipette/rack.py:391
-msgid "The order of the palettes"
-msgstr "A ordem das paletas"
+#: usr/lib/xl-pipette/rack.py:492
+msgid "A name or a color: retro, blue, pastel, warm, #e63946"
+msgstr "Um nome ou uma cor: retrô, azul, pastel, quente, #e63946"
 
-#: usr/lib/xl-pipette/rack.py:404
-msgid "Your Palettes"
-msgstr "Suas paletas"
+#: usr/lib/xl-pipette/rack.py:494
+msgid ""
+"Find a palette by its name, or by its colors: a word such as blue, pastel or "
+"warm, or a code such as #e63946 (Ctrl+F)"
+msgstr ""
+"Encontrar uma paleta pelo nome ou pelas cores: uma palavra como azul, pastel "
+"ou quente, ou um código como #e63946 (Ctrl+F)"
 
-#: usr/lib/xl-pipette/rack.py:408
+#: usr/lib/xl-pipette/rack.py:496
+msgid "Search the Extended Library by name or color"
+msgstr "Buscar na biblioteca estendida por nome ou cor"
+
+#: usr/lib/xl-pipette/rack.py:509 usr/lib/xl-pipette/rack.py:519
+msgid "Extended Library"
+msgstr "Biblioteca estendida"
+
+#: usr/lib/xl-pipette/rack.py:512 usr/lib/xl-pipette/switcher.py:70
 msgid "No palettes match."
 msgstr "Nenhuma paleta corresponde."
 
-#: usr/lib/xl-pipette/rack.py:417
+#: usr/lib/xl-pipette/rack.py:523
 msgid ""
 "Click a palette to show it in the picker. Hover a color to see its value; "
 "drag it to a new place in its palette, onto another, the Pantry or the "
@@ -1249,29 +1268,103 @@ msgstr ""
 "para ver seu valor; arraste-a para outro lugar da paleta, para outra paleta, "
 "a Despensa ou o seletor."
 
-#: usr/lib/xl-pipette/rack.py:577
+#: usr/lib/xl-pipette/rack.py:634
+#, python-format
+msgid "My Palettes · %d"
+msgstr "Minhas paletas · %d"
+
+#: usr/lib/xl-pipette/rack.py:676
+#, python-format
+msgid "%d palette matches. The colors that matched are wider and marked."
+msgid_plural "%d palettes match. The colors that matched are wider and marked."
+msgstr[0] ""
+"%d paleta corresponde. As cores que correspondem estão mais largas e "
+"marcadas."
+msgstr[1] ""
+"%d paletas correspondem. As cores que correspondem estão mais largas e "
+"marcadas."
+
+#: usr/lib/xl-pipette/rack.py:680
+msgid ""
+"Extra palettes that come with xl-Pipette. Star the ones you want in My "
+"Palettes. Search by name, or by color: a word such as blue, pastel or warm, "
+"or a code such as #e63946."
+msgstr ""
+"Paletas extras que vêm com o xl-Pipette. Marque com estrela as que você quer "
+"em Minhas paletas. Busque por nome ou por cor: uma palavra como azul, pastel "
+"ou quente, ou um código como #e63946."
+
+#: usr/lib/xl-pipette/rack.py:741
 msgid "_Show in the Picker"
 msgstr "_Mostrar no seletor"
 
-#: usr/lib/xl-pipette/rack.py:578
+#: usr/lib/xl-pipette/rack.py:742
 msgid "_Duplicate…"
 msgstr "_Duplicar…"
 
-#: usr/lib/xl-pipette/rack.py:581
-msgid "Remove from _Favorites"
-msgstr "Remover dos _favoritos"
+#: usr/lib/xl-pipette/rack.py:745
+msgid "Remove from _My Palettes"
+msgstr "Remover de Minhas _paletas"
 
-#: usr/lib/xl-pipette/rack.py:581
-msgid "Add to _Favorites"
-msgstr "Adicionar aos _favoritos"
+#: usr/lib/xl-pipette/rack.py:745
+msgid "Add to _My Palettes"
+msgstr "Adicionar a Minhas _paletas"
 
-#: usr/lib/xl-pipette/rack.py:587
+#: usr/lib/xl-pipette/rack.py:752
+msgid "Move _Up"
+msgstr "Mover para c_ima"
+
+#: usr/lib/xl-pipette/rack.py:753
+msgid "Move Do_wn"
+msgstr "Mover para _baixo"
+
+#: usr/lib/xl-pipette/rack.py:757
 msgid "Sort a _Copy"
 msgstr "Ordenar uma _cópia"
 
-#: usr/lib/xl-pipette/rack.py:589
+#: usr/lib/xl-pipette/rack.py:759
 msgid "_Export as a GIMP Palette…"
 msgstr "E_xportar como paleta do GIMP…"
+
+#: usr/lib/xl-pipette/search.py:56
+msgid "teal"
+msgstr "verde-azulado"
+
+#: usr/lib/xl-pipette/search.py:57
+msgid "cyan"
+msgstr "ciano"
+
+#: usr/lib/xl-pipette/search.py:58
+msgid "magenta"
+msgstr "magenta"
+
+#: usr/lib/xl-pipette/search.py:59
+msgid "pastel"
+msgstr "pastel"
+
+#: usr/lib/xl-pipette/search.py:59
+msgid "light"
+msgstr "clara"
+
+#: usr/lib/xl-pipette/search.py:59
+msgid "dark"
+msgstr "escura"
+
+#: usr/lib/xl-pipette/search.py:59
+msgid "warm"
+msgstr "quente"
+
+#: usr/lib/xl-pipette/search.py:60
+msgid "cool"
+msgstr "fria"
+
+#: usr/lib/xl-pipette/search.py:60
+msgid "vivid"
+msgstr "viva"
+
+#: usr/lib/xl-pipette/search.py:60
+msgid "muted"
+msgstr "suave"
 
 #: usr/lib/xl-pipette/sliders.py:68 usr/lib/xl-pipette/sliders.py:71
 msgid "Saturation"
@@ -1318,6 +1411,35 @@ msgstr "Fora do sRGB: mostrada como a cor mais próxima"
 #, python-format
 msgid "Current color, %s: drag it to keep it, or drop a color here"
 msgstr "Cor atual, %s: arraste-a para guardá-la ou solte uma cor aqui"
+
+#: usr/lib/xl-pipette/switcher.py:55
+msgid "A name or a color: blue, pastel, #e63946"
+msgstr "Um nome ou uma cor: azul, pastel, #e63946"
+
+#: usr/lib/xl-pipette/switcher.py:57
+msgid "Search palettes by name or color"
+msgstr "Buscar paletas por nome ou cor"
+
+#: usr/lib/xl-pipette/switcher.py:65
+msgid "Palettes"
+msgstr "Paletas"
+
+#: usr/lib/xl-pipette/switcher.py:75
+msgid "Browse the Extended Library…"
+msgstr "Explorar a biblioteca estendida…"
+
+#: usr/lib/xl-pipette/switcher.py:76
+msgid "Every palette that comes with xl-Pipette, in the Palette Rack"
+msgstr "Todas as paletas que vêm com o xl-Pipette, na prateleira de paletas"
+
+#: usr/lib/xl-pipette/switcher.py:114
+msgid "In the Extended Library"
+msgstr "Na biblioteca estendida"
+
+#: usr/lib/xl-pipette/switcher.py:119 usr/lib/xl-pipette/window.py:272
+#: usr/lib/xl-pipette/window.py:360
+msgid "Recent"
+msgstr "Recentes"
 
 #: usr/lib/xl-pipette/tips.py:23
 msgid "Drag and drop color swatches!"
@@ -1373,11 +1495,13 @@ msgstr "Tudo na prateleira"
 
 #: usr/lib/xl-pipette/tips.py:34
 msgid ""
-"The Palette Rack shows every palette at once. Press Ctrl+R, and make its "
-"window wider for more columns."
+"Press Ctrl+R for the Palette Rack. Star a palette in the Extended Library to "
+"keep it in My Palettes, the picker's list, and drag palettes by their "
+"handles to put them in your order."
 msgstr ""
-"A prateleira de paletas mostra todas as paletas de uma vez. Pressione Ctrl+R "
-"e alargue a janela para ter mais colunas."
+"Pressione Ctrl+R para a prateleira de paletas. Marque com uma estrela uma "
+"paleta da biblioteca estendida para mantê-la em Minhas paletas, a lista do "
+"seletor, e arraste as paletas pela alça para colocá-las na sua ordem."
 
 #: usr/lib/xl-pipette/tips.py:36
 msgid "Can you read it?"
@@ -1441,53 +1565,53 @@ msgstr "_Entendi"
 msgid "_Next Tip"
 msgstr "_Próxima dica"
 
-#: usr/lib/xl-pipette/window.py:55
+#: usr/lib/xl-pipette/window.py:60
 msgid "Triangle: a hue ring and a saturation/value triangle"
 msgstr "Triângulo: um anel de matiz e um triângulo de saturação/valor"
 
-#: usr/lib/xl-pipette/window.py:56
+#: usr/lib/xl-pipette/window.py:61
 msgid "Square: a hue bar and a saturation/value square"
 msgstr "Quadrado: uma barra de matiz e um quadrado de saturação/valor"
 
-#: usr/lib/xl-pipette/window.py:57
+#: usr/lib/xl-pipette/window.py:62
 msgid "Spectrum: a brightness bar and a hue/saturation square"
 msgstr "Espectro: uma barra de brilho e um quadrado de matiz/saturação"
 
-#: usr/lib/xl-pipette/window.py:58
+#: usr/lib/xl-pipette/window.py:63
 msgid "OKLCH: a lightness bar and a hue/chroma square, for even steps of color"
 msgstr ""
 "OKLCH: uma barra de luminosidade e um quadrado de matiz/croma, para passos "
 "de cor uniformes"
 
-#: usr/lib/xl-pipette/window.py:59
+#: usr/lib/xl-pipette/window.py:64
 msgid "Hex"
 msgstr "Hex"
 
-#: usr/lib/xl-pipette/window.py:167
+#: usr/lib/xl-pipette/window.py:175
 msgid "Recent colors"
 msgstr "Cores recentes"
 
-#: usr/lib/xl-pipette/window.py:218
+#: usr/lib/xl-pipette/window.py:226
 msgid "Pick a color from the screen (Ctrl+D)"
 msgstr "Capturar uma cor da tela (Ctrl+D)"
 
-#: usr/lib/xl-pipette/window.py:228
+#: usr/lib/xl-pipette/window.py:236
 msgid "Type or paste a color: #3465A4, rgb(…), hsl(…), oklch(…) or a name"
 msgstr "Digite ou cole uma cor: #3465A4, rgb(…), hsl(…), oklch(…) ou um nome"
 
-#: usr/lib/xl-pipette/window.py:229
+#: usr/lib/xl-pipette/window.py:237
 msgid "Color value"
 msgstr "Valor da cor"
 
-#: usr/lib/xl-pipette/window.py:237 usr/lib/xl-pipette/window.py:365
+#: usr/lib/xl-pipette/window.py:245 usr/lib/xl-pipette/window.py:382
 msgid "Copy the value (Ctrl+C)"
 msgstr "Copiar o valor (Ctrl+C)"
 
-#: usr/lib/xl-pipette/window.py:240
+#: usr/lib/xl-pipette/window.py:248
 msgid "How the value is written (Alt+1 to Alt+4)"
 msgstr "Como o valor é escrito (Alt+1 a Alt+4)"
 
-#: usr/lib/xl-pipette/window.py:253
+#: usr/lib/xl-pipette/window.py:261
 msgid ""
 "The color's name, or the nearest one: CSS, Tango and X11 names. CSS and X11 "
 "names can be typed into the value box."
@@ -1495,7 +1619,7 @@ msgstr ""
 "O nome da cor, ou o mais próximo: nomes CSS, Tango e X11. Nomes CSS e X11 "
 "podem ser digitados na caixa do valor."
 
-#: usr/lib/xl-pipette/window.py:259
+#: usr/lib/xl-pipette/window.py:267
 msgid ""
 "The color in plain words, from the ISCC–NBS System of Color Designation: 267 "
 "names made of a few simple words"
@@ -1503,347 +1627,348 @@ msgstr ""
 "A cor em palavras simples, pelo Sistema ISCC–NBS de Designação de Cores: 267 "
 "nomes feitos de poucas palavras simples"
 
-#: usr/lib/xl-pipette/window.py:264 usr/lib/xl-pipette/window.py:342
-msgid "Recent"
-msgstr "Recentes"
-
-#: usr/lib/xl-pipette/window.py:285
+#: usr/lib/xl-pipette/window.py:293
 #, python-format
 msgid "Show the %s sliders"
 msgstr "Mostrar os controles %s"
 
-#: usr/lib/xl-pipette/window.py:297 usr/lib/xl-pipette/window.py:321
+#: usr/lib/xl-pipette/window.py:305 usr/lib/xl-pipette/window.py:339
 msgid "Palette"
 msgstr "Paleta"
 
-#: usr/lib/xl-pipette/window.py:308
-msgid "The palette shown"
-msgstr "A paleta mostrada"
+#: usr/lib/xl-pipette/window.py:307
+msgid "Built in: make a copy to change it"
+msgstr "Incluída: faça uma cópia para alterá-la"
 
-#: usr/lib/xl-pipette/window.py:315
+#: usr/lib/xl-pipette/window.py:320
+msgid "The palette shown: click to choose another"
+msgstr "A paleta mostrada: clique para escolher outra"
+
+#: usr/lib/xl-pipette/window.py:333
 msgid "Palette Rack: see all your palettes (Ctrl+R)"
 msgstr "Prateleira de paletas: ver todas as suas paletas (Ctrl+R)"
 
-#: usr/lib/xl-pipette/window.py:333 usr/lib/xl-pipette/window.py:336
+#: usr/lib/xl-pipette/window.py:351 usr/lib/xl-pipette/window.py:354
 msgid "Pantry"
 msgstr "Despensa"
 
-#: usr/lib/xl-pipette/window.py:334
+#: usr/lib/xl-pipette/window.py:352
 msgid "Pantry: colors you keep for later"
 msgstr "Despensa: cores que você guarda para depois"
 
-#: usr/lib/xl-pipette/window.py:353
+#: usr/lib/xl-pipette/window.py:370
 msgid "_Select"
 msgstr "_Selecionar"
 
-#: usr/lib/xl-pipette/window.py:363
+#: usr/lib/xl-pipette/window.py:380
 msgid "C_opy"
 msgstr "C_opiar"
 
-#: usr/lib/xl-pipette/window.py:420
+#: usr/lib/xl-pipette/window.py:437
 #, python-format
 msgid "close to %s"
 msgstr "perto de %s"
 
-#: usr/lib/xl-pipette/window.py:555
-msgid "New palette…"
-msgstr "Nova paleta…"
+#: usr/lib/xl-pipette/window.py:606
+msgid "Yours: always in My Palettes"
+msgstr "Sua: sempre em Minhas paletas"
 
-#: usr/lib/xl-pipette/window.py:556
-msgid "Generate a palette…"
-msgstr "Gerar uma paleta…"
+#: usr/lib/xl-pipette/window.py:608
+msgid "Remove from My Palettes"
+msgstr "Remover de Minhas paletas"
 
-#: usr/lib/xl-pipette/window.py:557
-msgid "Import a GIMP palette…"
-msgstr "Importar uma paleta do GIMP…"
+#: usr/lib/xl-pipette/window.py:608
+msgid "Add to My Palettes"
+msgstr "Adicionar a Minhas paletas"
 
-#: usr/lib/xl-pipette/window.py:558
-msgid "More palettes…"
-msgstr "Mais paletas…"
+#: usr/lib/xl-pipette/window.py:628
+#, python-format
+msgid "Palette: %s"
+msgstr "Paleta: %s"
 
-#: usr/lib/xl-pipette/window.py:677
+#: usr/lib/xl-pipette/window.py:687
 #, python-format
 msgid "Undo: %s (Ctrl+Z)"
 msgstr "Desfazer: %s (Ctrl+Z)"
 
-#: usr/lib/xl-pipette/window.py:678
+#: usr/lib/xl-pipette/window.py:688
 msgid "Undo (Ctrl+Z)"
 msgstr "Desfazer (Ctrl+Z)"
 
-#: usr/lib/xl-pipette/window.py:679
+#: usr/lib/xl-pipette/window.py:689
 #, python-format
 msgid "Redo: %s (Ctrl+Shift+Z)"
 msgstr "Refazer: %s (Ctrl+Shift+Z)"
 
-#: usr/lib/xl-pipette/window.py:680
+#: usr/lib/xl-pipette/window.py:690
 msgid "Redo (Ctrl+Shift+Z)"
 msgstr "Refazer (Ctrl+Shift+Z)"
 
-#: usr/lib/xl-pipette/window.py:686 usr/lib/xl-pipette/window.py:698
-#: usr/lib/xl-pipette/window.py:714 usr/lib/xl-pipette/window.py:717
-#: usr/lib/xl-pipette/window.py:792 usr/lib/xl-pipette/window.py:824
-#: usr/lib/xl-pipette/window.py:850
+#: usr/lib/xl-pipette/window.py:696 usr/lib/xl-pipette/window.py:708
+#: usr/lib/xl-pipette/window.py:724 usr/lib/xl-pipette/window.py:727
+#: usr/lib/xl-pipette/window.py:802 usr/lib/xl-pipette/window.py:834
+#: usr/lib/xl-pipette/window.py:860
 msgid "Keep a color"
 msgstr "Guardar uma cor"
 
-#: usr/lib/xl-pipette/window.py:698 usr/lib/xl-pipette/window.py:791
+#: usr/lib/xl-pipette/window.py:708 usr/lib/xl-pipette/window.py:801
 msgid "Replace a color"
 msgstr "Substituir uma cor"
 
-#: usr/lib/xl-pipette/window.py:703 usr/lib/xl-pipette/window.py:705
-#: usr/lib/xl-pipette/window.py:724 usr/lib/xl-pipette/window.py:839
+#: usr/lib/xl-pipette/window.py:713 usr/lib/xl-pipette/window.py:715
+#: usr/lib/xl-pipette/window.py:734 usr/lib/xl-pipette/window.py:849
 msgid "Move a color"
 msgstr "Mover uma cor"
 
-#: usr/lib/xl-pipette/window.py:732
+#: usr/lib/xl-pipette/window.py:742
 msgid "Sort by hue"
 msgstr "Ordenar por matiz"
 
-#: usr/lib/xl-pipette/window.py:732
+#: usr/lib/xl-pipette/window.py:742
 msgid "Sort by lightness"
 msgstr "Ordenar por luminosidade"
 
-#: usr/lib/xl-pipette/window.py:732
+#: usr/lib/xl-pipette/window.py:742
 msgid "Sort by chroma"
 msgstr "Ordenar por croma"
 
-#: usr/lib/xl-pipette/window.py:733
+#: usr/lib/xl-pipette/window.py:743
 msgid "Reverse the order"
 msgstr "Inverter a ordem"
 
-#: usr/lib/xl-pipette/window.py:739
+#: usr/lib/xl-pipette/window.py:749
 #, python-format
 msgid "%s (sorted)"
 msgstr "%s (ordenada)"
 
-#: usr/lib/xl-pipette/window.py:745
+#: usr/lib/xl-pipette/window.py:755
 msgid "Remove a slot"
 msgstr "Remover um espaço"
 
-#: usr/lib/xl-pipette/window.py:782 usr/lib/xl-pipette/window.py:802
-#: usr/lib/xl-pipette/window.py:813
+#: usr/lib/xl-pipette/window.py:792 usr/lib/xl-pipette/window.py:812
+#: usr/lib/xl-pipette/window.py:823
 msgid "_Use This Color"
 msgstr "_Usar esta cor"
 
-#: usr/lib/xl-pipette/window.py:783 usr/lib/xl-pipette/window.py:803
-#: usr/lib/xl-pipette/window.py:814
+#: usr/lib/xl-pipette/window.py:793 usr/lib/xl-pipette/window.py:813
+#: usr/lib/xl-pipette/window.py:824
 msgid "_Copy Its Value"
 msgstr "_Copiar o valor dela"
 
-#: usr/lib/xl-pipette/window.py:784 usr/lib/xl-pipette/window.py:804
+#: usr/lib/xl-pipette/window.py:794 usr/lib/xl-pipette/window.py:814
 msgid "_Keep in the Pantry"
 msgstr "_Guardar na despensa"
 
-#: usr/lib/xl-pipette/window.py:786
+#: usr/lib/xl-pipette/window.py:796
 msgid "_Make an Editable Copy"
 msgstr "Fazer uma cópia _editável"
 
-#: usr/lib/xl-pipette/window.py:790 usr/lib/xl-pipette/window.py:810
+#: usr/lib/xl-pipette/window.py:800 usr/lib/xl-pipette/window.py:820
 msgid "_Replace with Current Color"
 msgstr "_Substituir pela cor atual"
 
-#: usr/lib/xl-pipette/window.py:790 usr/lib/xl-pipette/window.py:810
+#: usr/lib/xl-pipette/window.py:800 usr/lib/xl-pipette/window.py:820
 msgid "_Keep the Current Color Here"
 msgstr "_Guardar aqui a cor atual"
 
-#: usr/lib/xl-pipette/window.py:794 usr/lib/xl-pipette/window.py:817
+#: usr/lib/xl-pipette/window.py:804 usr/lib/xl-pipette/window.py:827
 msgid "C_lear"
 msgstr "_Limpar"
 
-#: usr/lib/xl-pipette/window.py:794 usr/lib/xl-pipette/window.py:824
+#: usr/lib/xl-pipette/window.py:804 usr/lib/xl-pipette/window.py:834
 msgid "Clear a color"
 msgstr "Limpar uma cor"
 
-#: usr/lib/xl-pipette/window.py:795
+#: usr/lib/xl-pipette/window.py:805
 msgid "_Remove Slot"
 msgstr "_Remover espaço"
 
-#: usr/lib/xl-pipette/window.py:806
+#: usr/lib/xl-pipette/window.py:816
 msgid "_Forget"
 msgstr "_Esquecer"
 
-#: usr/lib/xl-pipette/window.py:879
+#: usr/lib/xl-pipette/window.py:889
 msgid "Clear the Pantry"
 msgstr "Esvaziar a despensa"
 
-#: usr/lib/xl-pipette/window.py:974
+#: usr/lib/xl-pipette/window.py:984
 msgid "New Palette"
 msgstr "Nova paleta"
 
-#: usr/lib/xl-pipette/window.py:974
+#: usr/lib/xl-pipette/window.py:984
 msgid "Name of the new palette:"
 msgstr "Nome da nova paleta:"
 
-#: usr/lib/xl-pipette/window.py:976
+#: usr/lib/xl-pipette/window.py:986
 msgid "New palette"
 msgstr "Nova paleta"
 
-#: usr/lib/xl-pipette/window.py:984
+#: usr/lib/xl-pipette/window.py:994
 msgid "Generate a palette"
 msgstr "Gerar uma paleta"
 
-#: usr/lib/xl-pipette/window.py:987
+#: usr/lib/xl-pipette/window.py:997
 msgid "Duplicate Palette"
 msgstr "Duplicar a paleta"
 
-#: usr/lib/xl-pipette/window.py:987
+#: usr/lib/xl-pipette/window.py:997
 msgid "Name of the copy:"
 msgstr "Nome da cópia:"
 
-#: usr/lib/xl-pipette/window.py:988
+#: usr/lib/xl-pipette/window.py:998
 #, python-format
 msgid "%s (copy)"
 msgstr "%s (cópia)"
 
-#: usr/lib/xl-pipette/window.py:990
+#: usr/lib/xl-pipette/window.py:1000
 msgid "Duplicate a palette"
 msgstr "Duplicar uma paleta"
 
-#: usr/lib/xl-pipette/window.py:996
+#: usr/lib/xl-pipette/window.py:1006
 msgid "Rename Palette"
 msgstr "Renomear a paleta"
 
-#: usr/lib/xl-pipette/window.py:996
+#: usr/lib/xl-pipette/window.py:1006
 msgid "New name:"
 msgstr "Novo nome:"
 
-#: usr/lib/xl-pipette/window.py:996
+#: usr/lib/xl-pipette/window.py:1006
 msgid "_Rename"
 msgstr "_Renomear"
 
-#: usr/lib/xl-pipette/window.py:998
+#: usr/lib/xl-pipette/window.py:1008
 msgid "Rename a palette"
 msgstr "Renomear uma paleta"
 
-#: usr/lib/xl-pipette/window.py:1012
+#: usr/lib/xl-pipette/window.py:1022
 msgid "Delete a palette"
 msgstr "Excluir uma paleta"
 
-#: usr/lib/xl-pipette/window.py:1034
+#: usr/lib/xl-pipette/window.py:1044
 msgid "GIMP palettes"
 msgstr "Paletas do GIMP"
 
-#: usr/lib/xl-pipette/window.py:1040
+#: usr/lib/xl-pipette/window.py:1050
 msgid "Import a GIMP Palette"
 msgstr "Importar uma paleta do GIMP"
 
-#: usr/lib/xl-pipette/window.py:1041
+#: usr/lib/xl-pipette/window.py:1051
 msgid "_Import"
 msgstr "_Importar"
 
-#: usr/lib/xl-pipette/window.py:1055
+#: usr/lib/xl-pipette/window.py:1065
 msgid "Couldn't import the palette"
 msgstr "Não foi possível importar a paleta"
 
-#: usr/lib/xl-pipette/window.py:1057
+#: usr/lib/xl-pipette/window.py:1067
 msgid "Import a palette"
 msgstr "Importar uma paleta"
 
-#: usr/lib/xl-pipette/window.py:1062
+#: usr/lib/xl-pipette/window.py:1072
 msgid "Export the Palette"
 msgstr "Exportar a paleta"
 
-#: usr/lib/xl-pipette/window.py:1063
+#: usr/lib/xl-pipette/window.py:1073
 msgid "_Export"
 msgstr "_Exportar"
 
-#: usr/lib/xl-pipette/window.py:1078
+#: usr/lib/xl-pipette/window.py:1088
 msgid "Couldn't export the palette"
 msgstr "Não foi possível exportar a paleta"
 
-#: usr/lib/xl-pipette/window.py:1091
+#: usr/lib/xl-pipette/window.py:1101
 msgid "Copy the value"
 msgstr "Copiar o valor"
 
-#: usr/lib/xl-pipette/window.py:1091
+#: usr/lib/xl-pipette/window.py:1101
 msgid "Paste a color"
 msgstr "Colar uma cor"
 
-#: usr/lib/xl-pipette/window.py:1092
+#: usr/lib/xl-pipette/window.py:1102
 msgid "Pick a color from the screen"
 msgstr "Capturar uma cor da tela"
 
-#: usr/lib/xl-pipette/window.py:1093
+#: usr/lib/xl-pipette/window.py:1103
 msgid "Write the value as Hex, RGB, HSL or OKLCH"
 msgstr "Escrever o valor como Hex, RGB, HSL ou OKLCH"
 
-#: usr/lib/xl-pipette/window.py:1094
+#: usr/lib/xl-pipette/window.py:1104
 msgid "Triangle, Square, Spectrum or OKLCH area"
 msgstr "Área de triângulo, quadrado, espectro ou OKLCH"
 
-#: usr/lib/xl-pipette/window.py:1095
+#: usr/lib/xl-pipette/window.py:1105
 msgid "Move the marker in the color area"
 msgstr "Mover o marcador na área de cor"
 
-#: usr/lib/xl-pipette/window.py:1095
+#: usr/lib/xl-pipette/window.py:1105
 msgid "Arrow keys"
 msgstr "Setas"
 
-#: usr/lib/xl-pipette/window.py:1096
+#: usr/lib/xl-pipette/window.py:1106
 msgid "Move it ten times as far"
 msgstr "Movê-lo dez vezes mais"
 
-#: usr/lib/xl-pipette/window.py:1096
+#: usr/lib/xl-pipette/window.py:1106
 msgid "Shift+Arrow keys"
 msgstr "Shift+setas"
 
-#: usr/lib/xl-pipette/window.py:1097
+#: usr/lib/xl-pipette/window.py:1107
 msgid "Change a slider"
 msgstr "Alterar um controle"
 
-#: usr/lib/xl-pipette/window.py:1097
+#: usr/lib/xl-pipette/window.py:1107
 msgid "Arrow keys, or scroll"
 msgstr "Setas, ou rolar"
 
-#: usr/lib/xl-pipette/window.py:1098
+#: usr/lib/xl-pipette/window.py:1108
 msgid "Use a swatch"
 msgstr "Usar uma amostra"
 
-#: usr/lib/xl-pipette/window.py:1098
+#: usr/lib/xl-pipette/window.py:1108
 msgid "Enter or Space"
 msgstr "Enter ou Espaço"
 
-#: usr/lib/xl-pipette/window.py:1099
+#: usr/lib/xl-pipette/window.py:1109
 msgid "A swatch's menu"
 msgstr "O menu de uma amostra"
 
-#: usr/lib/xl-pipette/window.py:1099
+#: usr/lib/xl-pipette/window.py:1109
 msgid "Menu key or Shift+F10"
 msgstr "Tecla Menu ou Shift+F10"
 
-#: usr/lib/xl-pipette/window.py:1100
+#: usr/lib/xl-pipette/window.py:1110
 msgid "Copy a dragged color instead of moving it"
 msgstr "Copiar uma cor arrastada em vez de movê-la"
 
-#: usr/lib/xl-pipette/window.py:1100
+#: usr/lib/xl-pipette/window.py:1110
 msgid "Ctrl while dropping"
 msgstr "Ctrl ao soltar"
 
-#: usr/lib/xl-pipette/window.py:1101
+#: usr/lib/xl-pipette/window.py:1111
 msgid "Undo or redo a change to the palettes"
 msgstr "Desfazer ou refazer uma alteração nas paletas"
 
-#: usr/lib/xl-pipette/window.py:1102
+#: usr/lib/xl-pipette/window.py:1112
 msgid "Generate a palette from the color"
 msgstr "Gerar uma paleta a partir da cor"
 
-#: usr/lib/xl-pipette/window.py:1103
+#: usr/lib/xl-pipette/window.py:1113
 msgid "Open or close the Palette Rack"
 msgstr "Abrir ou fechar a prateleira de paletas"
 
-#: usr/lib/xl-pipette/window.py:1104
-msgid "Find a palette in the Rack"
-msgstr "Encontrar uma paleta na prateleira"
+#: usr/lib/xl-pipette/window.py:1114
+msgid "Search the Extended Library, in the Rack"
+msgstr "Buscar na biblioteca estendida, na prateleira"
 
-#: usr/lib/xl-pipette/window.py:1105
+#: usr/lib/xl-pipette/window.py:1115
 msgid "Open the menu"
 msgstr "Abrir o menu"
 
-#: usr/lib/xl-pipette/window.py:1107
+#: usr/lib/xl-pipette/window.py:1117
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos de teclado"
 
-#: usr/lib/xl-pipette/window.py:1122
+#: usr/lib/xl-pipette/window.py:1132
 msgid ""
 "OKLCH describes a color the way people see it, with three numbers:\n"
 "\n"
@@ -1881,20 +2006,20 @@ msgstr ""
 "amostra avisa. Telas de gama ampla (Display P3) e o oklch() do CSS podem "
 "usar o croma pedido."
 
-#: usr/lib/xl-pipette/window.py:1135
+#: usr/lib/xl-pipette/window.py:1145
 msgid "What Is OKLCH?"
 msgstr "O que é OKLCH?"
 
-#: usr/lib/xl-pipette/window.py:1146
+#: usr/lib/xl-pipette/window.py:1156
 #: data/io.github.xlcheese.XlPipette.desktop.in:6
 msgid "Pick colors from anywhere on the screen, and keep them in palettes"
 msgstr "Capture cores de qualquer lugar da tela e guarde-as em paletas"
 
-#: usr/lib/xl-pipette/window.py:1149
+#: usr/lib/xl-pipette/window.py:1159
 msgid "translator-credits"
 msgstr ""
 
-#: usr/lib/xl-pipette/window.py:1152
+#: usr/lib/xl-pipette/window.py:1162
 msgid "Thanks"
 msgstr "Agradecimentos"
 

@@ -31,8 +31,8 @@ TIPS = [
     (lambda w: w.swatch, N_("Changed your mind?"),
      N_("The right half of the big swatch is the color you had before. Click it to go back.")),
     (lambda w: w.rack_button, N_("Rack ’em up"),
-     N_("The Palette Rack shows every palette at once. Press Ctrl+R, and make its window wider for more "
-        "columns.")),
+     N_("Press Ctrl+R for the Palette Rack. Star a palette in the Extended Library to keep it in My "
+        "Palettes, the picker's list, and drag palettes by their handles to put them in your order.")),
     (lambda w: w.contrast, N_("Can you read it?"),
      N_("Contrast shows your color as text on a background, and checks it the way the WCAG guidelines "
         "do. Green marks mean easy reading.")),
