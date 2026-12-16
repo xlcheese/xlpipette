@@ -67,7 +67,10 @@ class SwatchGrid(Gtk.DrawingArea):
     (moved_from is None), or from a slot of this grid (moved_from is that slot's index).
 
     fit_rows: the grid keeps the size of that many rows of cells, and when more colors than that are
-    shown, the cells get smaller and the rows longer, so that all of them fit (down to MIN_CELL)."""
+    shown, the cells get smaller and the rows longer, so that all of them fit (down to MIN_CELL).
+
+    rows (set_colors): a palette laid out in rows of its own, such as one tone ramp per hue: the length
+    of each. Each row starts on a line of its own, and the cells are sized so that the longest fits."""
 
     MIN_CELL = 6
 
@@ -79,6 +82,8 @@ class SwatchGrid(Gtk.DrawingArea):
         self.layout = (columns, cell, cell, gap)   # as laid out: columns, cell width and height, gap
         self.on_use, self.on_empty, self.on_menu, self.on_drop = on_use, on_empty, on_menu, on_drop
         self.colors = []
+        self.rows = None        # the length of each row, when the colors come in rows
+        self.places = None      # then each shown cell's (row, column)
         self.editable = False
         self.blanks = blanks    # empty slots shown, without a "+", where they can't be filled (Recent)
         self.current = None     # the window's color: a ring marks the cells that have it
@@ -132,10 +137,13 @@ class SwatchGrid(Gtk.DrawingArea):
         self.on_drop(index, dnd.hex_of(parsed), self.moved_from(source))
         return True
 
-    def set_colors(self, colors_, editable=None):
+    def set_colors(self, colors_, editable=None, rows=None):
         self.colors = list(colors_)
         if editable is not None:
             self.editable = editable
+        self.rows = rows if rows and sum(rows) == len(self.shown()) else None
+        self.places = [(row, column) for row, length in enumerate(self.rows) for column in range(length)] \
+            if self.rows else None
         self.focus_index = min(self.focus_index, max(0, len(self.shown()) - 1))
         self.resize()
         self.queue_draw()
@@ -151,9 +159,13 @@ class SwatchGrid(Gtk.DrawingArea):
 
     def resize(self):
         count = max(len(self.shown()), 1)
-        self.layout = self.fit(count)
+        if self.rows:
+            self.layout = self.fit_grid(max(self.rows), len(self.rows))
+            rows = len(self.rows)
+        else:
+            self.layout = self.fit(count)
+            rows = -(-count // self.layout[0])
         columns, width, height, gap = self.layout
-        rows = -(-count // columns)
         self.set_size_request(round(columns * width + (columns - 1) * gap) + 2,
                               round(rows * height + (rows - 1) * gap) + 2)
 
@@ -175,9 +187,34 @@ class SwatchGrid(Gtk.DrawingArea):
         columns = (box_w + gap) // (self.MIN_CELL + gap)
         return columns, (box_w - (columns - 1) * gap) / columns, self.MIN_CELL, gap   # too many: it scrolls
 
+    def fit_grid(self, columns, rows):
+        """(columns, cell width, cell height, gap) for rows of their own: as they are if they fit in the
+        box, else stretched or squeezed to fill its width and fit its height."""
+        if not self.fit_rows or (columns <= self.columns and rows <= self.fit_rows):
+            return columns, self.cell, self.cell, self.gap
+        box_w = self.columns * self.cell + (self.columns - 1) * self.gap
+        box_h = self.fit_rows * self.cell + (self.fit_rows - 1) * self.gap
+        gap = max(1, round(self.gap / 2))
+        width = (box_w - (columns - 1) * gap) / columns
+        height = min(self.cell, max(self.MIN_CELL, (box_h - (rows - 1) * gap) / rows))
+        return columns, width, height, gap
+
+    def place(self, position):
+        """(row, column) of the position-th cell shown."""
+        return self.places[position] if self.places else divmod(position, self.layout[0])
+
+    def position_at(self, row, column):
+        """The cell at (row, column), or the last one in that row if it's shorter; None off the grid."""
+        if self.places:
+            if not 0 <= row < len(self.rows):
+                return None
+            return sum(self.rows[:row]) + min(column, self.rows[row] - 1)
+        position = row * self.layout[0] + column
+        return position if row >= 0 and position < len(self.shown()) else None
+
     def cell_rect(self, position):
         columns, width, height, gap = self.layout
-        row, col = divmod(position, columns)
+        row, col = self.place(position)
         if width == int(width) and height == int(height):
             return (1 + col * (width + gap), 1 + row * (height + gap), width, height)
         x, y = round(1 + col * (width + gap)), round(1 + row * (height + gap))
@@ -334,11 +371,13 @@ class SwatchGrid(Gtk.DrawingArea):
         if not shown:
             return False
         position = shown.index(self.focus_index) if self.focus_index in shown else 0
-        columns = self.layout[0]
-        moves = {Gdk.KEY_Left: -1, Gdk.KEY_Right: 1, Gdk.KEY_Up: -columns, Gdk.KEY_Down: columns}
-        if event.keyval in moves:
-            target = position + moves[event.keyval]
-            if not 0 <= target < len(shown):
+        if event.keyval in (Gdk.KEY_Left, Gdk.KEY_Right, Gdk.KEY_Up, Gdk.KEY_Down):
+            row, column = self.place(position)
+            if event.keyval in (Gdk.KEY_Left, Gdk.KEY_Right):
+                target = position + (1 if event.keyval == Gdk.KEY_Right else -1)
+            else:
+                target = self.position_at(row + (1 if event.keyval == Gdk.KEY_Down else -1), column)
+            if target is None or not 0 <= target < len(shown):
                 return False    # off the edge: the focus moves on to the next widget
             self.focus_index = shown[target]
             self.queue_draw()

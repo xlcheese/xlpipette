@@ -32,6 +32,17 @@ class BuiltIn(unittest.TestCase):
         self.assertEqual(len(palettes.BUILT_IN["materialize-css"][1]), 256)
         self.assertEqual(palettes.COLLECTION_OF["nes"], "Retro & Web")
 
+    def test_material_comes_in_rows(self):
+        self.assertEqual([palettes.COLLECTION_OF[k] for k in ("gruvbox", "material", "material-static",
+                                                               "material-baseline")], ["Basics"] * 4)
+        self.assertEqual(palettes.ROWS["material-static"], [2] + [11] * 11)     # black and white, then 11 hues
+        self.assertEqual(palettes.ROWS["material-baseline"], [2, 12, 12, 12, 12, 11, 11, 12])
+        for key, rows in palettes.ROWS.items():
+            self.assertEqual(sum(rows), len(palettes.BUILT_IN[key][1]), key)
+        static = palettes.BUILT_IN["material-static"][1]
+        self.assertEqual(static.count("#000000") + static.count("#ffffff"), 2)
+        self.assertIsNone(palettes.Store(os.path.join(tempfile.mkdtemp(), "p.json")).get("tango").rows)
+
 
 class Store(unittest.TestCase):
 

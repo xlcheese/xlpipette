@@ -29,10 +29,10 @@ Comment: The built-in palettes. The Kitchen palettes are xl-Pipette's own (GPL-3
  colorblind-friendly colors are from github.com/Robert-96/gimp-color-palettes (Expat).
  The Okabe-Ito colors are from "Color Universal Design" by Masataka Okabe and Kei Ito
  (2002); a list of eight colors is not copyrightable.
- The Gruvbox colors are from github.com/morhetz/gruvbox (Expat). The Material Design
- palettes (the Baseline and Static tonal palettes, and Material, 36 of their tones) are
- from Google's material-components/material-web, tokens/versions/latest/sass/
- _md-ref-palette.scss (Apache-2.0).
+ The Gruvbox colors are from github.com/morhetz/gruvbox (Expat). Material Static and
+ Material Baseline (Google's Material Design tonal palettes) and Material (36 of their
+ tones) are from Google's material-components/material-web,
+ tokens/versions/latest/sass/_md-ref-palette.scss (Apache-2.0).
 
 Files: usr/lib/xl-pipette/iscc_nbs.py
 Copyright: 2003 Voluntocracy

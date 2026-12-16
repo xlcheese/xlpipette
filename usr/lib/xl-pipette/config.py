@@ -28,7 +28,7 @@ APP_COPYRIGHT = "Copyright © 2026 Wesley Hayslip"
 APP_CREDIT = _("Developed with the help of Claude, an AI assistant by Anthropic")
 
 RECENT_COUNT = 6        # colors in the Recent row
-PANTRY_COUNT = 18       # slots in the Pantry
+PANTRY_COUNT = 12       # slots in the Pantry: one row
 
 DEFAULTS = {
     "view": "square",           # the color area: triangle, square, spectrum or oklch

@@ -96,6 +96,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
+import eyedropper
 import names
 import swatches
 from i18n import _
@@ -133,6 +134,10 @@ class GenerateDialog(Gtk.Dialog):
         self.base_entry.connect("changed", lambda _e: self.read_base())
         label.set_mnemonic_widget(self.base_entry)
         start.pack_start(self.base_entry, False, False, 0)
+        self.pick_button = Gtk.Button(tooltip_text=_("Pick the color to start from, from the screen"))
+        self.pick_button.set_image(Gtk.Image.new_from_icon_name("xl-pipette-pick-symbolic", Gtk.IconSize.BUTTON))
+        self.pick_button.connect("clicked", lambda _b: self.pick())
+        start.pack_start(self.pick_button, False, False, 0)
         self.base_name = Gtk.Label(xalign=0)
         self.base_name.get_style_context().add_class("dim-label")
         start.pack_start(self.base_name, False, False, 0)
@@ -171,6 +176,16 @@ class GenerateDialog(Gtk.Dialog):
         self.base_entry.set_text(colors.hex_of(self.rgb))
         self.update()
         self.show_all()
+
+    def pick(self):
+        self.pick_button.set_sensitive(False)
+        eyedropper.pick(self, self.on_picked)
+
+    def on_picked(self, color):
+        self.pick_button.set_sensitive(True)
+        if color:
+            self.set_base_text(color)
+        self.present()
 
     def set_base_text(self, color):
         self.base_entry.set_text(color.upper())

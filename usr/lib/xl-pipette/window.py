@@ -304,7 +304,25 @@ class PipetteWindow(Gtk.ApplicationWindow):
             column.pack_start(switch, False, False, 0)
             column.pack_start(self.sliders, False, False, 0)
 
-        palette_row = Gtk.Box(spacing=6, margin_top=6 if self.standard else 0)
+        if self.standard:
+            # Generate: a new palette from the color, an image or a box drawn on the screen, in one click
+            generate_row = Gtk.Box(spacing=6, margin_top=6)
+            generate_row.pack_start(heading(_("Generate")), False, False, 0)
+            self.generate_buttons = {}
+            for action, label, tip in (
+                    ("palette-generate", _("Color"),
+                     _("A palette from the current color, by a color harmony (Ctrl+G)")),
+                    ("palette-image", _("Image"), _("A palette from the colors in an image")),
+                    ("palette-screen", _("Selection"),
+                     _("A palette from a screen selection: draw a box around colors anywhere on the screen, "
+                       "such as a palette on a web page (Ctrl+Shift+D)"))):
+                button = Gtk.Button(label=label, tooltip_text=tip, focus_on_click=False)
+                button.connect("clicked", lambda _b, action=action: self.do_action(action))
+                self.generate_buttons[action] = button
+            generate_row.pack_end(linked(*self.generate_buttons.values()), False, False, 0)
+            column.pack_start(generate_row, False, False, 0)
+
+        palette_row = Gtk.Box(spacing=6, margin_top=4 if self.standard else 0)
         palette_row.pack_start(heading(_("Palette")), False, False, 0)
         self.lock = Gtk.Image.new_from_icon_name("changes-prevent-symbolic", Gtk.IconSize.MENU)
         self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
@@ -353,7 +371,12 @@ class PipetteWindow(Gtk.ApplicationWindow):
         pantry_label = heading(_("Pantry"))
         pantry_label.set_tooltip_text(_("Pantry: colors you keep for later"))
         column.pack_start(pantry_label, False, False, 4)
-        self.pantry_grid = swatches.SwatchGrid(palettes.COLUMNS, cell=cell, gap=gap, name=_("Pantry"),
+        # One row, as wide as the palette's
+        pantry_gap = 3 if self.standard else 2
+        width = palettes.COLUMNS * cell + (palettes.COLUMNS - 1) * gap
+        pantry_cell = (width - (config.PANTRY_COUNT - 1) * pantry_gap) // config.PANTRY_COUNT
+        self.pantry_grid = swatches.SwatchGrid(config.PANTRY_COUNT, cell=pantry_cell, gap=pantry_gap,
+                                               name=_("Pantry"),
                                                on_use=self.use_swatch, on_empty=self.fill_pantry,
                                                on_menu=self.pantry_menu, on_drop=self.pantry_drop)
         self.pantry_grid.set_colors(self.pantry, editable=True)
@@ -615,7 +638,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
     def set_palette(self, key):
         palette = self.store.get(key) or self.store.get("tango")
         self.palette_id = palette.key
-        self.palette_grid.set_colors(palette.colors, editable=not palette.built_in)
+        self.palette_grid.set_colors(palette.colors, editable=not palette.built_in, rows=palette.rows)
         self.palette_grid.set_current(self.state.hex.lower())
         self.lock.set_visible(palette.built_in)
         self.show_count(palette)
@@ -947,13 +970,17 @@ class PipetteWindow(Gtk.ApplicationWindow):
     def pick_region(self, parent, done):
         """Hides xl-Pipette's windows, lets the user draw a box on a picture of the screen, then shows them
         again: done(pixbuf), done(None) when cancelled, done(False) when the screen can't be pictured."""
-        hidden = [w for w in (parent, self.rack, self) if w is not None and w.get_visible()]
-        for shown in hidden:
+        hidden = [(w, w.get_position()) for w in (parent, self.rack, self) if w is not None and w.get_visible()]
+        for shown, _where in hidden:
             shown.hide()
 
         def finished(pixbuf):
-            for shown in reversed(hidden):
+            # back where they were: some window managers forget a hidden window's place (Muffin puts it
+            # at the top left). On Wayland a program can't place its windows, and the desktop does it.
+            for shown, (x, y) in reversed(hidden):
+                shown.move(x, y)
                 shown.show()
+                shown.move(x, y)
             (parent or self).present()
             done(pixbuf)
 
@@ -1135,7 +1162,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             (_("Copy a dragged color instead of moving it"), _("Ctrl while dropping")),
             (_("Undo or redo a change to the palettes"), "Ctrl+Z, Ctrl+Shift+Z"),
             (_("Generate a palette from the color"), "Ctrl+G"),
-            (_("Make a palette from colors on the screen"), "Ctrl+Shift+D"),
+            (_("Make a palette from a screen selection"), "Ctrl+Shift+D"),
             (_("Open or close the Palette Rack"), "Ctrl+R"),
             (_("Search the Extended Library, in the Rack"), "Ctrl+F"),
             (_("Open the menu"), "F10"),

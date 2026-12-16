@@ -34,8 +34,8 @@ same license. Copied, not shared: xl-Pipette doesn't need either program.
 
 Either way, done("#rrggbb") is called once, or done(None) when cancelled or nothing could pick.
 
-A box (pick_region()), for a palette from the screen: the same frozen screen and magnifier, and a box
-is dragged (or Enter at one corner, then the other). done(pixbuf) with the picture inside it,
+A box (pick_region()), for a palette from a screen selection: the same frozen screen, dimmed outside
+the box, without the magnifier; a box is dragged (or Enter at one corner, then the other). done(pixbuf) with the picture inside it,
 done(None) when cancelled, or done(False) when no still picture of the screen can be had."""
 
 import itertools
@@ -541,6 +541,8 @@ class LoupeWindow(Gtk.Window):
         return True
 
     def on_scroll(self, _widget, event):
+        if self.session.region:
+            return True
         if event.direction == Gdk.ScrollDirection.UP:
             self.session.set_zoom(1)
         elif event.direction == Gdk.ScrollDirection.DOWN:
@@ -612,6 +614,8 @@ class LoupeWindow(Gtk.Window):
         py = session.point[1] / scale - self.origin[1]
         width, height = self.get_allocated_width(), self.get_allocated_height()
         self.draw_hint(cr, px, py)
+        if session.region:
+            return True     # a box needs no magnifier: the colors are found well inside it
         if -LOUPE_SIZE <= px <= width + LOUPE_SIZE and -LOUPE_SIZE <= py <= height + LOUPE_SIZE:
             self.draw_loupe(cr, px, py, width, height)
         return True
@@ -677,7 +681,7 @@ class LoupeWindow(Gtk.Window):
     def draw_hint(self, cr, px, py):
         mx, my, mw, _mh = self.monitor_of(px, py)
         if self.session.region:
-            text = _("Drag a box around the colors · Scroll to zoom · Esc to cancel")
+            text = _("Drag a box around the colors · Esc to cancel")
         else:
             text = _("Click to pick · Scroll to zoom · Arrow keys move one pixel · Esc to cancel")
         layout = self.layout(cr, text)

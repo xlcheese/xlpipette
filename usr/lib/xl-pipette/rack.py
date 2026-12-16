@@ -481,7 +481,7 @@ class Rack(Gtk.Window):
         for label, accel, run in (
                 (_("From the Picker's _Color…"), "<Primary>g", lambda: self.window.generate_palette(self)),
                 (_("From an _Image…"), None, lambda: self.window.picture_palette(self, "image")),
-                (_("From the _Screen…"), "<Primary><Shift>d", lambda: self.window.picture_palette(self, "screen"))):
+                (_("From a Screen _Selection…"), "<Primary><Shift>d", lambda: self.window.picture_palette(self, "screen"))):
             item = Gtk.MenuItem.new_with_mnemonic(label)
             if accel:
                 item.get_child().set_accel(*Gtk.accelerator_parse(accel))

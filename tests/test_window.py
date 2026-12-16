@@ -101,6 +101,50 @@ class Window(unittest.TestCase):
         for key in w.my_palettes():
             self.assertEqual(len(w.store.get(key).colors), 36, key)
 
+    def test_a_palette_in_rows(self):
+        w = self.window
+        w.set_palette("material-static")
+        settle()
+        grid = w.palette_grid
+        self.assertEqual(grid.rows, [2] + [11] * 11)
+        x0 = grid.cell_rect(0)[0]
+        self.assertEqual(grid.cell_rect(2)[0], x0)                  # red starts a row of its own
+        self.assertGreater(grid.cell_rect(2)[1], grid.cell_rect(1)[1])
+        self.assertEqual(grid.cell_rect(13)[0], x0)                 # and orange under it
+        _x, _y, width, height = grid.cell_rect(12)
+        self.assertGreater(width, height)                          # wide, short cells fill the box
+        right = max(grid.cell_rect(p)[0] + grid.cell_rect(p)[2] for p in range(len(grid.colors)))
+        self.assertLessEqual(right, grid.get_size_request()[0])
+        # the arrow keys go down the column, or to the end of a shorter row
+        grid.focus_index = 1
+        event = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+        event.keyval = Gdk.KEY_Down
+        grid.on_key(grid, event)
+        self.assertEqual(grid.focus_index, 3)
+        grid.focus_index = 12
+        event.keyval = Gdk.KEY_Up
+        grid.on_key(grid, event)
+        self.assertEqual(grid.focus_index, 1)
+        w.set_palette("tango")
+        settle()
+        self.assertIsNone(grid.rows)
+
+    def test_generate_buttons_and_a_pantry_row(self):
+        w = self.window
+        self.assertEqual(list(w.generate_buttons), ["palette-generate", "palette-image", "palette-screen"])
+        self.assertEqual(len(w.pantry), 12)
+        self.assertEqual(w.pantry_grid.layout[0], 12)
+        self.assertLessEqual(w.pantry_grid.get_size_request()[0], w.palette_grid.get_size_request()[0] + 2)
+        asked = []
+        real = w.picture_palette
+        w.picture_palette = lambda parent=None, start=None: asked.append(start)
+        try:
+            w.generate_buttons["palette-screen"].clicked()
+            w.generate_buttons["palette-image"].clicked()
+        finally:
+            w.picture_palette = real
+        self.assertEqual(asked, ["screen", "image"])
+
     def test_number_boxes_have_arrows(self):
         w = self.window
         red = w.sliders.groups["rgb"].rows[0]
@@ -381,7 +425,7 @@ class Window(unittest.TestCase):
         rack.search.set_text("blue")                    # by a color word: the bluest first
         rack.refilter()
         best = min(rack.found, key=lambda key: (-rack.found[key].score, rack.library_index[key]))
-        self.assertEqual(best, "material-blue")
+        self.assertEqual(best, "brewer-blues")
         rack.search.set_text("no such palette")
         rack.refilter()
         self.assertTrue(rack.nothing.get_visible())
@@ -769,6 +813,9 @@ class PaletteFromAPicture(unittest.TestCase):
         def fake_pick_region(_widget, done):
             seen.append((w.get_visible(), w.rack.get_visible()))
             done(pixbuf_of(palette_page()))
+        w.move(200, 150)
+        settle()
+        where = w.get_position()
         real, delay = window.eyedropper.pick_region, window.HIDE_DELAY_MS
         window.eyedropper.pick_region, window.HIDE_DELAY_MS = fake_pick_region, 1
         try:
@@ -777,6 +824,7 @@ class PaletteFromAPicture(unittest.TestCase):
         finally:
             window.eyedropper.pick_region, window.HIDE_DELAY_MS = real, delay
         self.assertEqual(seen, [(False, False)])
+        self.assertEqual(w.get_position(), where)              # back where it was
         self.assertTrue(w.get_visible() and w.rack.get_visible() and dialog.get_visible())
         self.assertEqual(dialog.found, SWATCHES)
         self.assertEqual(dialog.name.get_text(), "From the screen")

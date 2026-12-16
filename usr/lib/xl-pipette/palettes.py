@@ -46,24 +46,32 @@ def _collections():
     import library
     basics = [("tango", N_("Tango"), TANGO), ("grays", N_("Grays"), GRAYS),
               ("gruvbox", N_("Gruvbox"), library.GRUVBOX), ("material", N_("Material"), library.MATERIAL_36),
+              ("material-static", N_("Material Static"), library.MATERIAL_STATIC),
+              ("material-baseline", N_("Material Baseline"), library.MATERIAL_BASELINE),
               ("css", N_("CSS Named Colors"), _css_named()), ("web-safe", N_("Web Safe"), WEB_SAFE),
               ("iscc-nbs", N_("ISCC–NBS Colors"), _iscc_nbs())]
     return [(N_("Basics"), basics), (N_("The Kitchen"), library.KITCHEN), (N_("Linux Mint"), library.LINUX_MINT),
-            (N_("Charts"), library.CHARTS), (N_("Material Design"), library.MATERIAL),
+            (N_("Charts"), library.CHARTS),
             ("ColorBrewer", library.COLORBREWER),
             (N_("Retro & Web"), library.RETRO_WEB)]
 
 
-# The built-in palettes, in collections: [(collection, [key, …])], and each by its key: (name, colors)
+# The built-in palettes, in collections: [(collection, [key, …])], and each by its key: (name, colors).
+# A palette given as rows of colors (a list of lists) is kept flat, with the length of each row in ROWS:
+# the palette grid starts each row on a line of its own.
 COLLECTIONS = []
 BUILT_IN = {}
 COLLECTION_OF = {}
+ROWS = {}
 
 
 def _load_built_in():
     for title, members in _collections():
         COLLECTIONS.append((title, [key for key, _name, _colors in members]))
         for key, name, colors_ in members:
+            if colors_ and isinstance(colors_[0], list):
+                ROWS[key] = [len(row) for row in colors_]
+                colors_ = [color for row in colors_ for color in row]
             BUILT_IN[key] = (name, colors_)
             COLLECTION_OF[key] = title
 
@@ -81,8 +89,10 @@ NEW_SIZE = 36       # slots in a new palette: four rows
 
 
 class Palette:
-    def __init__(self, key, name, colors_, built_in=False):
-        self.key, self.name, self.colors, self.built_in = key, name, colors_, built_in
+    """rows: the length of each row of the grid, for a built-in palette laid out in rows; else None."""
+
+    def __init__(self, key, name, colors_, built_in=False, rows=None):
+        self.key, self.name, self.colors, self.built_in, self.rows = key, name, colors_, built_in, rows
 
 
 class Store:
@@ -134,7 +144,7 @@ class Store:
     def get(self, key):
         if key in BUILT_IN:
             name, colors_ = BUILT_IN[key]
-            return Palette(key, name, list(colors_), built_in=True)
+            return Palette(key, name, list(colors_), built_in=True, rows=ROWS.get(key))
         for item in self.user:
             if item["id"] == key:
                 return Palette(key, item["name"], item["colors"])

@@ -15,15 +15,15 @@ button in the title bar.
   up and down arrows (Shift: ten steps).
 - The value as Hex, RGB, HSL or OKLCH, in CSS syntax. OKLCH values are written with the fewest digits
   that give back exactly the same color.
-- 119 built-in palettes in collections: Basics (Tango, grays, Gruvbox, Material, CSS named colors, web-safe
-  and ISCC–NBS colors), The Kitchen (28 of xl-Pipette's own), Linux Mint's Mint-Y and Mint-X accents,
-  Charts (Okabe–Ito, Viridis and friends, colorblind-friendly colors), Material Design (Google's Baseline
-  and Static tonal palettes), ColorBrewer, and Retro & Web (old
-  computers and consoles, desktops and web frameworks, from Robert-96/gimp-color-palettes). The Pantry keeps
-  colors for later, and Recent shows your last colors.
+- 103 built-in palettes in collections: Basics (Tango, grays, Gruvbox, Material, Material Static and
+  Material Baseline, CSS named colors, web-safe and ISCC–NBS colors), The Kitchen (28 of xl-Pipette's
+  own), Linux Mint's Mint-Y and Mint-X accents, Charts (Okabe–Ito, Viridis and friends, colorblind-friendly
+  colors), ColorBrewer, and Retro & Web (old computers and consoles, desktops and web frameworks, from
+  Robert-96/gimp-color-palettes). Material Static and Baseline are Google's tonal palettes, one hue to a
+  row, dark to light. The Pantry keeps 12 colors for later, and Recent shows your last colors.
 - My Palettes, your bookmarks: the palettes you made and the built-in ones you starred (Tango, Grays,
-  Gruvbox and Material to start, 36 colors each). The button beside the Palette heading shows the palette shown as a strip of its colors; click it
-  to choose another from Recent or My Palettes, or search them and the Extended Library by name or color.
+  Gruvbox and Material to start, 36 colors each). The button beside the Palette heading shows the palette
+  shown as a strip of its colors; click it to choose another from Recent or My Palettes, or search them and the Extended Library by name or color.
   Palette → In My Palettes adds the palette shown to My Palettes, or takes it out.
 - The Palette Rack (Ctrl+R) has two pages, switched in its title bar. My Palettes is in your order: drag a
   palette by its handle to move it. The Extended Library is every built-in palette, in two columns, with
@@ -34,7 +34,9 @@ button in the title bar.
 - Palettes of your own, changed in place: click a "+" to keep the current color there, right-click a color
   to replace, clear or remove it. Changes are saved as you go, and Undo and Redo take them back.
 - GIMP palettes (.gpl) of any length can be imported and exported.
-- Generate a palette from the current color (Ctrl+G, or Generate in the Rack): Shades, Analogous,
+- Generate, above the Palette heading: a new palette from the current Color, an Image, or a screen
+  Selection, in one click.
+- Generate a palette from the current color (Ctrl+G), or from a color picked with its eyedropper: Shades, Analogous,
   Complementary, Split Complementary, Triadic or Square, 2 to 36 colors, worked out in OKLCH so the steps
   look even. The color itself is always in it; Shuffle varies the hues, lightness and chroma a little.
 - A palette from a picture: draw a box around colors anywhere on the screen (Ctrl+Shift+D), such as a

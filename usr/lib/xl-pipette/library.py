@@ -288,98 +288,71 @@ COLORBREWER = [
     ]),
 ]
 
-# Google's Material Design 3 palettes: the baseline scheme's six tonal palettes, then the static colors.
-# From material-components/material-web (Apache License 2.0); see debian/copyright.
-MATERIAL = [
-    ("material-primary", N_("Baseline Primary"), [
-        "#000000", "#21005d", "#381e72", "#4f378b", "#6750a4", "#7f67be",
-        "#9a82db", "#b69df8", "#d0bcff", "#eaddff", "#f6edff", "#fef7ff",
-        "#fffbfe", "#ffffff",
-    ]),
-    ("material-secondary", N_("Baseline Secondary"), [
-        "#000000", "#1d192b", "#332d41", "#4a4458", "#625b71", "#7a7289",
-        "#958da5", "#b0a7c0", "#ccc2dc", "#e8def8", "#f6edff", "#fef7ff",
-        "#fffbfe", "#ffffff",
-    ]),
-    ("material-tertiary", N_("Baseline Tertiary"), [
-        "#000000", "#31111d", "#492532", "#633b48", "#7d5260", "#986977",
-        "#b58392", "#d29dac", "#efb8c8", "#ffd8e4", "#ffecf1", "#fff8f8",
-        "#fffbfa", "#ffffff",
-    ]),
-    ("material-error", N_("Baseline Error"), [
-        "#000000", "#410e0b", "#601410", "#8c1d18", "#b3261e", "#dc362e",
-        "#e46962", "#ec928e", "#f2b8b5", "#f9dedc", "#fceeee", "#fff8f7",
-        "#fffbf9", "#ffffff",
-    ]),
-    ("material-neutral", N_("Baseline Neutral"), [
-        "#000000", "#0f0d13", "#141218", "#1d1b20", "#211f26", "#2b2930",
-        "#322f35", "#36343b", "#3b383e", "#48464c", "#605d64", "#79767d",
-        "#938f96", "#aea9b1", "#cac5cd", "#ded8e1", "#e6e0e9", "#ece6f0",
-        "#f3edf7", "#f5eff7", "#f7f2fa", "#fef7ff", "#fffbff", "#ffffff",
-    ]),
-    ("material-neutral-variant", N_("Baseline Neutral Variant"), [
-        "#000000", "#1d1a22", "#322f37", "#49454f", "#605d66", "#79747e",
-        "#938f99", "#aea9b4", "#cac4d0", "#e7e0ec", "#f5eefa", "#fdf7ff",
-        "#fffbfe", "#ffffff",
-    ]),
-    ("material-black-white", N_("Static Black and White"), [
-        "#000000", "#ffffff",
-    ]),
-    ("material-blue", N_("Static Blue"), [
-        "#000000", "#001944", "#012c6f", "#04409f", "#1157ce", "#3271ea",
-        "#4e8ff8", "#76acff", "#a1c9ff", "#d0e4ff", "#e7f2ff", "#f5faff",
-        "#ffffff",
-    ]),
-    ("material-yellow", N_("Static Yellow"), [
-        "#000000", "#2f1400", "#4d2600", "#6d3a01", "#8f4e06", "#b16300",
-        "#d37b00", "#ef9800", "#fcbd00", "#ffe07c", "#fff2b4", "#fffade",
-        "#ffffff",
-    ]),
-    ("material-red", N_("Static Red"), [
-        "#000000", "#3a0907", "#60150f", "#8a1a16", "#b3251e", "#db372d",
-        "#f55e57", "#ff8983", "#ffb3ae", "#ffdadc", "#ffecee", "#fff8f8",
-        "#ffffff",
-    ]),
-    ("material-purple", N_("Static Purple"), [
-        "#000000", "#280255", "#400b84", "#5629a4", "#7438d2", "#9254ea",
-        "#ad72ff", "#c597ff", "#d9bafd", "#eedcfe", "#f7ecfe", "#fdf8ff",
-        "#ffffff",
-    ]),
-    ("material-blue-variant", N_("Static Blue Variant"), [
-        "#000000", "#001f2d", "#003549", "#004d68", "#006788", "#0081a8",
-        "#009dc9", "#00bbea", "#67d4ff", "#bde9ff", "#e0f4ff", "#f4faff",
-        "#ffffff",
-    ]),
-    ("material-cyan", N_("Static Cyan"), [
-        "#000000", "#001f26", "#003641", "#004e5d", "#00687c", "#00839b",
-        "#009ebb", "#00bbdf", "#60d5f3", "#acedff", "#d8f6ff", "#f0fbff",
-        "#ffffff",
-    ]),
-    ("material-grey", N_("Static Gray"), [
-        "#000000", "#1b1b1c", "#303030", "#474747", "#5e5e5e", "#777777",
-        "#919191", "#ababab", "#c7c7c7", "#e3e3e3", "#f2f2f2", "#f9f9f9",
-        "#ffffff",
-    ]),
-    ("material-green", N_("Static Green"), [
-        "#000000", "#002110", "#00381f", "#00522c", "#006c35", "#128937",
-        "#1aa64a", "#44c265", "#80da88", "#beefbb", "#ddf8d8", "#f2fcef",
-        "#ffffff",
-    ]),
-    ("material-grey-variant", N_("Static Gray Variant"), [
-        "#000000", "#191d1c", "#2d312f", "#444746", "#5c5f5e", "#747775",
-        "#8e918f", "#a9acaa", "#c4c7c5", "#e1e3e1", "#eff2ef", "#f7faf7",
-        "#ffffff",
-    ]),
-    ("material-orange", N_("Static Orange"), [
-        "#000000", "#321200", "#522302", "#753403", "#9a4600", "#c05a01",
-        "#e86e00", "#ff8d41", "#ffb683", "#ffdcc3", "#ffede1", "#fff8f4",
-        "#ffffff",
-    ]),
-    ("material-pink", N_("Static Pink"), [
-        "#000000", "#3d0023", "#620438", "#8d0053", "#b60d6e", "#dc258d",
-        "#f94aab", "#ff7dd2", "#ffaee4", "#ffd8ef", "#ffecf6", "#fff7fc",
-        "#ffffff",
-    ]),
+# Google's Material Design 3 tonal palettes, each tone from dark to light, a row each (black and white,
+# which end every one of them, once at the top). From material-components/material-web (Apache
+# License 2.0); see debian/copyright. Given as rows: the palette grid starts each on a row of its own.
+MATERIAL_STATIC = [
+    # Black and white
+    ["#000000", "#ffffff"],
+    # Red
+    ["#3a0907", "#60150f", "#8a1a16", "#b3251e", "#db372d", "#f55e57",
+     "#ff8983", "#ffb3ae", "#ffdadc", "#ffecee", "#fff8f8"],
+    # Orange
+    ["#321200", "#522302", "#753403", "#9a4600", "#c05a01", "#e86e00",
+     "#ff8d41", "#ffb683", "#ffdcc3", "#ffede1", "#fff8f4"],
+    # Yellow
+    ["#2f1400", "#4d2600", "#6d3a01", "#8f4e06", "#b16300", "#d37b00",
+     "#ef9800", "#fcbd00", "#ffe07c", "#fff2b4", "#fffade"],
+    # Green
+    ["#002110", "#00381f", "#00522c", "#006c35", "#128937", "#1aa64a",
+     "#44c265", "#80da88", "#beefbb", "#ddf8d8", "#f2fcef"],
+    # Cyan
+    ["#001f26", "#003641", "#004e5d", "#00687c", "#00839b", "#009ebb",
+     "#00bbdf", "#60d5f3", "#acedff", "#d8f6ff", "#f0fbff"],
+    # Blue variant
+    ["#001f2d", "#003549", "#004d68", "#006788", "#0081a8", "#009dc9",
+     "#00bbea", "#67d4ff", "#bde9ff", "#e0f4ff", "#f4faff"],
+    # Blue
+    ["#001944", "#012c6f", "#04409f", "#1157ce", "#3271ea", "#4e8ff8",
+     "#76acff", "#a1c9ff", "#d0e4ff", "#e7f2ff", "#f5faff"],
+    # Purple
+    ["#280255", "#400b84", "#5629a4", "#7438d2", "#9254ea", "#ad72ff",
+     "#c597ff", "#d9bafd", "#eedcfe", "#f7ecfe", "#fdf8ff"],
+    # Pink
+    ["#3d0023", "#620438", "#8d0053", "#b60d6e", "#dc258d", "#f94aab",
+     "#ff7dd2", "#ffaee4", "#ffd8ef", "#ffecf6", "#fff7fc"],
+    # Gray
+    ["#1b1b1c", "#303030", "#474747", "#5e5e5e", "#777777", "#919191",
+     "#ababab", "#c7c7c7", "#e3e3e3", "#f2f2f2", "#f9f9f9"],
+    # Gray variant
+    ["#191d1c", "#2d312f", "#444746", "#5c5f5e", "#747775", "#8e918f",
+     "#a9acaa", "#c4c7c5", "#e1e3e1", "#eff2ef", "#f7faf7"],
+]
+
+MATERIAL_BASELINE = [
+    # Black and white
+    ["#000000", "#ffffff"],
+    # Primary
+    ["#21005d", "#381e72", "#4f378b", "#6750a4", "#7f67be", "#9a82db",
+     "#b69df8", "#d0bcff", "#eaddff", "#f6edff", "#fef7ff", "#fffbfe"],
+    # Secondary
+    ["#1d192b", "#332d41", "#4a4458", "#625b71", "#7a7289", "#958da5",
+     "#b0a7c0", "#ccc2dc", "#e8def8", "#f6edff", "#fef7ff", "#fffbfe"],
+    # Tertiary
+    ["#31111d", "#492532", "#633b48", "#7d5260", "#986977", "#b58392",
+     "#d29dac", "#efb8c8", "#ffd8e4", "#ffecf1", "#fff8f8", "#fffbfa"],
+    # Error
+    ["#410e0b", "#601410", "#8c1d18", "#b3261e", "#dc362e", "#e46962",
+     "#ec928e", "#f2b8b5", "#f9dedc", "#fceeee", "#fff8f7", "#fffbf9"],
+    # Neutral, dark half
+    ["#0f0d13", "#141218", "#1d1b20", "#211f26", "#2b2930", "#322f35",
+     "#36343b", "#3b383e", "#48464c", "#605d64", "#79767d"],
+    # Neutral, light half
+    ["#938f96", "#aea9b1", "#cac5cd", "#ded8e1", "#e6e0e9", "#ece6f0",
+     "#f3edf7", "#f5eff7", "#f7f2fa", "#fef7ff", "#fffbff"],
+    # Neutral variant
+    ["#1d1a22", "#322f37", "#49454f", "#605d66", "#79747e", "#938f99",
+     "#aea9b4", "#cac4d0", "#e7e0ec", "#f5eefa", "#fdf7ff", "#fffbfe"],
 ]
 
 # Two more for Basics, 36 colors each like Tango and Grays, four rows of nine: Gruvbox (light, middle and
