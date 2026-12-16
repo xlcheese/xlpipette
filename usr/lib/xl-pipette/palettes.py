@@ -154,6 +154,14 @@ class Store:
         item["colors"] = with_room(item["colors"])
         self.save()
 
+    def move_color(self, key, start, end):
+        """Takes the color in slot start out and puts it in at slot end; the colors between move up one."""
+        item = self._item(key)
+        color = item["colors"].pop(start)
+        item["colors"].insert(end, color)
+        item["colors"] = with_room(item["colors"])
+        self.save()
+
     def remove_slot(self, key, index):
         item = self._item(key)
         del item["colors"][index]

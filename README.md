@@ -27,6 +27,11 @@ button in the title bar.
   simple words, such as "moderate greenish blue" or "greenish white".
 - Contrast: the color as text on a background of your choice, with the contrast ratio and whether it is
   enough for text (WCAG 2 AA and AAA) and for large text and icons. Swap the two to try it the other way.
+- Drag and drop: drag any swatch, the current or previous color, or the Contrast background, and drop it
+  on the Pantry, one of your palettes, the color area or the background. Inside a palette or the Pantry a
+  drag moves a color (hold Ctrl to copy it instead), and Undo takes it back. Colors also travel to and
+  from other apps: GTK color buttons, GIMP and Inkscape take the exact color, and a text editor gets
+  the value in your chosen format.
 - All the menus at once in a Buffet menu.
 
 | ![The OKLCH area](screenshots/oklch.png) | ![The Buffet menu](screenshots/buffet-menu.png) |

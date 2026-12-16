@@ -19,6 +19,7 @@
       <li>The Pantry for colors you keep, and your Recent colors</li>
       <li>GIMP palettes imported and exported</li>
       <li>The color's name, or the nearest CSS, Tango or X11 name, and the color in plain words (ISCC–NBS)</li>
+      <li>Drag and drop of colors: between swatches, palettes and the Pantry, and to and from other apps</li>
       <li>A contrast checker: the contrast ratio with a background color, and whether it is enough for text (WCAG 2)</li>
       <li>Every menu at once, from one button in the title bar</li>
     </ul>

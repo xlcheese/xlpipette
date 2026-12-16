@@ -11,7 +11,8 @@ current color beside the previous one.
 
 A grid is drawn in one widget, not a button per color: a palette can have hundreds of colors. It
 takes the keyboard like a set of buttons: the arrow keys move between colors, Enter or Space uses
-one, and the Menu key or Shift+F10 opens its menu, as a right-click does."""
+one, and the Menu key or Shift+F10 opens its menu, as a right-click does. A color can be dragged out of
+a grid, and dropped into one that can change (see dnd.py)."""
 
 import math
 
@@ -21,6 +22,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk
 
 import colors
+import dnd
 from i18n import _
 
 
@@ -59,29 +61,68 @@ class SwatchGrid(Gtk.DrawingArea):
     where the colors can be changed, and left out where they can't.
 
     on_use(index, color): a color was clicked. on_empty(index): an empty slot was clicked.
-    on_menu(index, event): a right-click (event may be None, from the keyboard)."""
+    on_menu(index, event): a right-click (event may be None, from the keyboard).
+    on_drop(index, color, moved_from): a color was dropped on a slot, from another app or another grid
+    (moved_from is None), or from a slot of this grid (moved_from is that slot's index)."""
 
-    def __init__(self, columns, cell=34, gap=4, name="", on_use=None, on_empty=None, on_menu=None, blanks=False):
+    def __init__(self, columns, cell=34, gap=4, name="", on_use=None, on_empty=None, on_menu=None, blanks=False,
+                 on_drop=None):
         super().__init__(can_focus=True, has_tooltip=True, halign=Gtk.Align.START)
         self.columns, self.cell, self.gap = columns, cell, gap
-        self.on_use, self.on_empty, self.on_menu = on_use, on_empty, on_menu
+        self.on_use, self.on_empty, self.on_menu, self.on_drop = on_use, on_empty, on_menu, on_drop
         self.colors = []
         self.editable = False
         self.blanks = blanks    # empty slots shown, without a "+", where they can't be filled (Recent)
         self.current = None     # the window's color: a ring marks the cells that have it
         self.hover = None
+        self.pressed = None
+        self.drop_index = None  # the slot a dragged color is over
         self.focus_index = 0
         self.get_accessible().set_name(name)
-        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.POINTER_MOTION_MASK
-                        | Gdk.EventMask.LEAVE_NOTIFY_MASK)
+        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
+                        | Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK)
         self.connect("draw", self.on_draw)
         self.connect("button-press-event", self.on_press)
+        self.connect("button-release-event", self.on_release)
         self.connect("motion-notify-event", self.on_motion)
         self.connect("leave-notify-event", self.on_leave)
         self.connect("query-tooltip", self.on_tooltip)
         self.connect("key-press-event", self.on_key)
         self.connect("popup-menu", lambda _w: self.open_menu(self.focus_index, None) or True)
         self.resize()
+        self.dnd = dnd.Source(self, self.color_at)
+        if on_drop:
+            dnd.Target(self, self.dropped, self.can_drop, self.drop_hover)
+
+    # --- drag and drop
+
+    def color_at(self, x, y):
+        index = self.index_at(x, y)
+        if index is None or self.colors[index] is None:
+            return None
+        return rgb_of_hex(self.colors[index]), 1.0, index
+
+    def moved_from(self, source):
+        """The slot a color is being dragged from, if it's this grid's."""
+        return source.dragged[2] if source is self.dnd and source.dragged else None
+
+    def can_drop(self, x, y, source):
+        index = self.index_at(x, y)
+        return self.editable and index is not None and index != self.moved_from(source)
+
+    def drop_hover(self, x, y):
+        index = None if x is None else self.index_at(x, y)
+        if index != self.drop_index:
+            self.drop_index = index
+            self.queue_draw()
+
+    def dropped(self, parsed, x, y, source):
+        index = self.index_at(x, y)
+        self.drop_hover(None, None)
+        if not self.editable or index is None:
+            return False
+        self.on_drop(index, dnd.hex_of(parsed), self.moved_from(source))
+        return True
 
     def set_colors(self, colors_, editable=None):
         self.colors = list(colors_)
@@ -177,6 +218,12 @@ class SwatchGrid(Gtk.DrawingArea):
                     cr.arc(x + w / 2, y + h / 2, 4, 0, 2 * math.pi)
                     cr.set_source_rgb(*ink)
                     cr.fill()
+            if index == self.drop_index:
+                found, accent = style.lookup_color("theme_selected_bg_color")
+                rounded(cr, x - 1, y - 1, w + 2, h + 2, 5)
+                cr.set_source_rgb(*((accent.red, accent.green, accent.blue) if found else (0.2, 0.4, 0.8)))
+                cr.set_line_width(3)
+                cr.stroke()
             if self.has_focus() and index == self.focus_index:
                 Gtk.render_focus(style, cr, x - 1, y - 1, w + 2, h + 2)
         return True
@@ -192,9 +239,17 @@ class SwatchGrid(Gtk.DrawingArea):
             self.open_menu(index, event)
             return True
         if event.button == 1:
-            self.activate_cell(index)
+            self.pressed = index    # used when the button comes up, unless the color was dragged away
             return True
         return False
+
+    def on_release(self, _widget, event):
+        if event.button != 1 or self.pressed is None:
+            return False
+        index, self.pressed = self.pressed, None
+        if self.index_at(event.x, event.y) == index:
+            self.activate_cell(index)
+        return True
 
     def activate_cell(self, index):
         color = self.colors[index]
@@ -229,7 +284,7 @@ class SwatchGrid(Gtk.DrawingArea):
         if color is None:
             if not self.editable:
                 return False
-            tooltip.set_text(_("Empty: click to keep the current color here"))
+            tooltip.set_text(_("Empty: click to keep the current color here, or drop a color on it"))
         else:
             name = colors.name_of(color)
             tooltip.set_text(f"{color.upper()}  {name}" if name else color.upper())
@@ -268,20 +323,32 @@ class SwatchGrid(Gtk.DrawingArea):
 
 class CurrentSwatch(Gtk.DrawingArea):
     """The current color on the left and the previous one on the right; clicking the previous color
-    goes back to it. A "!" in the corner when the OKLCH color asked for is past the screen's limit."""
+    goes back to it. A "!" in the corner when the OKLCH color asked for is past the screen's limit.
+    Either color can be dragged out; on_drop(parsed, source), if given, takes a color dropped on it
+    (source: the dnd.Source it came from in this window, or None from another app)."""
 
-    def __init__(self, state, on_back):
+    def __init__(self, state, on_back, on_drop=None):
         super().__init__(has_tooltip=True, hexpand=True)
         self.state = state
         self.on_back = on_back
         self.previous = state.rgb_bytes
         self.previous_alpha = state.alpha
         self.set_size_request(-1, 34)
-        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK)
+        self.pressed = False
         self.connect("draw", self.on_draw)
         self.connect("button-press-event", self.on_press)
+        self.connect("button-release-event", self.on_release)
         self.connect("query-tooltip", self.on_tooltip)
         state.connect(lambda _source: self.queue_draw())
+        self.dnd = dnd.Source(self, self.color_at)
+        if on_drop:
+            dnd.Target(self, lambda parsed, _x, _y, source: on_drop(parsed, source) or True)
+
+    def color_at(self, x, _y):
+        if x >= self.halves()[1][0]:
+            return self.previous, self.previous_alpha, "previous"
+        return self.state.rgb, self.state.alpha, "current"
 
     def set_previous(self, rgb, alpha=1.0):
         self.previous = colors.to_bytes(rgb)
@@ -329,19 +396,26 @@ class CurrentSwatch(Gtk.DrawingArea):
         return True
 
     def on_press(self, _widget, event):
-        if event.button == 1 and event.type == Gdk.EventType.BUTTON_PRESS:
-            (x1, _y1, _w1, _h1) = self.halves()[1]
-            if event.x >= x1:
+        # going back waits for the button to come up: the previous color may be dragged instead
+        self.pressed = (event.button == 1 and event.type == Gdk.EventType.BUTTON_PRESS
+                        and event.x >= self.halves()[1][0])
+        return self.pressed
+
+    def on_release(self, _widget, event):
+        if event.button == 1 and self.pressed:
+            self.pressed = False
+            if event.x >= self.halves()[1][0]:
                 self.on_back()
-                return True
+            return True
         return False
 
     def on_tooltip(self, _widget, x, y, _keyboard, tooltip):
         (x1, _y1, _w1, _h1) = self.halves()[1]
         if x >= x1:
-            tooltip.set_text(_("Previous color, %s: click to go back") % colors.hex_of(self.previous).upper())
+            previous = colors.hex_of(self.previous).upper()
+            tooltip.set_text(_("Previous color, %s: click to go back, or drag it") % previous)
         elif self.state.out_of_gamut and x < 24:
             tooltip.set_text(_("Outside sRGB: shown as the nearest color"))
         else:
-            tooltip.set_text(_("Current color, %s") % self.state.hex.upper())
+            tooltip.set_text(_("Current color, %s: drag it to keep it, or drop a color here") % self.state.hex.upper())
         return True

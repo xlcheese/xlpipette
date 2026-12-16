@@ -20,6 +20,7 @@ import areas
 import colors
 import config
 import contrast
+import dnd
 import eyedropper
 import menus
 import names
@@ -114,6 +115,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             start = dict(start, alpha=1.0)
         self.state.set_parsed(start)
         self.format = settings["format"] if settings["format"] in colors.FORMATS else "hex"
+        dnd.text_of = self.value_of     # a dragged color carries its value as text in this format
         self.recent = [c for c in settings["recent"] if isinstance(c, str) and colors.parse(c)][:config.RECENT_COUNT]
         pantry = [c if isinstance(c, str) and colors.parse(c) else None for c in settings["pantry"]]
         self.pantry = (pantry + [None] * config.PANTRY_COUNT)[:config.PANTRY_COUNT]
@@ -200,13 +202,14 @@ class PipetteWindow(Gtk.ApplicationWindow):
         column.pack_start(switch, False, False, 0)
 
         self.area = areas.ColorArea(self.state)
+        dnd.Target(self.area, lambda parsed, _x, _y, source: self.drop_color(parsed, source))
         column.pack_start(self.area, False, False, 0)
 
         swatch_row = Gtk.Box(spacing=6)
         self.pick_button = icon_button("xl-pipette-pick-symbolic", _("Pick a color from the screen (Ctrl+D)"))
         self.pick_button.connect("clicked", lambda _b: self.do_action("pick"))
         swatch_row.pack_start(self.pick_button, False, False, 0)
-        self.swatch = swatches.CurrentSwatch(self.state, lambda: self.do_action("back"))
+        self.swatch = swatches.CurrentSwatch(self.state, lambda: self.do_action("back"), self.drop_color)
         swatch_row.pack_start(self.swatch, True, True, 0)
         column.pack_start(swatch_row, False, False, 0)
 
@@ -218,6 +221,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.value_entry.connect("activate", lambda _e: self.read_value())
         self.value_entry.connect("focus-out-event", lambda *_a: self.read_value() and False)
         self.value_entry.connect("key-press-event", self.on_value_key)
+        # a color dropped on the box is used, not typed into it
+        dnd.Target(self.value_entry, lambda parsed, _x, _y, source: self.drop_color(parsed, source))
         # The copy button is inside the box, so the box has room for the longest values
         self.value_entry.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY, "edit-copy-symbolic")
         self.value_entry.set_icon_tooltip_text(Gtk.EntryIconPosition.SECONDARY, _("Copy the value (Ctrl+C)"))
@@ -283,6 +288,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         palette_row.pack_start(heading(_("Palette")), False, False, 0)
         self.lock = Gtk.Image.new_from_icon_name("changes-prevent-symbolic", Gtk.IconSize.MENU)
         self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
+        self.lock.set_no_show_all(True)     # shown only for a built-in palette, whatever show_all() does
         palette_row.pack_start(self.lock, False, False, 0)
         self.palette_combo = Gtk.ComboBoxText(tooltip_text=_("The palette shown"))
         self.palette_combo.set_row_separator_func(lambda model, it: model[it][1] == "sep")
@@ -296,7 +302,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         cell, gap = (34, 4) if self.standard else (24, 3)
         self.palette_grid = swatches.SwatchGrid(palettes.COLUMNS, cell=cell, gap=gap, name=_("Palette"),
                                                 on_use=self.use_swatch, on_empty=self.fill_palette_slot,
-                                                on_menu=self.palette_menu)
+                                                on_menu=self.palette_menu, on_drop=self.palette_drop)
         # Four rows show; a longer palette scrolls
         rows = 4
         height = rows * self.palette_grid.cell + (rows - 1) * self.palette_grid.gap + 2
@@ -311,7 +317,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         column.pack_start(pantry_label, False, False, 4)
         self.pantry_grid = swatches.SwatchGrid(palettes.COLUMNS, cell=cell, gap=gap, name=_("Pantry"),
                                                on_use=self.use_swatch, on_empty=self.fill_pantry,
-                                               on_menu=self.pantry_menu)
+                                               on_menu=self.pantry_menu, on_drop=self.pantry_drop)
         self.pantry_grid.set_colors(self.pantry, editable=True)
         column.pack_start(self.pantry_grid, False, False, 0)
         if self.mode == "helper":
@@ -440,6 +446,20 @@ class PipetteWindow(Gtk.ApplicationWindow):
         if parsed:
             parsed["alpha"] = self.state.alpha if parsed["alpha"] == 1.0 else parsed["alpha"]
             self.jump(parsed)
+
+    def drop_color(self, parsed, source=None):
+        """A color dropped on the color area, the big swatch or the value box becomes the color."""
+        parsed = dict(parsed)
+        if parsed["alpha"] == 1.0:
+            parsed["alpha"] = self.state.alpha      # an opaque color keeps the alpha, as a swatch does
+        self.jump(parsed)
+        if source is None:
+            self.add_recent()       # from another app, as a paste is
+
+    def value_of(self, rgb, alpha=1.0):
+        """A color's value, in the chosen format: what a dragged color carries as text."""
+        return colors.format_value(self.format, rgb, alpha,
+                                   colors.rgb_to_oklch(*rgb) if self.format == "oklch" else None)
 
     def add_recent(self):
         color = self.state.hex.lower()
@@ -595,6 +615,22 @@ class PipetteWindow(Gtk.ApplicationWindow):
     def set_palette_slot(self, index, color, what):
         self.edit(what, lambda: self.store.set_color(self.palette_id, index, color))
 
+    def palette_drop(self, index, color, moved_from):
+        """A color dropped on a slot of your palette. From elsewhere, or with Ctrl held, it's kept there;
+        from this palette, it moves: in among the colors, or to an empty slot."""
+        palette = self.palette()
+        if palette.built_in:
+            return
+        if moved_from is None or dnd.ctrl_held():
+            self.set_palette_slot(index, color, _("Replace a color") if palette.colors[index] else _("Keep a color"))
+        elif palette.colors[index] is None:
+            def change():
+                self.store.set_color(self.palette_id, index, color)
+                self.store.set_color(self.palette_id, moved_from, None)
+            self.edit(_("Move a color"), change)
+        else:
+            self.edit(_("Move a color"), lambda: self.store.move_color(self.palette_id, moved_from, index))
+
     def remove_palette_slot(self, index):
         self.edit(_("Remove a slot"), lambda: self.store.remove_slot(self.palette_id, index))
 
@@ -680,6 +716,17 @@ class PipetteWindow(Gtk.ApplicationWindow):
         def change():
             self.pantry[index] = color
         self.edit(what, change)
+
+    def pantry_drop(self, index, color, moved_from):
+        """A color dropped on a Pantry slot. From elsewhere, or with Ctrl held, it's kept there; from the
+        Pantry, it changes places with the slot's color."""
+        if moved_from is None or dnd.ctrl_held():
+            self.set_pantry(index, color)
+            return
+
+        def change():
+            self.pantry[index], self.pantry[moved_from] = self.pantry[moved_from], self.pantry[index]
+        self.edit(_("Move a color"), change)
 
     def keep_in_pantry(self, color):
         if color in self.pantry:

@@ -16,6 +16,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, Gtk, Pango, PangoCairo
 
 import colors
+import dnd
 import swatches
 from i18n import _
 
@@ -28,7 +29,8 @@ class Sample(Gtk.DrawingArea):
     """"Aa Text" in the current color, on the background color."""
 
     def __init__(self, panel):
-        super().__init__(tooltip_text=_("The current color as text, on the background color"))
+        super().__init__(tooltip_text=_("The current color as text, on the background color. Drop a color "
+                                        "here for a new background."))
         self.panel = panel
         self.set_size_request(108, 48)
         self.connect("draw", self.on_draw)
@@ -114,6 +116,9 @@ class ContrastPanel(Gtk.Box):
         self.against_button.add(ColorChip(self))
         self.against_button.get_style_context().add_class("xl-chip")
         self.against_button.connect("clicked", lambda button: self.open_menu(button))
+        # the background can be dragged out, and a color dropped on it or on the sample
+        dnd.Source(self.against_button, lambda _x, _y: (self.against, 1.0, "background"))
+        dnd.Target(self.against_button, self.dropped)
         top.pack_end(self.against_button, False, False, 0)
         background = Gtk.Label(label=_("Background"))
         background.get_style_context().add_class("dim-label")
@@ -122,6 +127,7 @@ class ContrastPanel(Gtk.Box):
 
         row = Gtk.Box(spacing=12)
         self.sample = Sample(self)
+        dnd.Target(self.sample, self.dropped)
         row.pack_start(self.sample, False, False, 0)
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER)
         self.ratio = Gtk.Label(xalign=0, selectable=False)
@@ -164,7 +170,8 @@ class ContrastPanel(Gtk.Box):
                    else _("Contrast %s, not enough for text") % colors.ratio_text(ratio))
         self.ratio.get_accessible().set_name(summary)
         hex_ = colors.hex_of(self.against)
-        self.against_button.set_tooltip_text(_("Background color, %s: click to change it") % hex_)
+        self.against_button.set_tooltip_text(
+            _("Background color, %s: click to change it, or drop a color on it") % hex_)
         self.against_button.get_accessible().set_name(_("Background color, %s") % hex_)
         self.sample.queue_draw()
         self.against_button.queue_draw()
@@ -175,6 +182,10 @@ class ContrastPanel(Gtk.Box):
         self.against = tuple(colors.to_bytes(rgb))
         self.on_against(colors.hex_of(self.against).lower())
         self.refresh()
+
+    def dropped(self, parsed, _x, _y, _source):
+        self.set_against(colors.over(parsed["rgb"], parsed["alpha"], self.against))
+        return True
 
     def swap(self):
         old = self.against

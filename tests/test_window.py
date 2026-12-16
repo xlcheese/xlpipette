@@ -36,6 +36,9 @@ class Window(unittest.TestCase):
     def tearDown(self):
         self.window.destroy()
         settle()
+        # each test starts from fresh settings and palettes
+        for name in os.listdir(config.CONFIG_DIR) if os.path.isdir(config.CONFIG_DIR) else ():
+            os.remove(os.path.join(config.CONFIG_DIR, name))
 
     def test_value_box_reads_any_format(self):
         w = self.window
@@ -136,6 +139,88 @@ class Window(unittest.TestCase):
         self.assertTrue(w.lock.get_visible())
         self.assertFalse(w.palette_grid.editable)
         self.assertFalse(w.menus.items["palette-rename"].get_sensitive())
+
+    def cell_middle(self, grid, index):
+        x, y, w, h = grid.cell_rect(grid.shown().index(index))
+        return x + w / 2, y + h / 2
+
+    def drop_on(self, grid, index, color, moved_from=None):
+        """A color dropped on a grid's slot, as a drag would drop it; moved_from: a slot of the same grid."""
+        source = None
+        if moved_from is not None:
+            grid.dnd.dragged = (colors.parse(grid.colors[moved_from])["rgb"], 1.0, moved_from)
+            source = grid.dnd
+            color = grid.colors[moved_from]
+        accepted = grid.can_drop(*self.cell_middle(grid, index), source)
+        if accepted:
+            grid.dropped(colors.parse(color), *self.cell_middle(grid, index), source)
+        grid.dnd.dragged = None
+        return accepted
+
+    def test_drop_into_pantry_and_swap(self):
+        w = self.window
+        self.assertTrue(self.drop_on(w.pantry_grid, 2, "#336699"))
+        self.assertEqual(w.pantry[2], "#336699")
+        self.drop_on(w.pantry_grid, 0, "#ff0000")
+        self.drop_on(w.pantry_grid, 2, None, moved_from=0)      # dragged within: they change places
+        self.assertEqual(w.pantry[:3], ["#336699", None, "#ff0000"])
+        self.assertIn("Move a color", w.undo_button.get_tooltip_text())
+        w.undo()
+        self.assertEqual(w.pantry[:3], ["#ff0000", None, "#336699"])
+        self.assertFalse(self.drop_on(w.pantry_grid, 0, None, moved_from=0))    # not onto itself
+
+    def test_drop_into_palette_moves_and_keeps(self):
+        w = self.window
+        w.palette_id = w.store.add("Mine")
+        w.refresh_palettes()
+        for index, color in enumerate(("#111111", "#222222", "#333333")):
+            self.drop_on(w.palette_grid, index, color)
+        self.assertEqual(w.palette().colors[:4], ["#111111", "#222222", "#333333", None])
+        self.drop_on(w.palette_grid, 2, None, moved_from=0)     # in among the colors: the others move up
+        self.assertEqual(w.palette().colors[:3], ["#222222", "#333333", "#111111"])
+        self.drop_on(w.palette_grid, 5, None, moved_from=1)     # to an empty slot: it leaves a gap
+        self.assertEqual(w.palette().colors[:6], ["#222222", None, "#111111", None, None, "#333333"])
+        w.undo()
+        self.assertEqual(w.palette().colors[:3], ["#222222", "#333333", "#111111"])
+        w.set_palette("tango")
+        self.assertFalse(self.drop_on(w.palette_grid, 0, "#123456"))   # built in: no drops
+
+    def test_drop_on_the_color(self):
+        w = self.window
+        w.state.set_rgb((0, 0, 0))
+        w.drop_color({"rgb": (102, 51, 153), "alpha": 0.5})
+        self.assertEqual(w.state.hex, "#663399")
+        self.assertEqual(w.state.alpha, 0.5)
+        self.assertEqual(w.recent[0], "#663399")                 # from another app, so it's in Recent
+        self.assertEqual(colors.to_bytes(w.swatch.previous), (0, 0, 0))
+
+    def test_drop_on_the_background(self):
+        w = self.window
+        w.contrast.dropped({"rgb": (0, 0, 0), "alpha": 1.0}, 0, 0, None)
+        self.assertEqual(w.settings["against"], "#000000")
+
+    def test_dragged_color_carries_the_chosen_format(self):
+        import dnd
+        w = self.window
+        w.do_action("format-rgb")
+        self.assertTrue(dnd.text_of((255, 0, 0)).startswith("rgb("))
+        self.drop_on(w.pantry_grid, 0, "#336699")
+        rgb, alpha, index = w.pantry_grid.color_at(*self.cell_middle(w.pantry_grid, 0))
+        self.assertEqual((colors.to_bytes(rgb), alpha, index), ((0x33, 0x66, 0x99), 1.0, 0))
+        self.assertIsNone(w.pantry_grid.color_at(*self.cell_middle(w.pantry_grid, 5)))   # empty
+
+    def test_lock_hidden_on_your_own_palette_at_start(self):
+        w = self.window
+        key = w.store.add("Mine")
+        settings = config.load_settings()
+        settings["palette"] = key
+        other = window.PipetteWindow(None, settings)
+        other.show()
+        settle()
+        self.assertEqual(other.palette_id, key)
+        self.assertFalse(other.lock.get_visible())
+        other.destroy()
+        settle()
 
     def test_pantry_clear_can_be_undone(self):
         w = self.window

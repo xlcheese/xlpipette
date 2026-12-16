@@ -182,5 +182,23 @@ class Names(unittest.TestCase):
             self.assertEqual(names.plain_parts(rgb), (modifier, hue), code)
 
 
+class DragAndDrop(unittest.TestCase):
+    def test_x_color_both_ways(self):
+        import dnd
+        data = dnd.pack_x_color((102, 51, 153), 0.5)
+        self.assertEqual(len(data), 8)
+        parsed = dnd.unpack_x_color(data)
+        self.assertEqual(colors.to_bytes(parsed["rgb"]), (102, 51, 153))
+        self.assertEqual(parsed["alpha"], 0.5)
+        self.assertIsNone(dnd.unpack_x_color(b"\x00\x01"))
+
+    def test_dropped_text(self):
+        import dnd
+        self.assertEqual(colors.to_bytes(dnd.parse_text("  #3465a4\n")["rgb"]), (0x34, 0x65, 0xa4))
+        self.assertEqual(colors.to_bytes(dnd.parse_text("dark olive green")["rgb"]), (0x55, 0x6b, 0x2f))
+        self.assertIsNone(dnd.parse_text("a whole paragraph of words, " * 20))
+        self.assertIsNone(dnd.parse_text(""))
+
+
 if __name__ == "__main__":
     unittest.main()
