@@ -168,6 +168,25 @@ class Store:
         item["colors"] = with_room(item["colors"])
         self.save()
 
+    # In the Rack a palette shows its colors only, without its empty slots: these take places counted
+    # that way, and keep the empty slots where they are
+
+    def insert_color(self, key, place, color):
+        """Puts a color in among the others, before the place-th color (or after the last)."""
+        item = self._item(key)
+        filled = [i for i, c in enumerate(item["colors"]) if c]
+        index = filled[place] if place < len(filled) else (filled[-1] + 1 if filled else 0)
+        item["colors"].insert(index, clean(color))
+        item["colors"] = with_room(item["colors"])
+        self.save()
+
+    def arrange(self, key, start, place):
+        """Moves the start-th color to before the place-th (counted before it moves)."""
+        item = self._item(key)
+        filled = [i for i, c in enumerate(item["colors"]) if c]
+        color = item["colors"].pop(filled[start])
+        self.insert_color(key, place - 1 if place > start else place, color)
+
     def sort(self, key, how):
         item = self._item(key)
         filled = [c for c in item["colors"] if c]

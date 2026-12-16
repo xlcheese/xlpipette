@@ -17,6 +17,8 @@ Colors can be dragged out of a strip, and dropped on one of your own palettes to
 import gi
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
+gi.require_version("Pango", "1.0")
+gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, Gtk, Pango, PangoCairo
 
 import colors
@@ -46,6 +48,7 @@ class Strip(Gtk.DrawingArea):
         self.weights = []
         self.hover = None
         self.drop_over = False
+        self.drop_place = None      # where a dropped color would go: before the drop_place-th color
         self.ticking = False
         self.set_size_request(CARD_WIDTH, STRIP_HEIGHT + 2 * RING)
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
@@ -157,6 +160,17 @@ class Strip(Gtk.DrawingArea):
                 rgb = colors.parse(color)["rgb"]
                 ink = (0.1, 0.1, 0.1, 1) if colors.luminance(rgb) > 0.36 else (1, 1, 1, 1)
                 self.centered(cr, color.upper().lstrip("#"), x + w / 2, height / 2, ink, w - 4, mono=True)
+        if self.drop_over and self.drop_place is not None and self.colors:
+            # where the color will go: a bar between two colors
+            stripes = self.stripes()
+            x = stripes[self.drop_place][0] if self.drop_place < len(stripes) else stripes[-1][0] + stripes[-1][1]
+            x = min(max(x, RING + 2), width - RING - 2)
+            cr.rectangle(x - 2, RING - 3, 4, height - 2 * RING + 6)
+            cr.set_source_rgb(1, 1, 1)
+            cr.fill()
+            cr.rectangle(x - 1, RING - 2, 2, height - 2 * RING + 4)
+            cr.set_source_rgb(*accent(self))
+            cr.fill()
         if self.card.loaded or self.drop_over:
             swatches.rounded(cr, 1, 1, width - 2, height - 2, 9)
             cr.set_source_rgb(*accent(self))
@@ -218,19 +232,27 @@ class Strip(Gtk.DrawingArea):
 
     # --- drops: onto your own palettes only
 
+    def place_at(self, x):
+        """Where a color dropped at x goes: before the first color whose middle is right of x."""
+        return sum(1 for left, w in self.stripes() if left + w / 2 < x)
+
     def drop_hover(self, x, _y):
         over = x is not None
-        if over != self.drop_over:
-            self.drop_over = over
+        place = self.place_at(x) if over else None
+        if over != self.drop_over or place != self.drop_place:
+            self.drop_over, self.drop_place = over, place
             self.queue_draw()
 
-    def dropped(self, parsed, _x, _y, source):
+    def dropped(self, parsed, x, _y, source):
+        place = self.place_at(x)
         self.drop_hover(None, None)
         if self.card.palette.built_in:
             return False
+        window = self.card.rack.window
         if source is self.dnd and source.dragged:
-            return False        # dropped back where it came from
-        self.card.rack.window.add_to_palette(self.card.key, dnd.hex_of(parsed))
+            window.arrange_palette(self.card.key, source.dragged[2][1], place)     # moved within the strip
+        else:
+            window.add_to_palette(self.card.key, dnd.hex_of(parsed), place if self.colors else None)
         return True
 
 
@@ -349,8 +371,8 @@ class Rack(Gtk.Window):
         outer.pack_start(scroller, True, True, 0)
 
         outer.pack_start(Gtk.Separator(), False, False, 0)
-        hint = Gtk.Label(label=_("Click a palette to show it in the picker. Hover a color to see its value, and "
-                                 "drag it onto a palette, the Pantry or the picker."),
+        hint = Gtk.Label(label=_("Click a palette to show it in the picker. Hover a color to see its value; drag "
+                                 "it to a new place in its palette, onto another, the Pantry or the picker."),
                          xalign=0, wrap=True, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
         hint.get_style_context().add_class("dim-label")
         hint.get_style_context().add_class("xl-small")
@@ -471,6 +493,10 @@ class Rack(Gtk.Window):
                    (_("_Duplicate…"), lambda: self.window.duplicate_palette(key, self))]
         if not palette.built_in:
             entries.append((_("_Rename…"), lambda: self.window.rename_palette(key, self)))
+        sorts = [(_("By _Hue"), "hue"), (_("By _Lightness"), "lightness"), (_("By _Chroma"), "chroma"),
+                 (_("_Reverse"), "reverse")]
+        entries.append((_("Sort a _Copy") if palette.built_in else _("_Sort Colors"),
+                        [(label, lambda how=how: self.window.sort_palette(key, how)) for label, how in sorts]))
         entries.append((_("_Export as a GIMP Palette…"), lambda: self.window.export_palette(key, self)))
         if not palette.built_in:
             entries += [None, (_("De_lete"), lambda: self.window.delete_palette(key))]
@@ -479,7 +505,15 @@ class Rack(Gtk.Window):
                 menu.append(Gtk.SeparatorMenuItem())
                 continue
             item = Gtk.MenuItem.new_with_mnemonic(entry[0])
-            item.connect("activate", lambda _i, run=entry[1]: run())
+            if isinstance(entry[1], list):
+                submenu = Gtk.Menu()
+                for label, run in entry[1]:
+                    sub = Gtk.MenuItem.new_with_mnemonic(label)
+                    sub.connect("activate", lambda _i, run=run: run())
+                    submenu.append(sub)
+                item.set_submenu(submenu)
+            else:
+                item.connect("activate", lambda _i, run=entry[1]: run())
             menu.append(item)
         menu.show_all()
         menu.attach_to_widget(self, None)

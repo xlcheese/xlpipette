@@ -315,6 +315,56 @@ class Window(unittest.TestCase):
         self.assertFalse(helper.menus.items["tips"].get_sensitive())
         helper.destroy()
 
+    def test_rack_arranges_and_sorts(self):
+        w = self.window
+        mine = w.store.add("Mine", ["#ff0000", None, "#00ff00", "#0000ff"])     # with a gap
+        w.toggle_rack()
+        strip = w.rack.cards[mine].strip
+        filled = lambda: [c for c in w.store.get(mine).colors if c]   # noqa: E731
+        w.arrange_palette(mine, 2, 0)                     # blue to the front
+        self.assertEqual(filled(), ["#0000ff", "#ff0000", "#00ff00"])
+        self.assertIsNone(w.store.get(mine).colors[2])    # the gap stays
+        self.assertEqual(strip.colors, filled())
+        w.arrange_palette(mine, 0, 3)                     # and to the end
+        self.assertEqual(filled(), ["#ff0000", "#00ff00", "#0000ff"])
+        w.add_to_palette(mine, "#ffffff", 1)              # dropped between red and green
+        self.assertEqual(filled(), ["#ff0000", "#ffffff", "#00ff00", "#0000ff"])
+        w.undo()
+        self.assertEqual(filled(), ["#ff0000", "#00ff00", "#0000ff"])
+        w.sort_palette(mine, "reverse")
+        self.assertEqual(filled(), ["#0000ff", "#00ff00", "#ff0000"])
+        self.assertIn("Reverse the order", w.undo_button.get_tooltip_text())
+
+    def test_sorting_a_built_in_palette_makes_a_copy(self):
+        w = self.window
+        keys = w.store.keys()
+        w.sort_palette("grays", "reverse")
+        copy = w.palette_id
+        self.assertNotIn(copy, keys)
+        self.assertEqual(w.palette().name, "Grays (sorted)")
+        self.assertEqual(w.palette().colors[0], "#ffffff")
+        self.assertEqual(w.store.get("grays").colors[0], "#000000")     # the built-in one is as it was
+        w.undo()
+        self.assertEqual(w.store.keys(), keys)
+
+    def test_rack_drop_goes_where_it_lands(self):
+        w = self.window
+        mine = w.store.add("Mine", ["#ff0000", "#00ff00"])
+        w.toggle_rack()
+        settle()
+        strip = w.rack.cards[mine].strip
+        (x0, w0), (x1, w1) = strip.stripes()
+        self.assertEqual(strip.place_at(x0 + 1), 0)
+        self.assertEqual(strip.place_at(x1 - 1), 1)
+        self.assertEqual(strip.place_at(x1 + w1 - 1), 2)
+        strip.dropped({"rgb": (0, 0, 255), "alpha": 1.0}, x1 - 1, 20, None)
+        self.assertEqual([c for c in w.store.get(mine).colors if c], ["#ff0000", "#0000ff", "#00ff00"])
+        strip.dnd.dragged = ((255, 0, 0), 1.0, (mine, 0))                 # red dragged to the end
+        (*_, (xl, wl)) = strip.stripes()
+        strip.dropped({"rgb": (255, 0, 0), "alpha": 1.0}, xl + wl - 1, 20, strip.dnd)
+        strip.dnd.dragged = None
+        self.assertEqual([c for c in w.store.get(mine).colors if c], ["#0000ff", "#00ff00", "#ff0000"])
+
     def test_pantry_clear_can_be_undone(self):
         w = self.window
         w.state.set_rgb((1, 2, 3))

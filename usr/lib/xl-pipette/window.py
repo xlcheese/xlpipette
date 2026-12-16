@@ -560,7 +560,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.syncing = True
             self.palette_combo.set_active_id(palette.key)
             self.syncing = False
-        for action in ("palette-rename", "palette-delete", "sort"):
+        for action in ("palette-rename", "palette-delete"):
             self.menus.set_sensitive(action, not palette.built_in)
         if self.rack:
             self.rack.refresh()
@@ -645,13 +645,42 @@ class PipetteWindow(Gtk.ApplicationWindow):
         else:
             self.edit(_("Move a color"), lambda: self.store.move_color(self.palette_id, moved_from, index))
 
-    def add_to_palette(self, key, color):
-        """A color dropped on a palette in the Rack: it goes in the palette's first empty slot."""
+    def add_to_palette(self, key, color, place=None):
+        """A color dropped on a palette in the Rack: in among its colors before the place-th, or with no
+        place, in its first empty slot."""
         palette = self.store.get(key)
         if palette is None or palette.built_in:
             return
+        if place is not None:
+            self.edit(_("Keep a color"), lambda: self.store.insert_color(key, place, color))
+            return
         index = palette.colors.index(None) if None in palette.colors else len(palette.colors)
         self.edit(_("Keep a color"), lambda: self.store.set_color(key, index, color))
+
+    def arrange_palette(self, key, start, place):
+        """A color dragged to a new place in its own palette, in the Rack."""
+        palette = self.store.get(key)
+        if palette is None or palette.built_in or place in (start, start + 1):
+            return
+        self.edit(_("Move a color"), lambda: self.store.arrange(key, start, place))
+
+    def sort_palette(self, key, how):
+        """Sorts a palette's colors for good (Undo takes it back). A built-in palette can't change, so it
+        gets a sorted copy, which is then shown."""
+        palette = self.store.get(key)
+        if palette is None:
+            return
+        names = {"hue": _("Sort by hue"), "lightness": _("Sort by lightness"), "chroma": _("Sort by chroma"),
+                 "reverse": _("Reverse the order")}
+        if not palette.built_in:
+            self.edit(names[how], lambda: self.store.sort(key, how))
+            return
+
+        def change():
+            copy = self.store.duplicate(key, self.store.unique_name(_("%s (sorted)") % self.shown_name(palette)))
+            self.store.sort(copy, how)
+            self.palette_id = copy
+        self.edit(names[how], change)
 
     def remove_palette_slot(self, index):
         self.edit(_("Remove a slot"), lambda: self.store.remove_slot(self.palette_id, index))
@@ -805,11 +834,8 @@ class PipetteWindow(Gtk.ApplicationWindow):
             self.export_palette(self.palette_id)
         elif action == "rack":
             self.toggle_rack()
-        elif action.startswith("sort-") and not self.palette().built_in:
-            names = {"hue": _("Sort by hue"), "lightness": _("Sort by lightness"), "chroma": _("Sort by chroma"),
-                     "reverse": _("Reverse the order")}
-            how = action[5:]
-            self.edit(names[how], lambda: self.store.sort(self.palette_id, how))
+        elif action.startswith("sort-"):
+            self.sort_palette(self.palette_id, action[5:])
         elif action == "tips":
             self.tips.show_next()
         elif action == "shortcuts":
