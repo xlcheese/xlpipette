@@ -738,6 +738,20 @@ class Loupe(unittest.TestCase):
         self.assertEqual(session.color_at(6, 2), "#000000")
         self.assertEqual(session.color_at(50, -3), "#000000")      # kept on the picture
 
+    def test_a_modal_dialog_doesnt_take_the_loupes_events(self):
+        # Generate a Palette runs modal; its grab mustn't reach the loupe (the eyedropper froze in it)
+        still = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 4, 4)
+        dialog = Gtk.Dialog(modal=True)
+        dialog.show()
+        session = eyedropper.LoupeSession(still, lambda color: None)
+        loupe = eyedropper.LoupeWindow(session, None)
+        self.assertIsNot(loupe.get_group(), dialog.get_group())
+        dialog.grab_add()
+        self.assertIsNone(loupe.get_group().get_current_grab())
+        dialog.grab_remove()
+        loupe.destroy()
+        dialog.destroy()
+
     def test_zoom_stays_in_range(self):
         still = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 4, 4)
         session = eyedropper.LoupeSession(still, lambda color: None)

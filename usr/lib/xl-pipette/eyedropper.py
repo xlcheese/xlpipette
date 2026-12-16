@@ -446,6 +446,10 @@ class LoupeWindow(Gtk.Window):
         self.own_grab = monitor is None
         super().__init__(type=Gtk.WindowType.POPUP if self.own_grab else Gtk.WindowType.TOPLEVEL)
         self.session = session
+        # A group of its own: a modal dialog's grab (Generate a Palette's, while it runs) would otherwise
+        # take the loupe's clicks, keys and motion, and it couldn't pick or be cancelled
+        self.group = Gtk.WindowGroup()
+        self.group.add_window(self)
         self.set_title(_("Draw a box around the colors") if session.region else _("Pick a color"))
         self.set_app_paintable(True)
         self.set_decorated(False)

@@ -111,6 +111,8 @@ class GenerateDialog(Gtk.Dialog):
         super().__init__(title=_("Generate a Palette"), transient_for=parent, modal=True, resizable=False)
         self.rgb = tuple(round(x) for x in rgb)
         self.seed = 0
+        self.closed = False         # destroyed: a pick that ends later has nowhere to go
+        self.connect("destroy", lambda _d: setattr(self, "closed", True))
         self.named_by_hand = False
         self.setting_name = False
         shuffle = self.add_button(_("_Shuffle"), SHUFFLE)
@@ -182,6 +184,8 @@ class GenerateDialog(Gtk.Dialog):
         eyedropper.pick(self, self.on_picked)
 
     def on_picked(self, color):
+        if self.closed:
+            return
         self.pick_button.set_sensitive(True)
         if color:
             self.set_base_text(color)
