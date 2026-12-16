@@ -137,19 +137,21 @@ X11 = os.path.exists(colors.X11_FILE)
 class Names(unittest.TestCase):
     def test_exact_names(self):
         import names
-        self.assertEqual(names.describe((0, 128, 128)), ("teal", True))
+        self.assertEqual(names.describe((0, 128, 128)), ("Teal", True))
         self.assertEqual(names.describe((0x34, 0x65, 0xa4)), ("Tango Sky Blue 2", True))
 
     def test_nearest_name(self):
         import names
-        self.assertEqual(names.describe((0xfe, 0x01, 0x02)), ("red", False))
+        self.assertEqual(names.describe((0xfe, 0x01, 0x02)), ("Red", False))
 
     def test_names_read_as_words(self):
         import names
-        self.assertEqual(names.describe((0x55, 0x6b, 0x2f)), ("dark olive green", True))
+        self.assertEqual(names.describe((0x55, 0x6b, 0x2f)), ("Dark Olive Green", True))
         self.assertEqual(colors.spoken("darkolivegreen"), "dark olive green")
         self.assertEqual(colors.spoken("rebeccapurple"), "rebecca purple")
         self.assertEqual(colors.spoken("red"), "red")
+        self.assertEqual(names.title("light goldenrod yellow"), "Light Goldenrod Yellow")
+        self.assertEqual(names.sentence("close to Teal"), "Close to Teal")
 
     def test_spaced_names_parse(self):
         rgb = lambda text: colors.to_bytes(colors.parse(text)["rgb"])  # noqa: E731
@@ -161,7 +163,7 @@ class Names(unittest.TestCase):
         import names
         self.assertEqual(colors.to_bytes(colors.parse("Steel Blue 3")["rgb"]), (0x4f, 0x94, 0xcd))
         self.assertEqual(colors.x11_spoken("steelblue3"), "steel blue 3")
-        self.assertEqual(names.describe((0x4f, 0x94, 0xcd)), ("steel blue 3", True))
+        self.assertEqual(names.describe((0x4f, 0x94, 0xcd)), ("Steel Blue 3", True))
         # X11's gray is not CSS's gray: the CSS one wins
         self.assertEqual(colors.to_bytes(colors.parse("gray")["rgb"]), (128, 128, 128))
 

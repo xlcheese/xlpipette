@@ -45,6 +45,16 @@ def _bytes(code):
     return tuple(int(code.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
 
 
+def title(words):
+    """A name as a name is written: "dark olive green" is "Dark Olive Green", as on a paint chip."""
+    return " ".join(word[:1].upper() + word[1:] for word in words.split())
+
+
+def sentence(text):
+    """Text that starts a line starts with a capital: "close to Teal" is "Close to Teal"."""
+    return text[:1].upper() + text[1:]
+
+
 def _names():
     global _ENTRIES, _EXACT
     if _ENTRIES is None:
@@ -56,16 +66,16 @@ def _names():
                 _EXACT[code] = name
                 _ENTRIES.append((name, colors.rgb_to_oklab(*_bytes(code))))
         for code, name in colors._NAME_OF.items():
-            add(code, colors.spoken(name))
+            add(code, title(colors.spoken(name)))
         for code, name in TANGO_NAMES.items():
             add(code, "Tango " + name)
         for key, code in colors.x11_names().items():
-            add(code, colors.x11_spoken(key))
+            add(code, title(colors.x11_spoken(key)))
     return _ENTRIES, _EXACT
 
 
 def describe(rgb):
-    """(name, exact) for an sRGB color 0..255: ("teal", True), or ("steel blue 3", False) for the nearest
+    """(name, exact) for an sRGB color 0..255: ("Teal", True), or ("Steel Blue 3", False) for the nearest
     name to a color that has none."""
     entries, exact = _names()
     code = colors.hex_of(rgb)[1:].lower()

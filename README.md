@@ -20,11 +20,11 @@ button in the title bar.
 - GIMP palettes (.gpl) can be imported and exported.
 - An eyedropper that works on Cinnamon, MATE and XFCE, on X11 and Wayland, without GNOME's screenshot
   service: the screen is frozen and shown with a magnifier, so you can pick the exact pixel.
-- The color's name: its CSS, Tango or X11 name, or the nearest one ("close to steel blue 3"), judged
-  in OKLab as your eye would, and written as words ("dark olive green", not "darkolivegreen"). CSS and
+- The color's name: its CSS, Tango or X11 name, or the nearest one ("Close to Steel Blue 3"), judged
+  in OKLab as your eye would, and written as a name ("Dark Olive Green", not "darkolivegreen"). CSS and
   X11 names can be typed into the value box, with or without spaces.
 - The color in plain words, from the ISCC–NBS System of Color Designation: 267 names made of a few
-  simple words, such as "moderate greenish blue" or "greenish white".
+  simple words, such as "Moderate greenish blue" or "Greenish white".
 - Contrast: the color as text on a background of your choice, with the contrast ratio and whether it is
   enough for text (WCAG 2 AA and AAA) and for large text and icons. Swap the two to try it the other way.
 - The Palette Rack (Ctrl+R): every palette at once, in a window beside the picker. Each is a strip of its

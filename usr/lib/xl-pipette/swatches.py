@@ -23,6 +23,7 @@ from gi.repository import Gdk, Gtk
 
 import colors
 import dnd
+import names
 from i18n import _
 
 
@@ -286,8 +287,8 @@ class SwatchGrid(Gtk.DrawingArea):
                 return False
             tooltip.set_text(_("Empty: click to keep the current color here, or drop a color on it"))
         else:
-            name = colors.name_of(color)
-            tooltip.set_text(f"{color.upper()}  {name}" if name else color.upper())
+            name, exact = names.describe(rgb_of_hex(color))
+            tooltip.set_text(f"{color.upper()}  {name}" if exact else color.upper())
         position = self.shown().index(index)
         x, y, w, h = self.cell_rect(position)
         rect = Gdk.Rectangle()

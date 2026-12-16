@@ -401,10 +401,12 @@ class PipetteWindow(Gtk.ApplicationWindow):
 
     def show_name(self):
         name, exact = names.describe(self.state.rgb)
-        self.name_label.set_text(name if exact else _("close to %s") % name)
+        # A name is written as a name ("Dark Olive Green"); the plain words as a description ("Deep
+        # yellow green"). Each line starts with a capital.
+        self.name_label.set_text(names.sentence(name if exact else _("close to %s") % name))
         words = names.plain(self.state.rgb)
-        # not "black" twice; the line stays, empty, so the window keeps its size
-        self.plain_label.set_text(words if words.lower() != name.lower() else "")
+        # not "Black" twice; the line stays, empty, so the window keeps its size
+        self.plain_label.set_text(names.sentence(words) if words.lower() != name.lower() else "")
 
     def set_against(self, color):
         self.settings["against"] = color

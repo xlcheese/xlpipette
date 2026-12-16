@@ -302,11 +302,11 @@ class Window(unittest.TestCase):
     def test_name_line(self):
         w = self.window
         w.use_swatch(0, "#008080")
-        self.assertEqual(w.name_label.get_text(), "teal")
-        self.assertEqual(w.plain_label.get_text(), "strong bluish green")
+        self.assertEqual(w.name_label.get_text(), "Teal")
+        self.assertEqual(w.plain_label.get_text(), "Strong bluish green")
         w.use_swatch(0, "#fe0102")
-        self.assertEqual(w.name_label.get_text(), "close to red")
-        self.assertEqual(w.plain_label.get_text(), "vivid reddish orange")
+        self.assertEqual(w.name_label.get_text(), "Close to Red")
+        self.assertEqual(w.plain_label.get_text(), "Vivid reddish orange")
         w.use_swatch(0, "#000000")
         self.assertEqual(w.plain_label.get_text(), "")  # the same words as the name
 
