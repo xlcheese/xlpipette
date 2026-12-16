@@ -298,7 +298,12 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.lock.set_tooltip_text(_("Built in: make a copy to change it"))
         self.lock.set_no_show_all(True)     # shown only for a built-in palette, whatever show_all() does
         palette_row.pack_start(self.lock, False, False, 0)
-        self.palette_combo = Gtk.ComboBoxText(tooltip_text=_("The palette shown"))
+        # Your palettes, then each collection of built-in ones in a submenu: (label, id)
+        self.palette_combo = Gtk.ComboBox(model=Gtk.TreeStore(str, str), id_column=1,
+                                          tooltip_text=_("The palette shown"))
+        cell = Gtk.CellRendererText(ellipsize=Pango.EllipsizeMode.END, width_chars=14)
+        self.palette_combo.pack_start(cell, True)
+        self.palette_combo.add_attribute(cell, "text", 0)
         self.palette_combo.set_row_separator_func(lambda model, it: model[it][1] == "sep")
         self.palette_combo.connect("changed", self.on_palette_chosen)
         palette_row.pack_end(self.palette_combo, False, False, 0)
@@ -528,23 +533,42 @@ class PipetteWindow(Gtk.ApplicationWindow):
     def fill_palette_combo(self):
         """The palettes, then New and Import."""
         self.syncing = True
-        self.palette_combo.remove_all()
-        for key in self.store.keys():
-            palette = self.store.get(key)
-            self.palette_combo.append(key, _(palette.name) if palette.built_in else palette.name)
-        self.palette_combo.append("sep", "")
-        self.palette_combo.append("new", _("New palette…"))
-        self.palette_combo.append("import", _("Import a GIMP palette…"))
-        self.palette_combo.set_active_id(self.palette_id)
+        model = self.palette_combo.get_model()
+        model.clear()
+        yours = [key for key in self.store.keys() if key not in palettes.BUILT_IN]
+        for key in yours:
+            model.append(None, [self.store.get(key).name, key])
+        if yours:
+            model.append(None, ["", "sep"])
+        for title, keys in palettes.COLLECTIONS:
+            group = model.append(None, [_(title), "group:" + title])
+            for key in keys:
+                model.append(group, [_(palettes.BUILT_IN[key][0]), key])
+        model.append(None, ["", "sep"])
+        model.append(None, [_("New palette…"), "new"])
+        model.append(None, [_("Import a GIMP palette…"), "import"])
+        self.choose_in_combo(self.palette_id)
         self.syncing = False
+
+    def choose_in_combo(self, key):
+        """Like set_active_id, which in GTK 3 looks only at the top rows, but finds a palette in a collection."""
+        found = []
+        model = self.palette_combo.get_model()
+        model.foreach(lambda m, path, it: m[it][1] == key and not found.append(it.copy()))
+        if found:
+            self.palette_combo.set_active_iter(found[0])
 
     def on_palette_chosen(self, combo):
         if self.syncing:
             return
         key = combo.get_active_id()
-        if key in ("new", "import"):
+        if key and key.startswith("group:"):
             self.syncing = True
-            combo.set_active_id(self.palette_id)    # the palette shown stays chosen
+            self.choose_in_combo(self.palette_id)    # a collection's own name, at the top of its submenu
+            self.syncing = False
+        elif key in ("new", "import"):
+            self.syncing = True
+            self.choose_in_combo(self.palette_id)    # the palette shown stays chosen
             self.syncing = False
             GLib.idle_add(lambda: self.do_action("palette-" + key) and False)
         elif key and key != "sep":
@@ -558,7 +582,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.lock.set_visible(palette.built_in)
         if self.palette_combo.get_active_id() != palette.key:
             self.syncing = True
-            self.palette_combo.set_active_id(palette.key)
+            self.choose_in_combo(palette.key)
             self.syncing = False
         for action in ("palette-rename", "palette-delete"):
             self.menus.set_sensitive(action, not palette.built_in)

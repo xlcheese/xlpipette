@@ -25,10 +25,44 @@ TANGO = [
 # 36 even steps from black to white
 GRAYS = ["#%02x%02x%02x" % ((round(i * 255 / 35),) * 3) for i in range(36)]
 
-BUILT_IN = {
-    "tango": (N_("Tango"), TANGO),
-    "grays": (N_("Grays"), GRAYS),
-}
+# The 216 "web-safe" colors of the early web: each of red, green and blue a multiple of 51
+WEB_SAFE = ["#%02x%02x%02x" % (r, g, b) for r in range(0, 256, 51) for g in range(0, 256, 51)
+            for b in range(0, 256, 51)]
+
+
+def _css_named():
+    """CSS's named colors, each color once, around the color wheel."""
+    import colors
+    unique = sorted({"#" + code.lower() for code in colors.CSS_NAMES.values()})
+    return sorted(unique, key=_by_hue)
+
+
+def _iscc_nbs():
+    import iscc_nbs
+    return [code for _number, _modifier, _hue, code in iscc_nbs.CENTROIDS]
+
+
+def _collections():
+    import library
+    basics = [("tango", N_("Tango"), TANGO), ("grays", N_("Grays"), GRAYS),
+              ("css", N_("CSS Named Colors"), _css_named()), ("web-safe", N_("Web Safe"), WEB_SAFE),
+              ("iscc-nbs", N_("ISCC–NBS Colors"), _iscc_nbs())]
+    return [(N_("Basics"), basics), (N_("The Kitchen"), library.KITCHEN), (N_("Linux Mint"), library.LINUX_MINT),
+            (N_("Charts"), library.CHARTS), ("ColorBrewer", library.COLORBREWER)]
+
+
+# The built-in palettes, in collections: [(collection, [key, …])], and each by its key: (name, colors)
+COLLECTIONS = []
+BUILT_IN = {}
+COLLECTION_OF = {}
+
+
+def _load_built_in():
+    for title, members in _collections():
+        COLLECTIONS.append((title, [key for key, _name, _colors in members]))
+        for key, name, colors_ in members:
+            BUILT_IN[key] = (name, colors_)
+            COLLECTION_OF[key] = title
 
 
 # --- your own palettes, kept in palettes.json in the settings folder
@@ -275,3 +309,6 @@ def write_gpl(name, colors_):
             label = colors.name_of(color) or color.lower()
             lines.append("%3d %3d %3d\t%s" % (rgb + (label,)))
     return "\n".join(lines) + "\n"
+
+
+_load_built_in()
