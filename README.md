@@ -22,21 +22,21 @@
   <br><i>The picker with the Gruvbox palette: pick, name, check contrast and keep colors in one window.</i>
 </p>
 
-Use xl-Pipette on its own, or as the helper other programs (such as Theme Roller) call when they need a
-color. It has an eyedropper that works without GNOME, 103 built-in palettes, palettes of your own, and
+Use xl-Pipette on its own, or as the helper other programs (such as [Theme Roller](https://github.com/xlcheese/theme-roller)) call when they need a
+color. It has an eyedropper that works without GNOME, 100+ built-in palettes, palettes of your own, and
 palettes made for you from a color, an image or anything on the screen.
 
 ## Choosing a color
 
 - **Four color areas:** a hue ring and triangle, a hue bar and square, a spectrum, and an OKLCH area that
   shows which colors the screen can't show.
-- **Sliders drawn with color visuals:** HSV, HSL or OKLCH, then RGB and Alpha, each with a number box and
+- **Sliders painted with their colors:** HSV, HSL or OKLCH, then RGB and Alpha, each with a number box and
   up and down arrows (Shift: ten steps).
-- The value as **Hex**, **RGB**, **HSL** or **OKLCH**, in **CSS syntax**. OKLCH values are written with the fewest digits
+- **The value in Hex, RGB, HSL or OKLCH,** in CSS syntax. OKLCH values are written with the fewest digits
   that give back exactly the same color.
 - **The color's name:** its CSS, Tango or X11 name, or the nearest one ("Close to Steel Blue 3"), judged in
   OKLab as your eye would. CSS and X11 names can be typed into the value box, with or without spaces.
-- The color in plain words, from the ISCC–NBS System of Color Designation, such as "Moderate greenish
+- **The color in plain words,** from the ISCC–NBS System of Color Designation, such as "Moderate greenish
   blue" or "Greenish white".
 - **Contrast checker:** the color as text on a background of your choice, with the contrast ratio and whether it is
   enough for text (WCAG 2 AA and AAA) and for large text and icons. Swap the two to try it the other way.
@@ -46,7 +46,7 @@ palettes made for you from a color, an image or anything on the screen.
 |:---:|:---:|
 | The OKLCH area: the faded part is beyond what the screen can show | Every menu at once, in a [Buffet menu](https://github.com/xlcheese/buffet-menu) |
 
-## The eyedropper with loupe
+## The eyedropper with a loupe
 
 ![The eyedropper](screenshots/eyedropper.png)
 
@@ -176,7 +176,7 @@ used on its own:
 - `make install` installs everything under `/usr` (or `PREFIX`, into `DESTDIR`)
 - `make pot` updates `po/xl-pipette.pot` after any text in the program changes
 
-The icon is made by `data/make_icon.py`: Theme Roller's color vortex (`data/vortex.jpg`, the picture in
+The icon is made by `data/make_icon.py`: [Theme Roller](https://github.com/xlcheese/theme-roller)'s color vortex (`data/vortex.jpg`, the picture in
 Theme Roller's icon), with the pipette drawing from its eye. Each PNG is drawn for its own size, so the
 border stays one sharp pixel and the pipette's outline stays visible:
 
