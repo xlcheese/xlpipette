@@ -31,6 +31,7 @@ if CHOOSING_X11:
 
 import colors
 import config
+import paths
 from i18n import _
 from window import PipetteWindow
 
@@ -103,15 +104,29 @@ def parse_arguments(argv):
     return options
 
 
+def mac_settings():
+    """On a Mac: the window's buttons on the left, as there, and the dark theme in Dark Mode."""
+    import subprocess
+    settings = Gtk.Settings.get_default()
+    settings.set_property("gtk-decoration-layout", "close,minimize,maximize:")
+    try:
+        style = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleInterfaceStyle"], capture_output=True,
+                               text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        style = ""
+    settings.set_property("gtk-application-prefer-dark-theme", style == "Dark")
+
+
 def main(argv):
     options = parse_arguments(argv[1:])
     GLib.set_prgname("xl-pipette")          # the window's class matches the .desktop file,
     Gdk.set_program_class("xl-pipette")     # so the panel groups the window with its menu entry
     GLib.set_application_name(config.APP_NAME)
     # the icon is installed under the app's ID; from the source folder, it's in usr/share/icons
-    Gtk.IconTheme.get_default().append_search_path(
-        os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "share", "icons")))
+    Gtk.IconTheme.get_default().append_search_path(os.path.join(paths.SHARE, "icons"))
     Gtk.Window.set_default_icon_name(config.APP_ID)
+    if paths.MAC:
+        mac_settings()
     app = PipetteApplication(options)
     app.run(argv[:1])
     return app.exit_code

@@ -1,0 +1,48 @@
+# Builds xl-Pipette.app and its .dmg on GitHub's Mac, tries them, and keeps the .dmg (the run's
+# Artifacts) and what the check saw (the mac-ci branch: test results and screenshots).
+name: Mac app
+
+on:
+  push:
+    branches: [main, mac]
+    paths: ["usr/lib/xl-pipette/**", "usr/share/**", "po/**", "mac/**", "tests/**", ".github/workflows/mac.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build xl-Pipette.app and the .dmg
+        run: sh mac/build.sh 2>&1 | tee build-log.txt
+
+      - name: Check it
+        if: always()
+        run: sh mac/ci/check.sh ci-results
+
+      - name: Keep the .dmg
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xl-Pipette-mac
+          path: mac/dist/*.dmg
+          if-no-files-found: warn
+
+      - name: Keep the results on the mac-ci branch
+        if: always()
+        run: |
+          mkdir -p ci-results
+          tail -n 200 build-log.txt > ci-results/build-log.txt 2>/dev/null || true
+          echo "${{ github.sha }}" > ci-results/commit.txt
+          cd ci-results
+          git init -q -b mac-ci
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Mac check of ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mac-ci

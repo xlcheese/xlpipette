@@ -154,7 +154,7 @@ class Switcher(Gtk.Popover):
 
     def on_key(self, _popover, event):
         if self.search.has_focus() or not event.string or not event.string.isprintable() or event.state & (
-                Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK):
+                Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK | Gdk.ModifierType.META_MASK):
             return False
         self.search.grab_focus_without_selecting()
         return self.search.handle_event(event)

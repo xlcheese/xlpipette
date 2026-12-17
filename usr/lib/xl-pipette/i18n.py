@@ -11,12 +11,35 @@ import gettext
 import locale
 import os
 
+import paths
 
-# Translations: share/locale/<language>/LC_MESSAGES/xl-pipette.mo, two folders up from this
-# file. That is /usr/share/locale once installed, and usr/share/locale in the source folder
-# after "make".
+
+# Translations: share/locale/<language>/LC_MESSAGES/xl-pipette.mo (see paths.py). That is
+# /usr/share/locale once installed, and usr/share/locale in the source folder after "make".
 TEXT_DOMAIN = "xl-pipette"
-LOCALE_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "share", "locale"))
+
+
+def _mac_languages():
+    """An app opened from the Finder gets no LANG: the languages chosen in System Settings, for gettext."""
+    import subprocess
+    try:
+        listed = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True,
+                                text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return
+    # ( "de-DE", "en-US" ): de_DE, de, en_US, en; Brazilian Portuguese is pt-BR
+    names = []
+    for item in listed.replace("(", "").replace(")", "").split(","):
+        code = item.strip().strip('"').replace("-", "_")
+        if code:
+            names += [code, code.split("_")[0]]
+    if names:
+        os.environ["LANGUAGE"] = ":".join(dict.fromkeys(names))
+
+
+if paths.MAC and not any(os.environ.get(name) for name in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG")):
+    _mac_languages()
+LOCALE_DIR = os.path.join(paths.SHARE, "locale")
 try:
     locale.setlocale(locale.LC_ALL, "")
 except locale.Error:
@@ -25,6 +48,41 @@ gettext.bindtextdomain(TEXT_DOMAIN, LOCALE_DIR)
 gettext.textdomain(TEXT_DOMAIN)
 _ = gettext.gettext
 ngettext = gettext.ngettext         # for text with a number in it: "1 day", "3 days"
+
+
+
+def keys(text):
+    """Keyboard shortcuts written in the code, not translated, such as "Ctrl+G": as they read here."""
+    return text
+
+
+if paths.MAC:
+    import re
+
+    # On a Mac, shortcuts read the Mac's way: Ctrl+Shift+D is ⇧⌘D (the menus' ⌘ is GTK's "primary" key),
+    # and the Ctrl held to copy a dragged color is ⌥ Option. In every language: German writes Strg and
+    # Umschalt, Spanish Mayús, French Maj, Italian Maiusc.
+    _MODIFIERS = {"ctrl": "⌘", "strg": "⌘", "shift": "⇧", "umschalt": "⇧", "mayús": "⇧", "maj": "⇧",
+                  "maiusc": "⇧", "alt": "⌥"}
+    _ORDER = "⌥⇧⌘"
+    _SHORTCUT = re.compile(r"\b((?:(?:Ctrl|Strg|Shift|Umschalt|Mayús|Maj|Maiusc|Alt)\+)+)(\w+|\S)")
+    _HELD = re.compile(r"\b(?:Ctrl|Strg)\b(?!\+)")
+
+    def mac_keys(text):
+        def shortcut(match):
+            held = {_MODIFIERS[word.lower()] for word in match.group(1).split("+") if word}
+            key = match.group(2)
+            # ⇧⌘D and ⇧F10, but ⇧ Arrow keys
+            return "".join(k for k in _ORDER if k in held) + (" " if len(key) > 3 else "") + key
+        return _HELD.sub("⌥ Option", _SHORTCUT.sub(shortcut, text))
+
+    def _(text):
+        return mac_keys(gettext.gettext(text))
+
+    def ngettext(one, many, count):
+        return mac_keys(gettext.ngettext(one, many, count))
+
+    keys = mac_keys
 
 
 def N_(text):

@@ -17,7 +17,10 @@ the same L look equally bright, which HSL's lightness doesn't promise.
 """
 
 import math
+import os
 import re
+
+import paths
 
 CHROMA_MAX = 0.37   # a little past the most colorful sRGB color (about 0.32): the OKLCH area's top
 
@@ -174,7 +177,8 @@ def spoken(name):
 # The X11 color names, from the X server's list: the CSS names came from it, and it has more, such as
 # "steel blue 3" and "gray 50". Read when first needed; a name that is also a CSS name keeps the CSS
 # color (X11's "gray" is lighter).
-X11_FILE = "/usr/share/X11/rgb.txt"
+X11_FILES = ("/usr/share/X11/rgb.txt",                    # Linux
+             os.path.join(paths.SHARE, "X11", "rgb.txt"))  # the Mac app carries a copy (mac/rgb.txt)
 _X11 = None
 
 
@@ -184,11 +188,14 @@ def x11_names():
     if _X11 is None:
         _X11 = {}
         _X11_SPOKEN.clear()
-        try:
-            with open(X11_FILE, encoding="latin-1") as file:
-                lines = file.read().splitlines()
-        except OSError:
-            lines = []
+        lines = []
+        for path in X11_FILES:
+            try:
+                with open(path, encoding="latin-1") as file:
+                    lines = file.read().splitlines()
+                break
+            except OSError:
+                continue
         for line in lines:
             parts = line.split()
             if len(parts) < 4 or line.startswith("!") or not all(p.isdigit() for p in parts[:3]):

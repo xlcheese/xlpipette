@@ -23,7 +23,10 @@ from gi.repository import Gdk, GLib, Gtk, Pango
 
 from i18n import _  # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+try:
+    from paths import HERE          # in xl-Pipette, where its files are (in the Mac app too)
+except ImportError:
+    HERE = os.path.dirname(os.path.abspath(__file__))
 
 # A copy of icons/buffet-menu-symbolic.svg, used when the script is run on its own without the icons folder
 ICON_SVG = """<?xml version="1.0" encoding="UTF-8"?>

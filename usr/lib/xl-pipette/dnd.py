@@ -24,6 +24,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk
 
 import colors
+import paths
 
 X_COLOR = "application/x-color"
 COLOR, TEXT = 1, 2
@@ -69,9 +70,11 @@ def targets():
 
 
 def ctrl_held():
-    """Whether Ctrl is down: dropping with it copies a color instead of moving it."""
+    """Whether Ctrl is down (on a Mac, ⌥ Option, as in the Finder): dropping with it copies a color
+    instead of moving it."""
     keymap = Gdk.Keymap.get_for_display(Gdk.Display.get_default())
-    return bool(keymap.get_modifier_state() & Gdk.ModifierType.CONTROL_MASK)
+    held = Gdk.ModifierType.MOD1_MASK if paths.MAC else Gdk.ModifierType.CONTROL_MASK
+    return bool(keymap.get_modifier_state() & held)
 
 
 def icon(rgb, alpha=1.0, size=32):

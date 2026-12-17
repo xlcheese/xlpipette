@@ -25,6 +25,7 @@ import eyedropper
 import menus
 import names
 import palettes
+import paths
 import generate
 import picture
 import rack
@@ -32,9 +33,18 @@ import sliders
 import swatches
 import switcher
 import tips
-from i18n import _, ngettext
+from i18n import _, keys, ngettext
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = paths.HERE
+
+def primary_only(display, state):
+    """Whether the shortcut key alone is held: Ctrl, or ⌘ on a Mac (where ⌘ sets two modifiers at once)."""
+    primary = Gdk.Keymap.get_for_display(display).get_modifier_mask(Gdk.ModifierIntent.PRIMARY_ACCELERATOR)
+    others = (Gtk.accelerator_get_default_mod_mask() | primary) & ~primary
+    if paths.MAC:
+        others &= ~(Gdk.ModifierType.META_MASK | Gdk.ModifierType.MOD2_MASK)
+    return bool(state & primary) and not state & others
+
 
 CSS = b"""
 .xl-step { min-width: 0; min-height: 0; padding: 1px 0; }
@@ -212,7 +222,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
             button.set_mode(False)      # drawn as a button, not a round radio
             button.set_image(Gtk.Image.new_from_icon_name(f"xl-pipette-{view}-symbolic", Gtk.IconSize.BUTTON))
             accel = areas.VIEWS.index(view) + 1
-            button.set_tooltip_text(f"{VIEW_NAMES[view]} (Ctrl+{accel})")
+            button.set_tooltip_text(f"{VIEW_NAMES[view]} ({keys(f'Ctrl+{accel}')})")
             button.get_accessible().set_name(VIEW_NAMES[view].split(":")[0])
             button.connect("toggled", self.on_view_button, view)
             first = first or button
@@ -1004,8 +1014,7 @@ class PipetteWindow(Gtk.ApplicationWindow):
         if isinstance(focus, Gtk.Entry):
             # The value box and the number boxes get their own editing keys (Ctrl+C copies the text chosen in
             # them, Ctrl+V pastes there) before the menus' shortcuts do
-            mods = event.state & Gtk.accelerator_get_default_mod_mask()
-            copy_without_selection = (mods == Gdk.ModifierType.CONTROL_MASK and
+            copy_without_selection = (primary_only(self.get_display(), event.state) and
                                       Gdk.keyval_to_lower(event.keyval) == Gdk.KEY_c and
                                       not focus.get_selection_bounds())
             if not copy_without_selection and self.propagate_key_event(event):
@@ -1158,29 +1167,29 @@ class PipetteWindow(Gtk.ApplicationWindow):
 
     def show_shortcuts(self):
         rows = [
-            (_("Copy the value"), "Ctrl+C"), (_("Paste a color"), "Ctrl+V"),
-            (_("Pick a color from the screen"), "Ctrl+D"),
-            (_("Write the value as Hex, RGB, HSL or OKLCH"), "Alt+1 … Alt+4"),
-            (_("Triangle, Square, Spectrum or OKLCH area"), "Ctrl+1 … Ctrl+4"),
+            (_("Copy the value"), keys("Ctrl+C")), (_("Paste a color"), keys("Ctrl+V")),
+            (_("Pick a color from the screen"), keys("Ctrl+D")),
+            (_("Write the value as Hex, RGB, HSL or OKLCH"), keys("Alt+1 … Alt+4")),
+            (_("Triangle, Square, Spectrum or OKLCH area"), keys("Ctrl+1 … Ctrl+4")),
             (_("Move the marker in the color area"), _("Arrow keys")),
             (_("Move it ten times as far"), _("Shift+Arrow keys")),
             (_("Change a slider"), _("Arrow keys, or scroll")),
             (_("Use a swatch"), _("Enter or Space")),
             (_("A swatch's menu"), _("Menu key or Shift+F10")),
             (_("Copy a dragged color instead of moving it"), _("Ctrl while dropping")),
-            (_("Undo or redo a change to the palettes"), "Ctrl+Z, Ctrl+Shift+Z"),
-            (_("Generate a palette from the color"), "Ctrl+G"),
-            (_("Make a palette from a screen selection"), "Ctrl+Shift+D"),
-            (_("Open or close the Palette Rack"), "Ctrl+R"),
-            (_("Search the Extended Library, in the Rack"), "Ctrl+F"),
-            (_("Open the menu"), "F10"),
+            (_("Undo or redo a change to the palettes"), keys("Ctrl+Z, Ctrl+Shift+Z")),
+            (_("Generate a palette from the color"), keys("Ctrl+G")),
+            (_("Make a palette from a screen selection"), keys("Ctrl+Shift+D")),
+            (_("Open or close the Palette Rack"), keys("Ctrl+R")),
+            (_("Search the Extended Library, in the Rack"), keys("Ctrl+F")),
+            (_("Open the menu"), keys("F10")),
         ]
         dialog = Gtk.Dialog(title=_("Keyboard Shortcuts"), transient_for=self, modal=True)
         dialog.add_button(_("_Close"), Gtk.ResponseType.CLOSE)
         grid = Gtk.Grid(column_spacing=24, row_spacing=6, margin=12)
-        for line, (what, keys) in enumerate(rows):
+        for line, (what, shortcut) in enumerate(rows):
             grid.attach(Gtk.Label(label=what, xalign=0), 0, line, 1, 1)
-            key = Gtk.Label(label=keys, xalign=0)
+            key = Gtk.Label(label=shortcut, xalign=0)
             key.get_style_context().add_class("dim-label")
             grid.attach(key, 1, line, 1, 1)
         dialog.get_content_area().add(grid)

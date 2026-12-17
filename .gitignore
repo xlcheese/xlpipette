@@ -11,3 +11,6 @@ debian/debhelper-build-stamp
 usr/share/locale/
 usr/share/applications/
 debian/*.debhelper
+# built by mac/build.sh
+mac/build/
+mac/dist/

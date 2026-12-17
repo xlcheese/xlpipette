@@ -42,6 +42,7 @@ import itertools
 import math
 import os
 import secrets
+import subprocess
 
 import cairo
 import gi
@@ -51,6 +52,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo
 
+import paths
 from i18n import _
 
 CINNAMON = ("org.cinnamon.Screenshot", "/org/cinnamon/Screenshot", "org.cinnamon.Screenshot")
@@ -64,6 +66,7 @@ ZOOMS = (4, 6, 8, 10, 12, 14, 16, 20, 24)    # screen units per pixel
 DEFAULT_ZOOM = 14                   # 11 pixels across
 
 _counter = itertools.count()
+NOT_ALLOWED = "not allowed"         # a Mac's answer when xl-Pipette may not record the screen
 
 
 def to_hex(r, g, b):
@@ -118,7 +121,9 @@ def pick(widget, done):
     """Let the user pick a color from a still picture of the screen, with a magnifier; if no picture can
     be had, the plain pick. done("#rrggbb") or done(None)."""
     def got_still(still, own_grab):
-        if still is None:
+        if still is NOT_ALLOWED:
+            GLib.idle_add(lambda: done(None) and False)
+        elif still is None:
             pick_plain(widget, done)
         else:
             show_loupe(still, own_grab=own_grab, done=done)
@@ -130,7 +135,9 @@ def pick_region(widget, done):
     done(pixbuf) with the picture in the box, or done(None) when cancelled; done(False) if no picture of
     the screen can be had."""
     def got_still(still, own_grab):
-        if still is None:
+        if still is NOT_ALLOWED:
+            GLib.idle_add(lambda: done(None) and False)
+        elif still is None:
             GLib.idle_add(lambda: done(False) and False)
         else:
             show_loupe(still, own_grab=own_grab, done=done, region=True)
@@ -138,7 +145,15 @@ def pick_region(widget, done):
 
 
 def take_still(widget, got_still):
-    """A still picture of the whole screen: got_still(pixbuf, own_grab), or got_still(None, False)."""
+    """A still picture of the whole screen: got_still(pixbuf, own_grab), or got_still(None, False); on a Mac
+    without the permission to record the screen, got_still(NOT_ALLOWED, False)."""
+    if paths.MAC:
+        if not mac_may_record():
+            mac_explain_permission(widget)
+            got_still(NOT_ALLOWED, False)
+        else:
+            got_still(mac_still(), False)
+        return
     if can_grab():
         root = Gdk.get_default_root_window()
         still = Gdk.pixbuf_get_from_window(root, 0, 0, root.get_width(), root.get_height())
@@ -346,6 +361,97 @@ def _x11_pick(widget, done):
         done(None)
 
 
+# --- on a Mac
+
+def _core_graphics():
+    import ctypes
+    import ctypes.util
+    return ctypes.CDLL(ctypes.util.find_library("CoreGraphics")
+                       or "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+
+
+def mac_may_record():
+    """Whether macOS lets xl-Pipette picture the screen (System Settings, Privacy & Security, Screen &
+    System Audio Recording). Without it, a picture shows the desktop but none of the windows."""
+    try:
+        preflight = _core_graphics().CGPreflightScreenCaptureAccess
+        preflight.restype = __import__("ctypes").c_bool
+        return bool(preflight())
+    except (OSError, AttributeError):
+        return True         # can't tell: try, and see
+
+
+def mac_explain_permission(widget):
+    """Asks macOS for the permission (the first time, macOS asks the user itself) and says where to give it."""
+    try:
+        request = _core_graphics().CGRequestScreenCaptureAccess
+        request.restype = __import__("ctypes").c_bool
+        request()
+    except (OSError, AttributeError):
+        pass
+    toplevel = widget.get_toplevel() if widget is not None else None
+    dialog = Gtk.MessageDialog(transient_for=toplevel if isinstance(toplevel, Gtk.Window) else None,
+                               modal=True, message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK,
+                               text=_("Allow xl-Pipette to see the screen"))
+    dialog.format_secondary_text(_(
+        "To pick colors from the screen, xl-Pipette needs macOS's permission. Open System Settings, then "
+        "Privacy & Security, then Screen & System Audio Recording, and turn on xl-Pipette. Then quit "
+        "xl-Pipette and open it again."))
+    dialog.run()
+    dialog.destroy()
+
+
+def mac_still():
+    """The whole desktop as one picture, from macOS's screencapture: one picture a display, put where GTK
+    sees that display, at the sharpest display's scale (2 on a Retina screen). None if it fails."""
+    display = Gdk.Display.get_default()
+    count = display.get_n_monitors()
+    files = [_tempfile() for _i in range(count)]
+    try:
+        subprocess.run(["/usr/sbin/screencapture", "-x", "-t", "png", *files], check=True, timeout=20,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"Couldn't take a picture of the screen: {error}")
+        for path in files:
+            if os.path.exists(path):
+                os.unlink(path)
+        return None
+    shots = [_load_and_remove(path) if os.path.exists(path) else None for path in files]
+    # screencapture writes the main display first, then the others, as macOS lists them, and GTK lists
+    # the displays in the same order; should the sizes not fit, match each picture to a display by shape
+    geometries = [display.get_monitor(i).get_geometry() for i in range(count)]
+
+    def fits(shot, geometry):
+        return shot is not None and abs(shot.get_width() * geometry.height
+                                        - shot.get_height() * geometry.width) <= max(shot.get_width(), 1)
+
+    if not all(fits(shot, geometry) for shot, geometry in zip(shots, geometries)):
+        left = [shot for shot in shots if shot is not None]
+        shots = []
+        for geometry in geometries:
+            match = next((shot for shot in left if fits(shot, geometry)), None)
+            if match is not None:
+                left.remove(match)
+            shots.append(match)
+    if not any(shots):
+        return None
+    scale = max(shot.get_width() / max(1, geometry.width) for shot, geometry in zip(shots, geometries) if shot)
+    width = max(g.x + g.width for g in geometries)
+    height = max(g.y + g.height for g in geometries)
+    still = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, round(width * scale), round(height * scale))
+    still.fill(0x000000ff)
+    for shot, geometry in zip(shots, geometries):
+        if shot is None:
+            continue
+        w, h = round(geometry.width * scale), round(geometry.height * scale)
+        if (shot.get_width(), shot.get_height()) != (w, h):
+            shot = shot.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
+        if shot.get_has_alpha():
+            shot = shot.composite_color_simple(w, h, GdkPixbuf.InterpType.NEAREST, 255, 8, 0, 0)
+        shot.copy_area(0, 0, w, h, still, round(geometry.x * scale), round(geometry.y * scale))
+    return still
+
+
 # --- the magnifier over the still picture
 
 def monitors():
@@ -466,7 +572,12 @@ class LoupeWindow(Gtk.Window):
             geometry = monitors()[monitor]
             self.origin = (geometry.x, geometry.y)
             self.set_default_size(geometry.width, geometry.height)
-            self.fullscreen_on_monitor(self.get_screen(), monitor)
+            if paths.MAC:
+                # over the display, not full-screen: that would be a Space of its own, slid in
+                self.move(geometry.x, geometry.y)
+                self.set_skip_taskbar_hint(True)
+            else:
+                self.fullscreen_on_monitor(self.get_screen(), monitor)
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
                         | Gdk.EventMask.POINTER_MOTION_MASK
                         | Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK | Gdk.EventMask.KEY_PRESS_MASK)

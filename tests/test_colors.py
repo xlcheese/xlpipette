@@ -131,7 +131,7 @@ class Contrast(unittest.TestCase):
         self.assertEqual(colors.over((0, 0, 0), 0.5, (255, 255, 255)), (127.5, 127.5, 127.5))
 
 
-X11 = os.path.exists(colors.X11_FILE)
+X11 = any(os.path.exists(path) for path in colors.X11_FILES)
 
 
 class Names(unittest.TestCase):
