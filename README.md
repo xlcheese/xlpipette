@@ -127,7 +127,9 @@ python3 usr/lib/xl-pipette/xl_pipette.py
 
 ## Asking for a color from another program
 
-![Helper mode](screenshots/helper.png)
+| ![Helper mode](screenshots/helper.png) | ![Barebones mode](screenshots/barebones.png) |
+|:---:|:---:|
+| Helper mode | Barebones mode (`--barebones`) |
 
 ```bash
 xl-pipette --color '#1c6872' --title 'Accent color'

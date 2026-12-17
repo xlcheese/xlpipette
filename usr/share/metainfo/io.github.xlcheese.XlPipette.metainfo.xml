@@ -66,6 +66,10 @@
       <caption>Asked for a color by another program</caption>
       <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/helper.png</image>
     </screenshot>
+    <screenshot>
+      <caption>Barebones: only the color area and the value</caption>
+      <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/barebones.png</image>
+    </screenshot>
   </screenshots>
   <branding>
     <color type="primary" scheme_preference="light">#d9d9d9</color>
