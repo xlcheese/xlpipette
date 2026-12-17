@@ -28,57 +28,57 @@ palettes made for you from a color, an image or anything on the screen.
 
 ## Choosing a color
 
-- Four color areas: a hue ring and triangle, a hue bar and square, a spectrum, and an OKLCH area that
+- **Four color areas:** a hue ring and triangle, a hue bar and square, a spectrum, and an OKLCH area that
   shows which colors the screen can't show.
-- Sliders drawn as GIMP draws them: HSV, HSL or OKLCH, then RGB and Alpha, each with a number box and
+- **Sliders drawn with color visuals:** HSV, HSL or OKLCH, then RGB and Alpha, each with a number box and
   up and down arrows (Shift: ten steps).
-- The value as Hex, RGB, HSL or OKLCH, in CSS syntax. OKLCH values are written with the fewest digits
+- The value as **Hex**, **RGB**, **HSL** or **OKLCH**, in **CSS syntax**. OKLCH values are written with the fewest digits
   that give back exactly the same color.
-- The color's name: its CSS, Tango or X11 name, or the nearest one ("Close to Steel Blue 3"), judged in
+- **The color's name:** its CSS, Tango or X11 name, or the nearest one ("Close to Steel Blue 3"), judged in
   OKLab as your eye would. CSS and X11 names can be typed into the value box, with or without spaces.
 - The color in plain words, from the ISCC–NBS System of Color Designation, such as "Moderate greenish
   blue" or "Greenish white".
-- Contrast: the color as text on a background of your choice, with the contrast ratio and whether it is
+- **Contrast checker:** the color as text on a background of your choice, with the contrast ratio and whether it is
   enough for text (WCAG 2 AA and AAA) and for large text and icons. Swap the two to try it the other way.
-- Recent shows your last colors, and the Pantry keeps 12 for later.
+- **Recent** shows your last colors, and the **Pantry** keeps 12 for later.
 
 | ![The OKLCH area](screenshots/oklch.png) | ![The Buffet menu](screenshots/buffet-menu.png) |
 |:---:|:---:|
 | The OKLCH area: the faded part is beyond what the screen can show | Every menu at once, in a [Buffet menu](https://github.com/xlcheese/buffet-menu) |
 
-## The eyedropper
+## The eyedropper with loupe
 
 ![The eyedropper](screenshots/eyedropper.png)
 
 Pick a color from anywhere on the screen (Ctrl+D), on Cinnamon, MATE and XFCE, on X11 and Wayland,
-without GNOME's screenshot service. The screen is frozen and the loupe shows each pixel: scroll to zoom,
+without GNOME's screenshot service. The screen is frozen and the loupe shows each pixel for precise picking: scroll to zoom,
 and the arrow keys move one pixel at a time.
 
 ## Palettes
 
 ![The Palette Rack](screenshots/rack.png)
 
-- 103 built-in palettes in collections: Basics (Tango, Grays, Gruvbox, Material, Google's Material
+- **100+ built-in palettes in collections:** Basics (Tango, Grays, Gruvbox, Material, Google's Material
   Static and Material Baseline tonal palettes, CSS named colors, web-safe and ISCC–NBS colors), The
   Kitchen (28 of xl-Pipette's own), Linux Mint's Mint-Y and Mint-X accents, Charts (Okabe–Ito, Viridis
   and other colorblind-friendly colors), ColorBrewer, and Retro & Web (old computers and consoles,
   desktops and web frameworks).
-- My Palettes, your bookmarks: the palettes you made and the built-in ones you starred (Tango, Grays,
+- **My Palettes, your bookmarks:** the palettes you made and the built-in ones you starred (Tango, Grays,
   Gruvbox and Material to start). The button beside the Palette heading shows the palette as a strip
   of its colors: click it to choose another, or search all of them by name or by color.
-- The Palette Rack (Ctrl+R): My Palettes in your order (drag one by its handle to move it), and the
+- **The Palette Rack (Ctrl+R):** My Palettes in your order (drag one by its handle to move it), and the
   Extended Library of every built-in palette, searchable by a word such as blue, pastel or warm, or a
   code such as #e63946. Hover a color to see its value; click a palette to show it in the picker.
-- Palettes of your own, changed in place: click a "+" to keep the current color there, right-click a
+- **Palettes of your own, changed in place:** click a "+" to keep the current color there, right-click a
   color to replace, clear or remove it. Changes are saved as you go, and Undo and Redo take them back.
   Duplicate, rename, sort, export or delete a palette from its menu in the Rack.
-- A palette always takes the same room in the window: a long one gets smaller swatches, so even 256
+- **A palette always takes the same room in the window:** a long one gets smaller swatches, so even 256
   colors show at once. Tonal palettes keep one hue to a row.
-- Drag and drop: drag any swatch onto the Pantry, one of your palettes, the color area or the Contrast
+- **Drag and drop:** drag any swatch onto the Pantry, one of your palettes, the color area or the Contrast
   background. Inside a palette a drag moves a color (hold Ctrl to copy it). Colors also travel to and
   from other apps: GTK color buttons, GIMP and Inkscape take the exact color, and a text editor gets the
   value in your chosen format.
-- GIMP palettes (.gpl) of any length can be imported and exported.
+- **GIMP palettes** (.gpl) of any length can be imported and exported.
 
 ## Making palettes
 
