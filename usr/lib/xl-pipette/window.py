@@ -349,11 +349,18 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.palette_button.add(inside)
         self.switcher = switcher.Switcher(self, self.palette_button)
         self.palette_button.set_popover(self.switcher)
-        palette_row.pack_end(self.palette_button, True, True, 0)
         self.rack_button = icon_button("xl-pipette-rack-symbolic", _("Palette Rack: see all your palettes (Ctrl+R)"))
         self.rack_button.connect("clicked", lambda _b: self.do_action("rack"))
-        palette_row.pack_end(self.rack_button, False, False, 0)
         column.pack_start(palette_row, False, False, 0)
+        if self.standard:
+            palette_row.pack_end(self.palette_button, True, True, 0)
+            palette_row.pack_end(self.rack_button, False, False, 0)
+        else:
+            # the helper's column is narrower: the two buttons get a line of their own, under the heading
+            buttons_row = Gtk.Box(spacing=6)
+            buttons_row.pack_start(self.rack_button, False, False, 0)
+            buttons_row.pack_start(self.palette_button, True, True, 0)
+            column.pack_start(buttons_row, False, False, 0)
 
         cell, gap = (34, 4) if self.standard else (24, 3)
         self.palette_grid = swatches.SwatchGrid(palettes.COLUMNS, cell=cell, gap=gap, name=_("Palette"),
