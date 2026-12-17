@@ -1,0 +1,200 @@
+🍺  /opt/homebrew/Cellar/at-spi2-core/2.62.2: 203 files, 4.5MB
+[32m==>[0m [1mInstalling gtk+3 dependency: [32mfribidi[39m (1.0.18)[0m
+[34m==>[0m [1mPouring fribidi--1.0.18.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/fribidi/1.0.18: 69 files, 763.6KB
+[32m==>[0m [1mInstalling gtk+3 dependency: [32mgdk-pixbuf[39m (2.44.8)[0m
+[34m==>[0m [1mPouring gdk-pixbuf--2.44.8.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/gdk-pixbuf/2.44.8: 152 files, 4MB
+[32m==>[0m [1mInstalling gtk+3 dependency: [32mgsettings-desktop-schemas[39m (51.0)[0m
+[34m==>[0m [1mPouring gsettings-desktop-schemas--51.0.arm64_sequoia.bottle.tar.gz[0m
+Warning: Schema “org.gnome.system.locale” has path “/system/locale/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy” has path “/system/proxy/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.http” has path “/system/proxy/http/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.https” has path “/system/proxy/https/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.ftp” has path “/system/proxy/ftp/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.socks” has path “/system/proxy/socks/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+🍺  /opt/homebrew/Cellar/gsettings-desktop-schemas/51.0: 109 files, 7.1MB
+[32m==>[0m [1mInstalling gtk+3 dependency: [32mhicolor-icon-theme[39m (0.18)[0m
+[34m==>[0m [1mPouring hicolor-icon-theme--0.18.all.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/hicolor-icon-theme/0.18: 8 files, 81.3KB
+[32m==>[0m [1mInstalling gtk+3 dependency: [32mlibepoxy[39m (1.5.10)[0m
+[34m==>[0m [1mPouring libepoxy--1.5.10.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/libepoxy/1.5.10: 11 files, 2.7MB
+[32m==>[0m [1mInstalling gtk+3 dependency: [32mlibdatrie[39m (0.2.14)[0m
+[34m==>[0m [1mPouring libdatrie--0.2.14.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/libdatrie/0.2.14: 20 files, 276.1KB
+[32m==>[0m [1mInstalling gtk+3 dependency: [32mlibthai[39m (0.1.30)[0m
+[34m==>[0m [1mPouring libthai--0.1.30.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/libthai/0.1.30: 30 files, 955KB
+[32m==>[0m [1mInstalling gtk+3 dependency: [32mpango[39m (1.59.0)[0m
+[34m==>[0m [1mPouring pango--1.59.0.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/pango/1.59.0: 69 files, 3.8MB
+[32m==>[0m [1mInstalling [32mgtk+3[39m[0m
+[34m==>[0m [1mPouring gtk+3--3.24.52_1.arm64_sequoia.bottle.tar.gz[0m
+Warning: Schema “org.gnome.system.locale” has path “/system/locale/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy” has path “/system/proxy/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.http” has path “/system/proxy/http/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.https” has path “/system/proxy/https/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.ftp” has path “/system/proxy/ftp/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.socks” has path “/system/proxy/socks/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+gtk3-update-icon-cache: Cache file created successfully.
+🍺  /opt/homebrew/Cellar/gtk+3/3.24.52_1: 749 files, 60MB
+[32m==>[0m [1mInstalling dependencies for pygobject3:[0m [32mgobject-introspection[39m and [32mpy3cairo[39m[0m
+[32m==>[0m [1mInstalling pygobject3 dependency: [32mgobject-introspection[39m (1.86.0_6)[0m
+[34m==>[0m [1mPouring gobject-introspection--1.86.0_6.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/gobject-introspection/1.86.0_6: 605 files, 6MB
+[32m==>[0m [1mInstalling pygobject3 dependency: [32mpy3cairo[39m (1.29.2_1)[0m
+[34m==>[0m [1mPouring py3cairo--1.29.2_1.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/py3cairo/1.29.2_1: 22 files, 1.1MB
+[32m==>[0m [1mInstalling [32mpygobject3[39m[0m
+[34m==>[0m [1mPouring pygobject3--3.58.1_1.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/pygobject3/3.58.1_1: 67 files, 1.8MB
+[34m==>[0m [1mPouring librsvg--2.63.4_1.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/librsvg/2.63.4_1: 21 files, 13.3MB
+[34m==>[0m [1mPouring adwaita-icon-theme--51.0.all.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/adwaita-icon-theme/51.0: 844 files, 13.1MB
+mkdir -p usr/share/locale/de/LC_MESSAGES/
+msgfmt --check --output-file=usr/share/locale/de/LC_MESSAGES/xl-pipette.mo po/de.po
+mkdir -p usr/share/locale/es/LC_MESSAGES/
+msgfmt --check --output-file=usr/share/locale/es/LC_MESSAGES/xl-pipette.mo po/es.po
+mkdir -p usr/share/locale/fr/LC_MESSAGES/
+msgfmt --check --output-file=usr/share/locale/fr/LC_MESSAGES/xl-pipette.mo po/fr.po
+mkdir -p usr/share/locale/it/LC_MESSAGES/
+msgfmt --check --output-file=usr/share/locale/it/LC_MESSAGES/xl-pipette.mo po/it.po
+mkdir -p usr/share/locale/nl/LC_MESSAGES/
+msgfmt --check --output-file=usr/share/locale/nl/LC_MESSAGES/xl-pipette.mo po/nl.po
+mkdir -p usr/share/locale/pt_BR/LC_MESSAGES/
+msgfmt --check --output-file=usr/share/locale/pt_BR/LC_MESSAGES/xl-pipette.mo po/pt_BR.po
+mkdir -p usr/share/locale/ru/LC_MESSAGES/
+msgfmt --check --output-file=usr/share/locale/ru/LC_MESSAGES/xl-pipette.mo po/ru.po
+mkdir -p usr/share/applications/
+msgfmt --desktop --keyword= --keyword=GenericName --keyword=Comment --keyword=Keywords --template=data/io.github.xlcheese.XlPipette.desktop.in -d po --output-file=usr/share/applications/io.github.xlcheese.XlPipette.desktop
+71 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+71 INFO: Python: 3.15.2
+86 INFO: Platform: macOS-15.8.3-arm64-arm-64bit-Mach-O
+86 INFO: Python environment: /Users/runner/work/xlpipette/xlpipette/mac/build/venv
+92 INFO: Removing temporary files and cleaning cache in /Users/runner/Library/Application Support/pyinstaller
+97 INFO: Module search paths (PYTHONPATH):
+['/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python315.zip',
+ '/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15',
+ '/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/lib-dynload',
+ '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages',
+ '/opt/homebrew/lib/python3.15/site-packages',
+ '/Users/runner/work/xlpipette/xlpipette/mac',
+ '/Users/runner/work/xlpipette/xlpipette/usr/lib/xl-pipette']
+198 INFO: Appending 'datas' from .spec
+200 INFO: checking Analysis
+200 INFO: Building Analysis because Analysis-00.toc is non existent
+200 INFO: Looking for Python shared library...
+204 INFO: Using Python shared library: /opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/Python
+204 INFO: Running Analysis Analysis-00.toc
+204 INFO: Target bytecode optimization level: 0
+204 INFO: Initializing module dependency graph...
+206 INFO: Initializing module graph hook caches...
+214 INFO: Analyzing modules for base_library.zip ...
+931 INFO: Processing standard module hook 'hook-encodings.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+1591 INFO: Processing standard module hook 'hook-math.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+3298 INFO: Processing standard module hook 'hook-difflib.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+3308 INFO: Processing standard module hook 'hook-heapq.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+3429 INFO: Processing standard module hook 'hook-pickle.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+4327 INFO: Caching module dependency graph...
+4349 INFO: Analyzing /Users/runner/work/xlpipette/xlpipette/mac/xl-pipette-mac.py
+4355 INFO: Processing pre-safe-import-module hook 'hook-gi.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+4360 INFO: Processing standard module hook 'hook-gi.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+4432 INFO: Processing pre-safe-import-module hook 'hook-gi.overrides.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+4441 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Gdk.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+4442 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Gio.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+4443 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GLib.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+4443 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Gtk.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+4443 INFO: Processing standard module hook 'hook-gi.repository.Gdk.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+4444 INFO: Processing standard module hook 'hook-gi.repository.Gio.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+5599 INFO: Processing standard module hook 'hook-gi.repository.GLib.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+5607 INFO: Processing standard module hook 'hook-gi.repository.Gtk.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+5760 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Pango.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+5760 INFO: Processing standard module hook 'hook-gi.repository.Pango.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+6427 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.PangoCairo.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+6428 INFO: Processing standard module hook 'hook-gi.repository.PangoCairo.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+7088 INFO: Processing standard module hook 'hook-names.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+7089 WARNING: collect_data_files - skipping data collection for module 'names' as it is not a package.
+7161 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GdkPixbuf.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+7162 INFO: Processing standard module hook 'hook-gi.repository.GdkPixbuf.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+7205 INFO: Processing standard module hook 'hook-sysconfig.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+7218 INFO: Processing standard module hook 'hook-_osx_support.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+7225 INFO: Processing standard module hook 'hook-_ctypes.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+7481 INFO: Processing module hooks (post-graph stage)...
+7481 INFO: Processing standard module hook 'hook-gi.repository.GdkPixbuf.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+8766 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GModule.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+8768 INFO: Processing standard module hook 'hook-gi.repository.Gtk.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+10580 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GObject.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+10581 INFO: Processing standard module hook 'hook-gi.repository.GObject.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+11192 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+11292 INFO: Processing standard module hook 'hook-xml.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+12507 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.Atk.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+12514 INFO: Processing standard module hook 'hook-gi.repository.Gdk.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+13784 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.cairo.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+13788 INFO: Processing standard module hook 'hook-gi.repository.cairo.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+14590 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GioUnix.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+14595 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+14597 INFO: SetuptoolsInfo: initializing cached setuptools info...
+16380 WARNING: Hidden import "gi._option" not found!
+16405 INFO: Processing standard module hook 'hook-gi.repository.GModule.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+17174 INFO: Processing standard module hook 'hook-gi.repository.GLib.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+18177 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.GLibUnix.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+18192 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.HarfBuzz.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+18198 INFO: Processing standard module hook 'hook-gi.repository.GioUnix.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+18873 INFO: Processing standard module hook 'hook-gi.repository.Atk.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+19424 INFO: Processing standard module hook 'hook-gi.repository.HarfBuzz.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+20067 INFO: Processing pre-safe-import-module hook 'hook-gi.repository.freetype2.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/pre_safe_import_module'
+20068 INFO: Processing standard module hook 'hook-gi.repository.freetype2.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+20478 INFO: Processing standard module hook 'hook-gi.repository.GLibUnix.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks'
+20885 INFO: Performing binary vs. data reclassification (1030 entries)
+21147 INFO: Looking for ctypes DLLs
+21178 INFO: Analyzing run-time hooks ...
+21180 INFO: Including run-time hook 'pyi_rth_inspect.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/rthooks'
+21183 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/rthooks'
+21185 INFO: Including run-time hook 'pyi_rth_gdkpixbuf.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/rthooks'
+21186 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/rthooks'
+21188 INFO: Including run-time hook 'pyi_rth_gtk.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/rthooks'
+21189 INFO: Including run-time hook 'pyi_rth_glib.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/rthooks'
+21189 INFO: Including run-time hook 'pyi_rth_gio.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/rthooks'
+21190 INFO: Including run-time hook 'pyi_rth_gi.py' from '/Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/hooks/rthooks'
+21206 INFO: Compiling collected GLib schema files in '/Users/runner/work/xlpipette/xlpipette/mac/build/pyinstaller/xl-pipette/_pyi_gschema_compilation'...
+21243 INFO: Creating base_library.zip...
+21262 INFO: Looking for dynamic libraries
+21652 INFO: Warnings written to /Users/runner/work/xlpipette/xlpipette/mac/build/pyinstaller/xl-pipette/warn-xl-pipette.txt
+21665 INFO: Graph cross-reference written to /Users/runner/work/xlpipette/xlpipette/mac/build/pyinstaller/xl-pipette/xref-xl-pipette.html
+21758 INFO: checking PYZ
+21758 INFO: Building PYZ because PYZ-00.toc is non existent
+21758 INFO: Building PYZ (ZlibArchive) /Users/runner/work/xlpipette/xlpipette/mac/build/pyinstaller/xl-pipette/PYZ-00.pyz
+22007 INFO: Building PYZ (ZlibArchive) /Users/runner/work/xlpipette/xlpipette/mac/build/pyinstaller/xl-pipette/PYZ-00.pyz completed successfully.
+22010 INFO: EXE target arch: arm64
+22010 INFO: Code signing identity: None
+22012 INFO: checking PKG
+22012 INFO: Building PKG because PKG-00.toc is non existent
+22012 INFO: Building PKG (CArchive) xl-Pipette.pkg
+22024 INFO: Building PKG (CArchive) xl-Pipette.pkg completed successfully.
+22024 INFO: Bootloader /Users/runner/work/xlpipette/xlpipette/mac/build/venv/lib/python3.15/site-packages/PyInstaller/bootloader/Darwin-64bit/runw
+22024 INFO: checking EXE
+22024 INFO: Building EXE because EXE-00.toc is non existent
+22024 INFO: Building EXE from EXE-00.toc
+22024 INFO: Copying bootloader EXE to /Users/runner/work/xlpipette/xlpipette/mac/build/pyinstaller/xl-pipette/xl-Pipette
+22025 INFO: Converting EXE to target arch (arm64)
+22634 INFO: Removing signature(s) from EXE
+22650 INFO: Modifying Mach-O image UUID(s) in EXE
+22653 INFO: Appending PKG archive to EXE
+22656 INFO: Fixing EXE headers for code signing
+22660 INFO: Rewriting the executable's macOS SDK version (26.2.0) to match the SDK version of the Python library (15.4.0) in order to avoid inconsistent behavior and potential UI issues in the frozen application.
+22661 INFO: Re-signing the EXE
+22682 INFO: Building EXE from EXE-00.toc completed successfully.
+22688 INFO: checking COLLECT
+22688 INFO: Building COLLECT because COLLECT-00.toc is non existent
+22688 INFO: Building COLLECT COLLECT-00.toc
+27602 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+27622 INFO: checking BUNDLE
+27622 INFO: Building BUNDLE because BUNDLE-00.toc is non existent
+27622 INFO: Building BUNDLE BUNDLE-00.toc
+30069 INFO: Signing the BUNDLE...
+30308 INFO: Building BUNDLE BUNDLE-00.toc completed successfully.
+30322 INFO: Build complete! The results are available in: /Users/runner/work/xlpipette/xlpipette/mac/dist
+created: /Users/runner/work/xlpipette/xlpipette/mac/dist/xl-Pipette-0.1.dmg
+Built /Users/runner/work/xlpipette/xlpipette/mac/dist/xl-Pipette.app and /Users/runner/work/xlpipette/xlpipette/mac/dist/xl-Pipette-0.1.dmg

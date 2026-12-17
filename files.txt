@@ -1,0 +1,19 @@
+total 4000
+drwxr-xr-x  18 runner  staff     576 Dec 17 22:05 .
+drwxr-xr-x  17 runner  staff     544 Dec 17 22:04 ..
+-rw-r--r--@  1 runner  staff  196050 Dec 17 22:04 buffet.png
+-rw-r--r--   1 runner  staff       0 Dec 17 22:05 files.txt
+-rw-r--r--   1 runner  staff       3 Dec 17 22:05 helper.out.txt
+-rw-r--r--@  1 runner  staff  162541 Dec 17 22:05 helper.png
+-rw-r--r--@  1 runner  staff  208932 Dec 17 22:04 loupe.png
+-rw-r--r--@  1 runner  staff  218397 Dec 17 22:04 rack.png
+-rw-r--r--@  1 runner  staff  195873 Dec 17 22:04 region.png
+-rw-r--r--   1 runner  staff       3 Dec 17 22:05 standard.out.txt
+-rw-r--r--@  1 runner  staff  212229 Dec 17 22:05 standard.png
+-rw-r--r--   1 runner  staff   21115 Dec 17 22:04 still.png
+-rw-r--r--   1 runner  staff      74 Dec 17 22:04 still.txt
+-rw-r--r--   1 runner  staff     128 Dec 17 22:04 system.txt
+-rw-r--r--   1 runner  staff  732346 Dec 17 22:04 tests.txt
+-rw-r--r--   1 runner  staff      22 Dec 17 22:05 version.txt
+-rw-r--r--   1 runner  staff       7 Dec 17 22:05 windows.out.txt
+-rw-r--r--   1 runner  staff     147 Dec 17 22:05 windows.txt

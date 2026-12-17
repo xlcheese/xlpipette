@@ -1,0 +1,8 @@
+buffet
+rack
+loupe windows: 1
+  at (root_x=0, root_y=0) size (width=1024, height=768) active False focus False
+loupe
+picked None
+region
+region None
