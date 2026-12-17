@@ -39,6 +39,7 @@ THRESHOLD_SCALE = 0.001     # the Threshold, 0 to 100, as a distance in OKLab: 1
 DEFAULT_THRESHOLD = round(extract.SAME / THRESHOLD_SCALE)
 THRESHOLD_TIP = _("How alike two colors can be and still both be kept. Higher: more of them count as one "
                   "color, such as the shades of a photo or a blurry swatch. Lower: subtle shades stay apart.")
+DEFAULT_COUNT = 8           # Colors for the most common or vivid colors, until it's set by hand
 COUNT_DELAY_MS = 150        # Colors or the Threshold changing: the colors are found again once it settles
 SCREEN = 1                  # the dialog's response to Select on Screen…, which then comes back to it
 
@@ -92,7 +93,7 @@ class PictureDialog(Gtk.Dialog):
         grid.attach(label, 0, 3, 1, 1)
         count_row = Gtk.Box(spacing=8)
         self.count = Gtk.SpinButton.new_with_range(1, extract.MOST, 1)
-        self.count.set_value(8)
+        self.count.set_value(DEFAULT_COUNT)
         self.count.connect("value-changed", lambda _s: self.count_changed())
         label.set_mnemonic_widget(self.count)
         count_row.pack_start(self.count, False, False, 0)
@@ -148,8 +149,6 @@ class PictureDialog(Gtk.Dialog):
             1 - self.background_share(found))
         self.quiet = True
         self.way.set_active_id(SWATCHES if palette_like else COMMON)
-        if not self.count_by_hand and palette_like:
-            self.count.set_value(len(found))    # every swatch, until Colors is set by hand
         self.quiet = False
         self.update()
 
@@ -209,6 +208,13 @@ class PictureDialog(Gtk.Dialog):
         """The Threshold, as a distance in OKLab: two colors nearer than this are one."""
         return round(self.threshold.get_value()) * THRESHOLD_SCALE
 
+    def set_count(self, count):
+        """Colors, as the way would have it: not counted as set by hand."""
+        self.quiet = True
+        self.count.set_value(count)
+        self.quiet = False
+        return count
+
     def count_changed(self):
         if self.quiet:
             return
@@ -246,10 +252,7 @@ class PictureDialog(Gtk.Dialog):
         elif way == SWATCHES:
             every = extract.swatches(self.picture, background=self.background.get_active(), same=self.apart())
             if every and not self.count_by_hand:     # until Colors is set by hand: every swatch
-                self.quiet = True
-                self.count.set_value(len(every))
-                self.quiet = False
-                count = len(every)
+                count = self.set_count(len(every))
             # fewer than were found: the biggest blocks, still in their order
             self.found = extract.swatches(self.picture, most=count, background=self.background.get_active(),
                                           same=self.apart())
@@ -258,6 +261,8 @@ class PictureDialog(Gtk.Dialog):
             else:
                 self.message.set_text(_("No flat blocks of color found: try Most common."))
         else:
+            if not self.count_by_hand:      # until Colors is set by hand: the usual number for a photo
+                count = self.set_count(DEFAULT_COUNT)
             self.found = extract.main_colors(self.picture, count, vivid=way == VIVID, apart=self.apart())
             self.message.set_text("")
         self.preview.set_colors(self.found or [None])

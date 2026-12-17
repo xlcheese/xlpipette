@@ -19,6 +19,7 @@ if DISPLAY:
     import config
     import eyedropper
     import palettes
+    import extract
     import picture
     import window
     from test_extract import SWATCHES, palette_page, photo
@@ -841,6 +842,28 @@ class PaletteFromAPicture(unittest.TestCase):
         again = picture.PictureDialog(w, w)
         self.assertEqual(again.threshold.get_value(), 2)
         again.destroy()
+
+    def test_until_colors_is_set_each_way_shows_its_own_number(self):
+        dialog = picture.PictureDialog(self.window, self.window)
+        photo_like = photo()                                    # a photo, with one flat block in it
+        photo_like.fill(20, 20, 60, 40, "#8a2be2")
+        dialog.set_picture(pixbuf_of(photo_like), "Wall")
+        self.assertEqual(dialog.way.get_active_id(), picture.COMMON)
+        self.assertEqual(dialog.count.get_value_as_int(), 8)
+        dialog.way.set_active_id(picture.SWATCHES)               # the swatches found: one
+        self.assertEqual(dialog.count.get_value_as_int(), len(extract.swatches(dialog.picture)))
+        self.assertLess(dialog.count.get_value_as_int(), 8)
+        dialog.way.set_active_id(picture.COMMON)                 # back to 8, not stuck at that
+        self.assertEqual(dialog.count.get_value_as_int(), 8)
+        dialog.way.set_active_id(picture.VIVID)
+        self.assertEqual(dialog.count.get_value_as_int(), 8)
+        # once set by hand, it stays
+        dialog.count.set_value(12)
+        dialog.count_settled()
+        dialog.way.set_active_id(picture.SWATCHES)
+        dialog.way.set_active_id(picture.COMMON)
+        self.assertEqual(dialog.count.get_value_as_int(), 12)
+        dialog.destroy()
 
     def test_an_image_file(self):
         path = os.path.join(tempfile.mkdtemp(), "coffee_shop.png")
