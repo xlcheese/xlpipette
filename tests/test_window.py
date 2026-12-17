@@ -45,6 +45,40 @@ class Window(unittest.TestCase):
         for name in os.listdir(config.CONFIG_DIR) if os.path.isdir(config.CONFIG_DIR) else ():
             os.remove(os.path.join(config.CONFIG_DIR, name))
 
+    def test_about_has_a_tip(self):
+        seen = {}
+
+        def run(dialog):
+            dialog.show()
+            for _ in range(20):
+                settle()
+                GLib.usleep(10000)
+            button = dialog.tip_button
+            page = button.get_parent().get_parent()
+            labels = [c.get_label() for c in page.get_children() if isinstance(c, Gtk.Label)]
+            seen.update(url=button.get_tooltip_text(), label=button.get_label(), visible=button.is_visible(),
+                        after_website=page.get_children().index(button.get_parent()) ==
+                        1 + next(i for i, c in enumerate(page.get_children()) if isinstance(c, Gtk.Label)
+                                 and config.APP_WEBSITE in c.get_label()),
+                        copyright=any("Wesley Hayslip" in (t or "") for t in labels))
+            if os.environ.get("ABOUT_SHOT"):
+                window_ = dialog.get_window()
+                Gdk.pixbuf_get_from_window(window_, 0, 0, window_.get_width(), window_.get_height()) \
+                    .savev(os.environ["ABOUT_SHOT"], "png", [], [])
+            return Gtk.ResponseType.CLOSE
+
+        original = Gtk.AboutDialog.run
+        Gtk.AboutDialog.run = run
+        try:
+            self.window.show_about()
+        finally:
+            Gtk.AboutDialog.run = original
+        self.assertEqual(seen["url"], config.TIP_URL)
+        self.assertIn("☕", seen["label"])
+        self.assertTrue(seen["visible"])
+        self.assertTrue(seen["after_website"])      # between Website and the copyright, as in Theme Roller
+        self.assertTrue(seen["copyright"])
+
     def test_my_palettes_and_the_switcher(self):
         w = self.window
         w.mine = ["tango", "grays"]     # just two, to keep the lists short

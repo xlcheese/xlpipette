@@ -25,6 +25,7 @@ APP_VERSION = "0.1"
 APP_WEBSITE = "https://github.com/xlcheese/xlpipette"
 APP_AUTHORS = ["Wesley Hayslip"]
 APP_COPYRIGHT = "Copyright © 2026 Wesley Hayslip"
+TIP_URL = "https://www.paypal.com/donate/?hosted_button_id=SDDYDENKXPCWN"   # About: a tip for the author ("" hides it)
 APP_CREDIT = _("Developed with the help of Claude, an AI assistant by Anthropic")
 
 RECENT_COUNT = 6        # colors in the Recent row

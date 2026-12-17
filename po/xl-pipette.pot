@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Pipette 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlpipette/issues\n"
-"POT-Creation-Date: 2026-12-17 04:07+0000\n"
+"POT-Creation-Date: 2026-12-17 04:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -216,7 +216,7 @@ msgstr ""
 msgid "Chosen the first time this menu opens, from how many menus there are"
 msgstr ""
 
-#: usr/lib/xl-pipette/config.py:28
+#: usr/lib/xl-pipette/config.py:29
 msgid "Developed with the help of Claude, an AI assistant by Anthropic"
 msgstr ""
 
@@ -2143,6 +2143,15 @@ msgstr ""
 
 #: usr/lib/xl-pipette/window.py:1216
 msgid "Thanks"
+msgstr ""
+
+#: usr/lib/xl-pipette/window.py:1228
+#, python-brace-format
+msgid "Enjoying {app}? It's free and always will be."
+msgstr ""
+
+#: usr/lib/xl-pipette/window.py:1230
+msgid "Leave a tip ☕"
 msgstr ""
 
 #: usr/lib/xl-pipette/xl_pipette.py:76

@@ -1214,8 +1214,48 @@ class PipetteWindow(Gtk.ApplicationWindow):
         if translators != "translator-credits":
             dialog.set_translator_credits(translators)
         dialog.add_credit_section(_("Thanks"), [config.APP_CREDIT])
+        if config.TIP_URL:
+            self.add_tip(dialog)
         dialog.run()
         dialog.destroy()
+
+    def add_tip(self, dialog):
+        """A tip for the author, as in Theme Roller's About: a line and an accent button, under the
+        Website link of the About page (or at the bottom, should GTK lay the page out otherwise)."""
+        tip = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=4, margin_bottom=4)
+        line = Gtk.Label(wrap=True, max_width_chars=60, justify=Gtk.Justification.CENTER)
+        line.set_markup("<small>{}</small>".format(GLib.markup_escape_text(
+            _("Enjoying {app}? It's free and always will be.").format(app=config.APP_NAME))))
+        line.get_style_context().add_class("dim-label")
+        button = Gtk.Button(label=_("Leave a tip ☕"), halign=Gtk.Align.CENTER, tooltip_text=config.TIP_URL)
+        button.get_style_context().add_class("suggested-action")     # an accent button, in your theme
+        button.connect("clicked", lambda b: Gtk.show_uri_on_window(dialog, config.TIP_URL,
+                                                                   Gtk.get_current_event_time()))
+        tip.pack_start(line, False, False, 0)
+        tip.pack_start(button, False, False, 0)
+        tip.show_all()
+        page, place = None, None
+        for box in self.descendants(dialog.get_content_area()):
+            if isinstance(box, Gtk.Stack):
+                page = box.get_children()[0] if box.get_children() else None
+                break
+        if isinstance(page, Gtk.Box):
+            for i, child in enumerate(page.get_children()):
+                if isinstance(child, Gtk.Label) and config.APP_WEBSITE in (child.get_label() or ""):
+                    place = i + 1
+        if place is None:
+            page = dialog.get_content_area()
+            place = -1
+        page.pack_start(tip, False, False, 0)
+        page.reorder_child(tip, place)
+        dialog.tip_button = button
+
+    @staticmethod
+    def descendants(widget):
+        yield widget
+        if isinstance(widget, Gtk.Container):
+            for child in widget.get_children():
+                yield from PipetteWindow.descendants(child)
 
     # --- closing
 
