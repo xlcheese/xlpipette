@@ -79,7 +79,8 @@ def pick_shot():
     found = loupe_windows()
     log.write(f"loupe windows: {len(found)}\n")
     for w in found:
-        log.write(f"  at {w.get_position()} size {w.get_size()}\n")
+        log.write(f"  at {w.get_position()} size {w.get_size()} active {w.is_active()} "
+                  f"focus {w.has_toplevel_focus()}\n")
     shot("loupe")
     for w in found:
         w.session.end(None)

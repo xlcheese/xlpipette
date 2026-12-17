@@ -573,7 +573,9 @@ class LoupeWindow(Gtk.Window):
             self.origin = (geometry.x, geometry.y)
             self.set_default_size(geometry.width, geometry.height)
             if paths.MAC:
-                # over the display, not full-screen: that would be a Space of its own, slid in
+                # over the display, not full-screen: that would be a Space of its own, slid in. A pop-up
+                # menu's level puts it over the menu bar and the Dock, and it still takes the keys
+                self.set_type_hint(Gdk.WindowTypeHint.POPUP_MENU)
                 self.move(geometry.x, geometry.y)
                 self.set_skip_taskbar_hint(True)
             else:
