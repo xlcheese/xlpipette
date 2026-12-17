@@ -98,6 +98,12 @@ class Swatches(unittest.TestCase):
         self.assertEqual(len(extract.swatches(page.picture(), same=0.005)), 6)
         self.assertEqual(extract.swatches(page.picture(), same=0.05), SWATCHES)
 
+    def test_apart_leaves_out_look_alikes_and_never_gives_fewer_lower(self):
+        picture = palette_page().picture()
+        counts = [len(extract.swatches(picture, apart=value / 1000)) for value in (150, 100, 60, 20, 0)]
+        self.assertEqual(counts, sorted(counts))
+        self.assertEqual(extract.swatches(picture, apart=0.1), ["#264653", "#2a9d8f", "#e9c46a", "#e76f51"])
+
     def test_never_more_than_most(self):
         page = Canvas(400, 400)
         for index in range(64):         # 32 hues, light and dark: each plainly its own color

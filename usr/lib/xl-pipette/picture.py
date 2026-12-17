@@ -37,8 +37,6 @@ TIPS = {SWATCHES: _("Each flat block of color, left to right: for a palette on a
 LOOKS_LIKE_SWATCHES = 0.6   # swatches that fill this much of a picture (background aside) make it a palette
 THRESHOLD_SCALE = 0.001     # the Threshold, 0 to 100, as a distance in OKLab: 100 is plainly different colors
 DEFAULT_THRESHOLD = round(extract.SAME / THRESHOLD_SCALE)
-THRESHOLD_TIP = _("How alike two colors can be and still both be kept. Higher: more of them count as one "
-                  "color, such as the shades of a photo or a blurry swatch. Lower: subtle shades stay apart.")
 DEFAULT_COUNT = 8           # Colors for the most common or vivid colors, until it's set by hand
 COUNT_DELAY_MS = 150        # Colors or the Threshold changing: the colors are found again once it settles
 SCREEN = 1                  # the dialog's response to Select on Screen…, which then comes back to it
@@ -104,7 +102,6 @@ class PictureDialog(Gtk.Dialog):
         grid.attach(count_row, 1, 3, 1, 1)
 
         label = Gtk.Label(label=_("_Threshold:"), use_underline=True, xalign=1)
-        label.set_tooltip_text(THRESHOLD_TIP)
         grid.attach(label, 0, 4, 1, 1)
         threshold = self.picker.settings.get("picture_threshold", DEFAULT_THRESHOLD)
         self.threshold = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
@@ -113,7 +110,6 @@ class PictureDialog(Gtk.Dialog):
         self.threshold.set_digits(0)
         self.threshold.set_value_pos(Gtk.PositionType.RIGHT)
         self.threshold.add_mark(DEFAULT_THRESHOLD, Gtk.PositionType.BOTTOM, None)
-        self.threshold.set_tooltip_text(THRESHOLD_TIP)
         self.threshold.connect("value-changed", lambda _s: self.threshold_changed())
         label.set_mnemonic_widget(self.threshold)
         grid.attach(self.threshold, 1, 4, 1, 1)
@@ -205,7 +201,8 @@ class PictureDialog(Gtk.Dialog):
         self.later()
 
     def apart(self):
-        """The Threshold, as a distance in OKLab: two colors nearer than this are one."""
+        """The Threshold, as a distance in OKLab: no two colors in the palette are nearer than this. Lower
+        never gives fewer colors; higher leaves out the ones too like another."""
         return round(self.threshold.get_value()) * THRESHOLD_SCALE
 
     def set_count(self, count):
@@ -250,12 +247,12 @@ class PictureDialog(Gtk.Dialog):
             self.found = []
             self.message.set_text(_("Open an image, or select colors on the screen."))
         elif way == SWATCHES:
-            every = extract.swatches(self.picture, background=self.background.get_active(), same=self.apart())
+            every = extract.swatches(self.picture, background=self.background.get_active(), apart=self.apart())
             if every and not self.count_by_hand:     # until Colors is set by hand: every swatch
                 count = self.set_count(len(every))
             # fewer than were found: the biggest blocks, still in their order
             self.found = extract.swatches(self.picture, most=count, background=self.background.get_active(),
-                                          same=self.apart())
+                                          apart=self.apart())
             if every:
                 self.message.set_text(ngettext("Found %d swatch.", "Found %d swatches.", len(every)) % len(every))
             else:

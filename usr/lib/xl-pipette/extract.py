@@ -110,18 +110,21 @@ class _Block:
         return self.count * step * step / max(1, area)
 
 
-def swatches(picture, most=MOST, background=False, same=SAME):
+def swatches(picture, most=MOST, background=False, same=SAME, apart=0.0):
     """The flat colors of a picture, as "#rrggbb", in reading order; the background too if asked.
-    same: colors nearer than this (in OKLab) are one color."""
+    same: pixels nearer than this (in OKLab) are one color, a picture's slight noise. apart: no two
+    swatches are nearer than this; of two that are, the bigger stays."""
     step, kept, total, edge_total = _blocks(picture, same)
     found = []
-    for rgb, _lab_, block in kept:
+    for rgb, lab, block in sorted(kept, key=lambda item: -item[2].count):
         if block.count / total < BLOCK_SHARE or block.fill(step) < BLOCK_FILL:
             continue
         if not background and edge_total and block.edge / edge_total > BACKGROUND_EDGE:
             continue
-        found.append((rgb, block))
-    found = sorted(found, key=lambda item: -item[1].count)[:most]
+        if apart and any(math.dist(lab, other_lab) < apart for _rgb, other_lab, _block in found):
+            continue
+        found.append((rgb, lab, block))
+    found = [(rgb, block) for rgb, _lab_, block in found[:most]]
     return [to_hex(rgb) for rgb, _block in reading_order(found)]
 
 

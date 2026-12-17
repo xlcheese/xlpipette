@@ -829,14 +829,19 @@ class PaletteFromAPicture(unittest.TestCase):
     def test_the_threshold(self):
         w = self.window
         dialog = picture.PictureDialog(w, w)
-        self.assertEqual(dialog.threshold.get_value(), 20)          # the cutoff the colors had before
+        self.assertEqual(dialog.threshold.get_value(), 20)
         page = palette_page()
-        page.fill(12, 10, 18, 70, "#2a4a57")                        # a shade off in the first swatch
+        page.fill(12, 10, 18, 70, "#2a4a57")                        # a shade off in the first swatch: noise
         dialog.set_picture(pixbuf_of(page), "Noisy")
         self.assertEqual(dialog.found, SWATCHES)
-        dialog.threshold.set_value(2)                               # lower: the shade is a swatch too
-        dialog.count_settled()
-        self.assertEqual(len(dialog.found), 6)
+        counts = []
+        for value in (100, 60, 20, 2):                              # to the left: never fewer
+            dialog.threshold.set_value(value)
+            dialog.count_settled()
+            counts.append(len(dialog.found))
+        self.assertEqual(counts, sorted(counts))
+        self.assertLess(counts[0], 5)                               # far right: the orange is like the sand
+        self.assertEqual(dialog.found, SWATCHES)                    # far left: the noise stays one swatch
         self.assertEqual(w.settings["picture_threshold"], 2)        # kept for next time
         dialog.destroy()
         again = picture.PictureDialog(w, w)
