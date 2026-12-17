@@ -28,4 +28,9 @@ Description: color picker for Linux Mint, Cinnamon, MATE and XFCE
  them as hex, rgb(), hsl() or oklch(), and keep them in palettes of your
  own, the Pantry, or Recent. GIMP palettes can be imported and exported.
  .
+ Over a hundred palettes come with it: Tango, Gruvbox, Material,
+ ColorBrewer and more. New palettes can be generated from a color, or made
+ from an image or a box drawn on the screen, such as a palette on a web
+ page.
+ .
  Other programs can ask it for a color: it prints the chosen color.

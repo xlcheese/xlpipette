@@ -33,6 +33,9 @@ TIPS = [
     (lambda w: w.rack_button, N_("Rack ’em up"),
      N_("Press Ctrl+R for the Palette Rack. Star a palette in the Extended Library to keep it in My "
         "Palettes, the picker's list, and drag palettes by their handles to put them in your order.")),
+    (lambda w: w.generate_buttons["palette-screen"], N_("Take a palette to go"),
+     N_("Found a palette you love on a web page? Click Selection or press Ctrl+Shift+D, then drag a box "
+        "around it. Its colors become a palette of your own.")),
     (lambda w: w.contrast, N_("Can you read it?"),
      N_("Contrast shows your color as text on a background, and checks it the way the WCAG guidelines "
         "do. Green marks mean easy reading.")),

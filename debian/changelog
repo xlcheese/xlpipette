@@ -6,9 +6,16 @@ xl-pipette (0.1) noble; urgency=medium
     oklch().
   * An eyedropper with a magnifier that works on X11 and Wayland without
     GNOME's screenshot service.
-  * The Tango and Grays palettes, palettes of your own with Undo and Redo,
-    the Pantry, Recent, and GIMP palette import and export.
+  * Over a hundred palettes: Tango, grays, Gruvbox, Material, ColorBrewer,
+    Linux Mint's accents, charts, old computers and consoles, and more.
+  * My Palettes, the picker's list in your order, and the Palette Rack, with
+    a search by name and by color.
+  * Palettes of your own with Undo and Redo, the Pantry, Recent, drag and
+    drop, and GIMP palette import and export.
+  * Generate a palette from a color by a color harmony, or from an image or
+    a box drawn on the screen: a web page's swatches, or a photo's colors.
+  * A contrast checker, color names, and the Buffet menu.
   * A helper mode for other programs: xl-pipette --color '#1c6872'
     --title 'Accent color' prints the chosen color.
 
- -- Wesley Hayslip <xl_cheese@hotmail.com>  Tue, 15 Dec 2026 12:00:00 +0000
+ -- Wesley Hayslip <xl_cheese@hotmail.com>  Thu, 17 Dec 2026 12:00:00 +0000

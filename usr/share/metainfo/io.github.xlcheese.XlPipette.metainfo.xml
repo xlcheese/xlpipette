@@ -15,11 +15,13 @@
       <li>Four ways to choose a color: a hue ring and triangle, a hue bar and square, a spectrum, and OKLCH, which shows the colors the screen can't</li>
       <li>Sliders for HSV, HSL, OKLCH, RGB and alpha, drawn in the colors they give</li>
       <li>Values as hex, rgb(), hsl() or oklch(), ready for CSS</li>
-      <li>The Tango palette, a palette of grays, and palettes of your own, changed in place, with Undo and Redo</li>
+      <li>Over a hundred palettes: Tango, grays, Gruvbox, Google's Material colors, ColorBrewer, Linux Mint's accents, old computers and consoles, and more</li>
+      <li>Palettes of your own, changed in place, with Undo and Redo</li>
+      <li>Palettes generated from a color by a color harmony, or made from an image, or from a box drawn anywhere on the screen: the swatches of a palette on a web page, or a photo's main colors</li>
       <li>The Pantry for colors you keep, and your Recent colors</li>
       <li>GIMP palettes imported and exported</li>
       <li>The color's name, or the nearest CSS, Tango or X11 name, and the color in plain words (ISCC–NBS)</li>
-      <li>The Palette Rack: all your palettes at a glance, in a window that flows into more columns as it grows</li>
+      <li>My Palettes, the picker's list, in your order; and the Palette Rack, every palette at a glance, with a search by name and by color</li>
       <li>Drag and drop of colors: between swatches, palettes and the Pantry, and to and from other apps</li>
       <li>A contrast checker: the contrast ratio with a background color, and whether it is enough for text (WCAG 2)</li>
       <li>Every menu at once, from one button in the title bar</li>
@@ -39,6 +41,14 @@
     <screenshot type="default">
       <caption>Choosing a color, with the Tango palette</caption>
       <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/main.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The Palette Rack: My Palettes, and the Extended Library</caption>
+      <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/rack.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A palette from a box drawn around a palette on a web page</caption>
+      <image>https://raw.githubusercontent.com/xlcheese/xlpipette/v0.1/screenshots/picture.png</image>
     </screenshot>
     <screenshot>
       <caption>OKLCH: the faded part is past what the screen can show</caption>
@@ -66,9 +76,9 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.1" date="2026-12-15">
+    <release version="0.1" date="2026-12-17">
       <description>
-        <p>The first release: four color areas, sliders for HSV, HSL, OKLCH, RGB and alpha, an eyedropper with a magnifier for X11 and Wayland, palettes of your own with Undo and Redo, GIMP palette import and export, and a helper mode for other programs.</p>
+        <p>The first release: four color areas, sliders for HSV, HSL, OKLCH, RGB and alpha, an eyedropper with a magnifier for X11 and Wayland, over a hundred palettes and palettes of your own with Undo and Redo, the Palette Rack, palettes generated from a color or made from an image or the screen, a contrast checker, GIMP palette import and export, and a helper mode for other programs.</p>
       </description>
     </release>
   </releases>

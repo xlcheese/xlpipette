@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Pipette 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlpipette/issues\n"
-"POT-Creation-Date: 2026-12-17 02:37+0000\n"
+"POT-Creation-Date: 2026-12-17 04:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1619,57 +1619,68 @@ msgid ""
 msgstr ""
 
 #: usr/lib/xl-pipette/tips.py:36
-msgid "Can you read it?"
+msgid "Take a palette to go"
 msgstr ""
 
 #: usr/lib/xl-pipette/tips.py:37
+msgid ""
+"Found a palette you love on a web page? Click Selection or press "
+"Ctrl+Shift+D, then drag a box around it. Its colors become a palette of your "
+"own."
+msgstr ""
+
+#: usr/lib/xl-pipette/tips.py:39
+msgid "Can you read it?"
+msgstr ""
+
+#: usr/lib/xl-pipette/tips.py:40
 msgid ""
 "Contrast shows your color as text on a background, and checks it the way the "
 "WCAG guidelines do. Green marks mean easy reading."
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:39
+#: usr/lib/xl-pipette/tips.py:42
 msgid "Even steps for your eyes"
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:40
+#: usr/lib/xl-pipette/tips.py:43
 msgid ""
 "The OKLCH area spaces colors the way you see them, so a step lighter really "
 "looks a step lighter. Try Ctrl+4."
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:42
+#: usr/lib/xl-pipette/tips.py:45
 msgid "Oops is fine"
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:43
+#: usr/lib/xl-pipette/tips.py:46
 msgid ""
 "Ctrl+Z takes back changes to your palettes and the Pantry, drags and drops "
 "included."
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:44
+#: usr/lib/xl-pipette/tips.py:47
 msgid "Everything on one plate"
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:45
+#: usr/lib/xl-pipette/tips.py:48
 msgid "The Buffet menu lays out every menu at once. Press F10 to dig in."
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:95
+#: usr/lib/xl-pipette/tips.py:98
 msgid "Show a tip when xl-Pipette _starts"
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:101
+#: usr/lib/xl-pipette/tips.py:104
 #, python-format
 msgid "Tip %d of %d"
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:104
+#: usr/lib/xl-pipette/tips.py:107
 msgid "_Got It"
 msgstr ""
 
-#: usr/lib/xl-pipette/tips.py:108
+#: usr/lib/xl-pipette/tips.py:111
 msgid "_Next Tip"
 msgstr ""
 

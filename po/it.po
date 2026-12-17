@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Pipette 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlpipette/issues\n"
-"POT-Creation-Date: 2026-12-17 02:37+0000\n"
+"POT-Creation-Date: 2026-12-17 04:07+0000\n"
 "PO-Revision-Date: 2026-12-15 19:24+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -422,7 +422,8 @@ msgstr "La nuova tavolozza"
 msgid "_Name:"
 msgstr "_Nome:"
 
-#. Translators: a generated palette's name: a color's name and a harmony, "Teal Triadic"
+#. Translators: a generated palette's name: a color's name and a harmony, "Teal
+#. Triadic"
 #: usr/lib/xl-pipette/generate.py:226
 #, python-format
 msgid "%(color)s %(harmony)s"
@@ -433,8 +434,10 @@ msgstr "%(color)s (%(harmony)s)"
 msgid "My palette"
 msgstr "La mia tavolozza"
 
-#. Translators: ISCC-NBS color modifiers, from "vivid" to "medium". %s is a color, such as
-#. "yellowish pink" or "reddish gray"; put it where your language puts it ("%s vif").
+#. Translators: ISCC-NBS color modifiers, from "vivid" to "medium". %s is a
+#. color, such as
+#. "yellowish pink" or "reddish gray"; put it where your language puts it ("%s
+#. vif").
 #: usr/lib/xl-pipette/iscc_nbs.py:29
 #, python-format
 msgid "vivid %s"
@@ -525,7 +528,8 @@ msgstr "%s brunastro"
 msgid "medium %s"
 msgstr "%s medio"
 
-#. Translators: ISCC-NBS colors, used in the modifiers above ("dark %s") or on their own.
+#. Translators: ISCC-NBS colors, used in the modifiers above ("dark %s") or on
+#. their own.
 #: usr/lib/xl-pipette/iscc_nbs.py:51 usr/lib/xl-pipette/search.py:57
 msgid "pink"
 msgstr "rosa"
@@ -1676,10 +1680,24 @@ msgstr ""
 "ordine."
 
 #: usr/lib/xl-pipette/tips.py:36
+msgid "Take a palette to go"
+msgstr "Una tavolozza da asporto"
+
+#: usr/lib/xl-pipette/tips.py:37
+msgid ""
+"Found a palette you love on a web page? Click Selection or press "
+"Ctrl+Shift+D, then drag a box around it. Its colors become a palette of your "
+"own."
+msgstr ""
+"Hai trovato una tavolozza che ti piace su una pagina web? Fai clic su "
+"Selezione o premi Ctrl+Maiusc+D, poi traccia un riquadro attorno. I suoi "
+"colori diventano una tavolozza tua."
+
+#: usr/lib/xl-pipette/tips.py:39
 msgid "Can you read it?"
 msgstr "Si legge?"
 
-#: usr/lib/xl-pipette/tips.py:37
+#: usr/lib/xl-pipette/tips.py:40
 msgid ""
 "Contrast shows your color as text on a background, and checks it the way the "
 "WCAG guidelines do. Green marks mean easy reading."
@@ -1687,11 +1705,11 @@ msgstr ""
 "Contrasto mostra il tuo colore come testo su uno sfondo e lo verifica "
 "secondo le linee guida WCAG. I segni verdi vogliono dire lettura facile."
 
-#: usr/lib/xl-pipette/tips.py:39
+#: usr/lib/xl-pipette/tips.py:42
 msgid "Even steps for your eyes"
 msgstr "Passi uguali per i tuoi occhi"
 
-#: usr/lib/xl-pipette/tips.py:40
+#: usr/lib/xl-pipette/tips.py:43
 msgid ""
 "The OKLCH area spaces colors the way you see them, so a step lighter really "
 "looks a step lighter. Try Ctrl+4."
@@ -1699,11 +1717,11 @@ msgstr ""
 "L’area OKLCH distribuisce i colori come li vedi: un passo più chiaro sembra "
 "davvero un passo più chiaro. Prova Ctrl+4."
 
-#: usr/lib/xl-pipette/tips.py:42
+#: usr/lib/xl-pipette/tips.py:45
 msgid "Oops is fine"
 msgstr "Ops, nessun problema"
 
-#: usr/lib/xl-pipette/tips.py:43
+#: usr/lib/xl-pipette/tips.py:46
 msgid ""
 "Ctrl+Z takes back changes to your palettes and the Pantry, drags and drops "
 "included."
@@ -1711,28 +1729,28 @@ msgstr ""
 "Ctrl+Z annulla le modifiche alle tavolozze e alla Dispensa, trascinamenti "
 "compresi."
 
-#: usr/lib/xl-pipette/tips.py:44
+#: usr/lib/xl-pipette/tips.py:47
 msgid "Everything on one plate"
 msgstr "Tutto in un piatto"
 
-#: usr/lib/xl-pipette/tips.py:45
+#: usr/lib/xl-pipette/tips.py:48
 msgid "The Buffet menu lays out every menu at once. Press F10 to dig in."
 msgstr "Il menu Buffet stende tutti i menu insieme. Premi F10 e serviti."
 
-#: usr/lib/xl-pipette/tips.py:95
+#: usr/lib/xl-pipette/tips.py:98
 msgid "Show a tip when xl-Pipette _starts"
 msgstr "Mostra un suggerimento all’_avvio di xl-Pipette"
 
-#: usr/lib/xl-pipette/tips.py:101
+#: usr/lib/xl-pipette/tips.py:104
 #, python-format
 msgid "Tip %d of %d"
 msgstr "Suggerimento %d di %d"
 
-#: usr/lib/xl-pipette/tips.py:104
+#: usr/lib/xl-pipette/tips.py:107
 msgid "_Got It"
 msgstr "_Capito"
 
-#: usr/lib/xl-pipette/tips.py:108
+#: usr/lib/xl-pipette/tips.py:111
 msgid "_Next Tip"
 msgstr "Suggerimento s_uccessivo"
 
@@ -2291,7 +2309,8 @@ msgstr "non è un colore: %s"
 msgid "Color Picker"
 msgstr "Selettore di colori"
 
-#. Translators: search words for the menu, separated by semicolons (keep the last one)
+#. Translators: search words for the menu, separated by semicolons (keep the
+#. last one)
 #: data/io.github.xlcheese.XlPipette.desktop.in:8
 msgid "color;colour;picker;eyedropper;pipette;palette;hex;rgb;hsl;oklch;"
 msgstr ""

@@ -13,6 +13,14 @@ Pantry or Recent; or from anywhere on the screen with its eyedropper, which work
 Wayland. Help \(-> Keyboard Shortcuts lists the shortcut keys, and Help \(-> What Is OKLCH?
 explains OKLCH.
 .PP
+It comes with over a hundred palettes, among them Tango, Gruvbox, Google's Material colors,
+ColorBrewer and the colors of old computers and consoles. My Palettes, the picker's list, holds
+yours and the ones you star; the Palette Rack (Ctrl+R) shows them all, with a search by name and
+by color. New palettes can be generated from a color by a color harmony (Ctrl+G), or made from
+the colors in an image, or in a box drawn anywhere on the screen (Ctrl+Shift+D): the swatches of a
+palette on a web page, in order, or a photo's most common or most vivid colors. GIMP palettes can
+be imported and exported.
+.PP
 Started on its own, xl-Pipette opens with everything, and copies colors to the clipboard.
 Started by another program with \-\-color or \-\-title, it opens in helper mode, with Cancel
 and Select: Select prints the color on standard output, as #rrggbb unless \-\-format says
@@ -56,7 +64,7 @@ color=$(xl-pipette \-\-color '#1c6872' \-\-title 'Accent color') && echo "$color
 .SH FILES
 .TP
 .I ~/.config/xl-pipette/settings.json
-The color area, sliders and format last used, the Pantry and Recent.
+The color area, sliders and format last used, the Pantry, Recent, and My Palettes.
 .TP
 .I ~/.config/xl-pipette/palettes.json
 Your own palettes.
