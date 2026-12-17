@@ -1,13 +1,30 @@
-<img src="usr/share/icons/hicolor/scalable/apps/io.github.xlcheese.XlPipette.svg" alt="" width="96" align="right">
+<p align="center">
+  <img src="usr/share/icons/hicolor/scalable/apps/io.github.xlcheese.XlPipette.svg" width="128" alt="xl-Pipette's icon: a pipette drawing from a swirl of colors">
+</p>
 
-# xl-Pipette
+<h1 align="center">xl-Pipette</h1>
 
-A color picker for Linux Mint and the Cinnamon, MATE and XFCE desktops, on X11 and Wayland. Use it on
-its own, or as the helper other programs (such as Theme Roller) call when they need a color. It has an
-eyedropper that works without GNOME, 103 built-in palettes, palettes of your own, and palettes made for
-you from a color, an image or anything on the screen.
+<p align="center"><b>A color picker and palette kitchen for Linux Mint: Cinnamon, MATE and XFCE, on X11 and Wayland.</b></p>
 
-![xl-Pipette](screenshots/main.png)
+<p align="center">
+  <a href="https://github.com/xlcheese/xlpipette/releases/latest"><b>⬇&nbsp;Download for Linux&nbsp;Mint (.deb)</b></a>
+</p>
+
+<p align="center">
+  <a href="#install">How to install</a>
+  &nbsp;·&nbsp; <a href="#choosing-a-color">What it does</a>
+  &nbsp;·&nbsp; Free and open source
+  &nbsp;·&nbsp; <a href="https://www.paypal.com/donate/?hosted_button_id=SDDYDENKXPCWN">Like xl-Pipette? Leave a tip!&nbsp;☕</a>
+</p>
+
+<p align="center">
+  <img src="screenshots/main.png" alt="xl-Pipette's window: a color square and sliders on the left, the Gruvbox palette, the Pantry and the Generate buttons on the right">
+  <br><i>The picker with the Gruvbox palette: pick, name, check contrast and keep colors in one window.</i>
+</p>
+
+Use xl-Pipette on its own, or as the helper other programs (such as Theme Roller) call when they need a
+color. It has an eyedropper that works without GNOME, 103 built-in palettes, palettes of your own, and
+palettes made for you from a color, an image or anything on the screen.
 
 ## Choosing a color
 
