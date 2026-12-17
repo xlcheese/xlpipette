@@ -16,7 +16,8 @@ SOURCES = $(sort $(wildcard $(PROGRAM)/*.py))
 ICONS   = $(sort $(wildcard $(PROGRAM)/icons/*.svg))
 DESKTOP = usr/share/applications/$(APP_ID).desktop
 LOCALE  = usr/share/locale
-LANGUAGES = $(shell grep -v "^\s*#" po/LINGUAS)
+# po/LINGUAS's language codes, without its comments (no "#" here: macOS's make 3.81 takes it as one)
+LANGUAGES = $(shell grep '^[[:space:]]*[a-z]' po/LINGUAS)
 MO_FILES  = $(foreach lang,$(LANGUAGES),$(LOCALE)/$(lang)/LC_MESSAGES/$(DOMAIN).mo)
 ICON_SIZES = 16x16 22x22 24x24 32x32 48x48 64x64
 # the menu entry's words that are translated (its Name, xl-Pipette, is not)

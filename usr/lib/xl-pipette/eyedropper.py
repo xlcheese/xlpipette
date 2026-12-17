@@ -438,7 +438,7 @@ def mac_still():
     scale = max(shot.get_width() / max(1, geometry.width) for shot, geometry in zip(shots, geometries) if shot)
     width = max(g.x + g.width for g in geometries)
     height = max(g.y + g.height for g in geometries)
-    still = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, round(width * scale), round(height * scale))
+    still = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, round(width * scale), round(height * scale))
     still.fill(0x000000ff)
     for shot, geometry in zip(shots, geometries):
         if shot is None:
@@ -446,8 +446,8 @@ def mac_still():
         w, h = round(geometry.width * scale), round(geometry.height * scale)
         if (shot.get_width(), shot.get_height()) != (w, h):
             shot = shot.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR)
-        if shot.get_has_alpha():
-            shot = shot.composite_color_simple(w, h, GdkPixbuf.InterpType.NEAREST, 255, 8, 0, 0)
+        if not shot.get_has_alpha():
+            shot = shot.add_alpha(False, 0, 0, 0)
         shot.copy_area(0, 0, w, h, still, round(geometry.x * scale), round(geometry.y * scale))
     return still
 

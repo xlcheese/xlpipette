@@ -178,7 +178,8 @@ def spoken(name):
 # "steel blue 3" and "gray 50". Read when first needed; a name that is also a CSS name keeps the CSS
 # color (X11's "gray" is lighter).
 X11_FILES = ("/usr/share/X11/rgb.txt",                    # Linux
-             os.path.join(paths.SHARE, "X11", "rgb.txt"))  # the Mac app carries a copy (mac/rgb.txt)
+             os.path.join(paths.SHARE, "X11", "rgb.txt"),  # the Mac app carries a copy of it,
+             os.path.join(paths.SHARE, "..", "..", "mac", "rgb.txt"))     # which is here in the source
 _X11 = None
 
 
