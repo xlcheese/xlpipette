@@ -162,7 +162,10 @@ class PipetteWindow(Gtk.ApplicationWindow):
         self.picking = False
 
         self.header = Gtk.HeaderBar(show_close_button=True, title=title or config.APP_NAME)
-        self.header.set_decoration_layout(":minimize,close" if self.standard else ":close")
+        if paths.MAC:       # on the left, as on a Mac
+            self.header.set_decoration_layout("close,minimize:" if self.standard else "close:")
+        else:
+            self.header.set_decoration_layout(":minimize,close" if self.standard else ":close")
         self.set_titlebar(self.header)
         # The menus' shortcuts work in every mode; the Buffet menu itself is in standard mode
         self.menus = menus.Menus(self, self.header)

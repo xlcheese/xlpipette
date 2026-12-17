@@ -48,6 +48,8 @@ class PipetteApplication(Gtk.Application):
         options = self.options
         if options.mode == "standard":
             window = PipetteWindow(self, config.load_settings(), color=options.color, title=options.title)
+            if paths.MAC:       # not at the top left, under the menu bar
+                window.set_position(Gtk.WindowPosition.CENTER)
             window.present()
             window.tips.at_start()      # only here: never when another program asks for a color
             return

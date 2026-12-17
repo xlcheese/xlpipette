@@ -18,6 +18,9 @@ echo "exit $?" >> "$OUT/tests.txt"
 limit 120 $PY mac/ci/still.py "$OUT" > "$OUT/still.txt" 2>&1
 echo "exit $?" >> "$OUT/still.txt"
 
+limit 150 $PY mac/ci/windows.py "$OUT" > "$OUT/windows.out.txt" 2>&1
+echo "exit $?" >> "$OUT/windows.out.txt"
+
 limit 60 "$APP" --version > "$OUT/version.txt" 2>&1
 echo "exit $?" >> "$OUT/version.txt"
 
