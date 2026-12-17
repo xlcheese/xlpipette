@@ -116,6 +116,16 @@ sudo apt install ./xl-pipette_0.1_all.deb
 
 xl-Pipette then appears in the menu under **Graphics**.
 
+### Mac
+
+xl-Pipette also runs on macOS 15 (Sequoia) or newer as an ordinary app, on Apple silicon (M1 and later).
+Download `xl-Pipette-0.1.dmg` from the
+[latest release](https://github.com/xlcheese/xlpipette/releases/latest), open it, and drag xl-Pipette to Applications. The app isn't signed with
+an Apple developer account, so the first time macOS won't open it: try once, then go to System Settings →
+Privacy & Security, find "xl-Pipette was blocked", and click **Open Anyway**. The first time you pick
+from the screen, allow xl-Pipette under Screen & System Audio Recording. More in
+[mac/README.md](mac/README.md).
+
 ## Running it from the source folder
 
 xl-Pipette needs Python 3 and GTK 3 with PyGObject (on Linux Mint: `python3-gi`, `gir1.2-gtk-3.0` and

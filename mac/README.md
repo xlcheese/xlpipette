@@ -28,8 +28,7 @@ That installs GTK 3 and the rest with Homebrew, and writes `mac/dist/xl-Pipette.
 
 ## Opening it the first time
 
-The app isn't signed by an Apple developer account, so macOS won't open it with a double-click the first
-time. Open the `.dmg`, drag xl-Pipette to Applications, then in Applications right-click (or
-Control-click) xl-Pipette and choose **Open**, and **Open** again. After that it opens normally. (On
-macOS 15 and newer, if there's no Open button: System Settings → Privacy & Security → "xl-Pipette was
-blocked" → **Open Anyway**.)
+The app isn't signed with an Apple developer account, so macOS won't open it with a double-click the
+first time. Open the `.dmg` and drag xl-Pipette to Applications. Open xl-Pipette once; macOS says it
+can't check it, so click **Done**. Then open System Settings → Privacy & Security, scroll to "xl-Pipette
+was blocked", click **Open Anyway**, and confirm with your password. After that it opens normally.
