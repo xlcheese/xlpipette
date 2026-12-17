@@ -96,6 +96,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
+import choice
 import eyedropper
 import names
 import swatches
@@ -147,12 +148,13 @@ class GenerateDialog(Gtk.Dialog):
 
         label = Gtk.Label(label=_("_Harmony:"), use_underline=True, xalign=1)
         grid.attach(label, 0, 1, 1, 1)
-        self.harmony = Gtk.ComboBoxText(halign=Gtk.Align.START)
-        for key, (title, _turns) in HARMONIES.items():
-            self.harmony.append(key, _(title))
-        self.harmony.set_active_id("analogous")
-        self.harmony.connect("changed", lambda _c: self.update())
-        label.set_mnemonic_widget(self.harmony)
+        label.set_valign(Gtk.Align.START)
+        label.set_margin_top(6)     # beside the first row
+        self.harmony = choice.Choice([(key, _(title), None) for key, (title, _turns) in HARMONIES.items()],
+                                     on_change=lambda _key: self.update(), per_row=3, name=_("Harmony"))
+        self.harmony.set_halign(Gtk.Align.START)
+        self.harmony.set_quietly("analogous")
+        label.set_mnemonic_widget(self.harmony.first())
         grid.attach(self.harmony, 1, 1, 1, 1)
 
         label = Gtk.Label(label=_("C_olors:"), use_underline=True, xalign=1)

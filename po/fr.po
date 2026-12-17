@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Pipette 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlpipette/issues\n"
-"POT-Creation-Date: 2026-12-16 23:49+0000\n"
+"POT-Creation-Date: 2026-12-17 00:20+0000\n"
 "PO-Revision-Date: 2026-12-15 19:24+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -363,69 +363,73 @@ msgstr "Triadiques"
 msgid "Square"
 msgstr "Carré"
 
-#: usr/lib/xl-pipette/generate.py:111
+#: usr/lib/xl-pipette/generate.py:112
 msgid "Generate a Palette"
 msgstr "Générer une palette"
 
-#: usr/lib/xl-pipette/generate.py:118
+#: usr/lib/xl-pipette/generate.py:119
 msgid "_Shuffle"
 msgstr "_Mélanger"
 
-#: usr/lib/xl-pipette/generate.py:119
+#: usr/lib/xl-pipette/generate.py:120
 msgid "Vary the hues, lightness and chroma a little"
 msgstr "Varier un peu les teintes, la luminosité et la chroma"
 
-#: usr/lib/xl-pipette/generate.py:120 usr/lib/xl-pipette/picture.py:63
+#: usr/lib/xl-pipette/generate.py:121 usr/lib/xl-pipette/picture.py:64
 #: usr/lib/xl-pipette/window.py:393 usr/lib/xl-pipette/window.py:1080
 #: usr/lib/xl-pipette/window.py:1104 usr/lib/xl-pipette/window.py:1126
 msgid "_Cancel"
 msgstr "_Annuler"
 
-#: usr/lib/xl-pipette/generate.py:121 usr/lib/xl-pipette/picture.py:64
+#: usr/lib/xl-pipette/generate.py:122 usr/lib/xl-pipette/picture.py:65
 #: usr/lib/xl-pipette/window.py:1029
 msgid "C_reate"
 msgstr "C_réer"
 
-#: usr/lib/xl-pipette/generate.py:128
+#: usr/lib/xl-pipette/generate.py:129
 msgid "_Start from:"
 msgstr "_Partir de :"
 
-#: usr/lib/xl-pipette/generate.py:131
+#: usr/lib/xl-pipette/generate.py:132
 msgid "The color to start from"
 msgstr "La couleur de départ"
 
-#: usr/lib/xl-pipette/generate.py:135
+#: usr/lib/xl-pipette/generate.py:136
 msgid "A color in any format, or drop one here"
 msgstr "Une couleur dans n’importe quel format, ou déposez-en une ici"
 
-#: usr/lib/xl-pipette/generate.py:139
+#: usr/lib/xl-pipette/generate.py:140
 msgid "Pick the color to start from, from the screen"
 msgstr "Prélever à l’écran la couleur de départ"
 
-#: usr/lib/xl-pipette/generate.py:148
+#: usr/lib/xl-pipette/generate.py:149
 msgid "_Harmony:"
 msgstr "_Harmonie :"
 
-#: usr/lib/xl-pipette/generate.py:158 usr/lib/xl-pipette/picture.py:94
+#: usr/lib/xl-pipette/generate.py:154
+msgid "Harmony"
+msgstr "Harmonie"
+
+#: usr/lib/xl-pipette/generate.py:160 usr/lib/xl-pipette/picture.py:91
 msgid "C_olors:"
 msgstr "C_ouleurs :"
 
-#: usr/lib/xl-pipette/generate.py:167 usr/lib/xl-pipette/picture.py:123
+#: usr/lib/xl-pipette/generate.py:169 usr/lib/xl-pipette/picture.py:120
 msgid "The new palette"
 msgstr "La nouvelle palette"
 
-#: usr/lib/xl-pipette/generate.py:170 usr/lib/xl-pipette/picture.py:129
+#: usr/lib/xl-pipette/generate.py:172 usr/lib/xl-pipette/picture.py:126
 msgid "_Name:"
 msgstr "_Nom :"
 
 #. Translators: a generated palette's name: a color's name and a harmony, "Teal
 #. Triadic"
-#: usr/lib/xl-pipette/generate.py:224
+#: usr/lib/xl-pipette/generate.py:226
 #, python-format
 msgid "%(color)s %(harmony)s"
 msgstr "%(color)s (%(harmony)s)"
 
-#: usr/lib/xl-pipette/generate.py:235 usr/lib/xl-pipette/picture.py:289
+#: usr/lib/xl-pipette/generate.py:237 usr/lib/xl-pipette/picture.py:286
 #: usr/lib/xl-pipette/window.py:1029
 msgid "My palette"
 msgstr "Ma palette"
@@ -1183,19 +1187,19 @@ msgstr ""
 msgid "This GIMP palette has no colors in it."
 msgstr "Cette palette GIMP ne contient aucune couleur."
 
-#: usr/lib/xl-pipette/picture.py:32
-msgid "Swatches, in order"
-msgstr "Nuancier, dans l’ordre"
-
-#: usr/lib/xl-pipette/picture.py:32
-msgid "Most common colors"
-msgstr "Couleurs les plus courantes"
-
-#: usr/lib/xl-pipette/picture.py:32
-msgid "Most vivid colors"
-msgstr "Couleurs les plus vives"
+#: usr/lib/xl-pipette/picture.py:33
+msgid "Swatches"
+msgstr "Nuancier"
 
 #: usr/lib/xl-pipette/picture.py:33
+msgid "Most common"
+msgstr "Plus courantes"
+
+#: usr/lib/xl-pipette/picture.py:33
+msgid "Most vivid"
+msgstr "Plus vives"
+
+#: usr/lib/xl-pipette/picture.py:34
 msgid ""
 "Each flat block of color, left to right: for a palette on a web page or in "
 "an image"
@@ -1203,11 +1207,11 @@ msgstr ""
 "Chaque bloc de couleur unie, de gauche à droite : pour une palette sur une "
 "page web ou dans une image"
 
-#: usr/lib/xl-pipette/picture.py:34
+#: usr/lib/xl-pipette/picture.py:35
 msgid "The colors that fill most of the picture: for a photo"
 msgstr "Les couleurs qui remplissent l’essentiel de l’image : pour une photo"
 
-#: usr/lib/xl-pipette/picture.py:35
+#: usr/lib/xl-pipette/picture.py:36
 msgid ""
 "The brightest, most colorful parts of the picture, even small ones: for a "
 "photo"
@@ -1215,7 +1219,7 @@ msgstr ""
 "Les parties les plus claires et colorées de l’image, même petites : pour une "
 "photo"
 
-#: usr/lib/xl-pipette/picture.py:39
+#: usr/lib/xl-pipette/picture.py:40
 msgid ""
 "How alike two colors can be and still both be kept. Higher: more of them "
 "count as one color, such as the shades of a photo or a blurry swatch. Lower: "
@@ -1226,23 +1230,23 @@ msgstr ""
 "nuances d’une photo ou un échantillon flou. Plus bas : les nuances subtiles "
 "restent séparées."
 
-#: usr/lib/xl-pipette/picture.py:50
+#: usr/lib/xl-pipette/picture.py:51
 msgid "Palette from a Picture"
 msgstr "Palette depuis une image"
 
-#: usr/lib/xl-pipette/picture.py:73
+#: usr/lib/xl-pipette/picture.py:74
 msgid "Open an _Image…"
 msgstr "Ouvrir une _image…"
 
-#: usr/lib/xl-pipette/picture.py:74
+#: usr/lib/xl-pipette/picture.py:75
 msgid "A photo, a painting, or a picture of a palette"
 msgstr "Une photo, un tableau ou l’image d’une palette"
 
-#: usr/lib/xl-pipette/picture.py:77
+#: usr/lib/xl-pipette/picture.py:78
 msgid "Select on _Screen…"
 msgstr "Sélectionner à l’é_cran…"
 
-#: usr/lib/xl-pipette/picture.py:78
+#: usr/lib/xl-pipette/picture.py:79
 msgid ""
 "Draw a box around colors anywhere on the screen: a palette on a web page, "
 "say (Ctrl+Shift+D)"
@@ -1250,55 +1254,54 @@ msgstr ""
 "Tracez un cadre autour de couleurs n’importe où à l’écran : une palette sur "
 "une page web, par exemple (Ctrl+Maj+D)"
 
-#: usr/lib/xl-pipette/picture.py:84
-msgid "_Find:"
-msgstr "_Trouver :"
+#: usr/lib/xl-pipette/picture.py:87
+msgid "How to find the colors"
+msgstr "Comment trouver les couleurs"
 
-#: usr/lib/xl-pipette/picture.py:102
+#: usr/lib/xl-pipette/picture.py:99
 msgid "Keep the _background"
 msgstr "Garder l’arrière-_plan"
 
-#: usr/lib/xl-pipette/picture.py:103
+#: usr/lib/xl-pipette/picture.py:100
 msgid "The color around the edge of the picture, such as a web page's"
 msgstr "La couleur au bord de l’image, comme celle d’une page web"
 
-#: usr/lib/xl-pipette/picture.py:108
+#: usr/lib/xl-pipette/picture.py:105
 msgid "_Threshold:"
 msgstr "_Seuil :"
 
-#: usr/lib/xl-pipette/picture.py:166
+#: usr/lib/xl-pipette/picture.py:163
 msgid "Open an Image"
 msgstr "Ouvrir une image"
 
-#: usr/lib/xl-pipette/picture.py:169
+#: usr/lib/xl-pipette/picture.py:166
 msgid "Images"
 msgstr "Images"
 
-#: usr/lib/xl-pipette/picture.py:192
+#: usr/lib/xl-pipette/picture.py:189
 msgid "That file isn't an image xl-Pipette can read."
 msgstr "Ce fichier n’est pas une image que xl-Pipette sait lire."
 
-#: usr/lib/xl-pipette/picture.py:202
+#: usr/lib/xl-pipette/picture.py:199
 msgid "From an image"
 msgstr "D’une image"
 
-#: usr/lib/xl-pipette/picture.py:248
+#: usr/lib/xl-pipette/picture.py:245
 msgid "Open an image, or select colors on the screen."
 msgstr "Ouvrez une image ou sélectionnez des couleurs à l’écran."
 
-#: usr/lib/xl-pipette/picture.py:260
+#: usr/lib/xl-pipette/picture.py:257
 #, python-format
 msgid "Found %d swatch."
 msgid_plural "Found %d swatches."
 msgstr[0] "%d échantillon trouvé."
 msgstr[1] "%d échantillons trouvés."
 
-#: usr/lib/xl-pipette/picture.py:262
-msgid "No flat blocks of color found: try Most common colors."
-msgstr ""
-"Aucun bloc de couleur unie trouvé : essayez Couleurs les plus courantes."
+#: usr/lib/xl-pipette/picture.py:259
+msgid "No flat blocks of color found: try Most common."
+msgstr "Aucun bloc de couleur unie trouvé : essayez Plus courantes."
 
-#: usr/lib/xl-pipette/picture.py:304
+#: usr/lib/xl-pipette/picture.py:301
 msgid ""
 "xl-Pipette couldn't take a picture of the screen here. Save a screenshot and "
 "open it as an image instead."
@@ -1306,7 +1309,7 @@ msgstr ""
 "xl-Pipette ne peut pas prendre d’image de l’écran ici. Enregistrez une "
 "capture d’écran et ouvrez-la comme image."
 
-#: usr/lib/xl-pipette/picture.py:307
+#: usr/lib/xl-pipette/picture.py:304
 msgid "From the screen"
 msgstr "Depuis l’écran"
 

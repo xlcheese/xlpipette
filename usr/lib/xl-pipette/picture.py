@@ -22,6 +22,7 @@ gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import GdkPixbuf, GLib, Gtk
 
+import choice
 import extract
 import swatches
 from i18n import _, ngettext
@@ -29,7 +30,7 @@ from i18n import _, ngettext
 THUMB_WIDTH, THUMB_HEIGHT = 360, 180
 LOAD_SIZE = 1200        # an image is read at most this big across: plenty for its colors
 SWATCHES, COMMON, VIVID = "swatches", "common", "vivid"
-WAYS = {SWATCHES: _("Swatches, in order"), COMMON: _("Most common colors"), VIVID: _("Most vivid colors")}
+WAYS = {SWATCHES: _("Swatches"), COMMON: _("Most common"), VIVID: _("Most vivid")}
 TIPS = {SWATCHES: _("Each flat block of color, left to right: for a palette on a web page or in an image"),
         COMMON: _("The colors that fill most of the picture: for a photo"),
         VIVID: _("The brightest, most colorful parts of the picture, even small ones: for a photo")}
@@ -81,15 +82,11 @@ class PictureDialog(Gtk.Dialog):
         sources.pack_start(screen_button, False, False, 0)
         grid.attach(sources, 0, 1, 2, 1)
 
-        label = Gtk.Label(label=_("_Find:"), use_underline=True, xalign=1)
-        grid.attach(label, 0, 2, 1, 1)
-        self.way = Gtk.ComboBoxText(halign=Gtk.Align.START)
-        for key, title in WAYS.items():
-            self.way.append(key, title)
-        self.way.set_active_id(SWATCHES)
-        self.way.connect("changed", lambda _c: self.update())
-        label.set_mnemonic_widget(self.way)
-        grid.attach(self.way, 1, 2, 1, 1)
+        # how to find the colors: the swatches in it, in order, or a photo's most common or vivid colors
+        self.way = choice.Choice([(key, title, TIPS[key]) for key, title in WAYS.items()],
+                                 on_change=lambda _key: self.update(), name=_("How to find the colors"))
+        self.way.set_halign(Gtk.Align.CENTER)
+        grid.attach(self.way, 0, 2, 2, 1)
 
         label = Gtk.Label(label=_("C_olors:"), use_underline=True, xalign=1)
         grid.attach(label, 0, 3, 1, 1)
@@ -259,7 +256,7 @@ class PictureDialog(Gtk.Dialog):
             if every:
                 self.message.set_text(ngettext("Found %d swatch.", "Found %d swatches.", len(every)) % len(every))
             else:
-                self.message.set_text(_("No flat blocks of color found: try Most common colors."))
+                self.message.set_text(_("No flat blocks of color found: try Most common."))
         else:
             self.found = extract.main_colors(self.picture, count, vivid=way == VIVID, apart=self.apart())
             self.message.set_text("")
