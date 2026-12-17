@@ -76,6 +76,7 @@ def pick():
 
 @step(3)
 def pick_shot():
+    """The loupe, after it settles."""
     found = loupe_windows()
     log.write(f"loupe windows: {len(found)}\n")
     for w in found:

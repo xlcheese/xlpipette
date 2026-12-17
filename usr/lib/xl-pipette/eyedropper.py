@@ -605,6 +605,8 @@ class LoupeWindow(Gtk.Window):
         """Take the mouse and keyboard, so Esc and clicks reach the loupe; another program can hold a grab
         for a moment, so try again a few times. (Full-screen on Wayland, the window simply has the focus.)"""
         if not self.own_grab:
+            if paths.MAC:
+                self.mac_settle()
             return False
         seat = self.get_display().get_default_seat()
         status = seat.grab(self.get_window(), Gdk.SeatCapabilities.ALL, True, None, None, None, None)
@@ -613,6 +615,13 @@ class LoupeWindow(Gtk.Window):
             self.grab_tries += 1
             GLib.timeout_add(50, lambda: (self.get_mapped() and self.grab_input(), False)[1])
         return False
+
+    def mac_settle(self):
+        """On a Mac, put the window back where it belongs (losing its title bar on the way can leave it a
+        title bar's height too high) and make it the key window, so Esc and the arrow keys reach it."""
+        if tuple(self.get_position()) != self.origin:
+            self.move(*self.origin)
+        self.get_window().focus(Gdk.CURRENT_TIME)
 
     def release(self):
         if self.grabbed:
