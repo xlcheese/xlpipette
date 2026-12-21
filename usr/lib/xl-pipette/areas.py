@@ -30,10 +30,19 @@ from gi.repository import Gdk, GLib, Gtk
 import colors
 from i18n import _
 
-try:
-    import numpy
-except ImportError:      # the OKLCH square is then drawn coarser, in plain Python
-    numpy = None
+_numpy = []
+
+
+def numpy():
+    """NumPy, or None without it (the OKLCH square is then drawn coarser, in plain Python). Loaded the first
+    time the OKLCH square is drawn, not at start: loading it takes longer than opening the window."""
+    if not _numpy:
+        try:
+            import numpy as module
+        except ImportError:
+            module = None
+        _numpy.append(module)
+    return _numpy[0]
 
 AREA_SIZE = 300         # the color area is this many pixels square, like GTK's chooser
 BAR_WIDTH = 20
@@ -442,7 +451,7 @@ class ColorArea(Gtk.Stack):
             return self.oklch_cache[key]
         if len(self.oklch_cache) > 8:
             self.oklch_cache.clear()
-        if numpy is not None:
+        if numpy() is not None:
             surface = oklch_square_numpy(lightness, width, height)
         else:
             surface = oklch_square_plain(lightness, width, height)
@@ -478,7 +487,7 @@ GHOST = 0.38      # how strongly a color past the screen's limit shows over the 
 
 def oklch_square_numpy(lightness, width, height):
     """The OKLCH square, one pixel at a time, with NumPy: a few milliseconds for 300 × 300."""
-    np = numpy
+    np = numpy()
     hue = (np.arange(width) + 0.5) / width * 2 * np.pi
     chroma = (1 - (np.arange(height) + 0.5) / height) * colors.CHROMA_MAX
 
