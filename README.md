@@ -105,7 +105,26 @@ program asks for a color.
 
 ## Install
 
-### Linux Mint, Ubuntu, and Debian
+### Linux Mint and Ubuntu, from the PPA
+
+For Linux Mint 22 and Ubuntu 24.04 (noble), and for Ubuntu 26.04 (resolute) and the Mint built on it.
+Add the xl-apps PPA once, and xl-Pipette then updates with the rest of the system:
+
+```bash
+sudo add-apt-repository ppa:xl-cheese/xl-apps
+```
+
+```bash
+sudo apt update
+```
+
+```bash
+sudo apt install xl-pipette
+```
+
+The same PPA also has [Theme Roller](https://github.com/xlcheese/theme-roller).
+
+### Any Debian-based system, from the .deb
 
 Download the `.deb` from the [latest release](https://github.com/xlcheese/xlpipette/releases/latest)
 and open it, or install it from a terminal:
