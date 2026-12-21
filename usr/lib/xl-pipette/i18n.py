@@ -52,7 +52,6 @@ _ = _translation.gettext
 ngettext = _translation.ngettext    # for text with a number in it: "1 day", "3 days"
 
 
-
 def keys(text):
     """Keyboard shortcuts written in the code, not translated, such as "Ctrl+G": as they read here."""
     return text
@@ -79,10 +78,10 @@ if paths.MAC:
         return _HELD.sub("⌥ Option", _SHORTCUT.sub(shortcut, text))
 
     def _(text):
-        return mac_keys(gettext.gettext(text))
+        return mac_keys(_translation.gettext(text))
 
     def ngettext(one, many, count):
-        return mac_keys(gettext.ngettext(one, many, count))
+        return mac_keys(_translation.ngettext(one, many, count))
 
     keys = mac_keys
 
