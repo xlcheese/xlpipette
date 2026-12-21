@@ -46,8 +46,10 @@ except locale.Error:
     pass
 gettext.bindtextdomain(TEXT_DOMAIN, LOCALE_DIR)
 gettext.textdomain(TEXT_DOMAIN)
-_ = gettext.gettext
-ngettext = gettext.ngettext         # for text with a number in it: "1 day", "3 days"
+# Looked up once: gettext.gettext() looks for the files again for each piece of text
+_translation = gettext.translation(TEXT_DOMAIN, LOCALE_DIR, fallback=True)
+_ = _translation.gettext
+ngettext = _translation.ngettext    # for text with a number in it: "1 day", "3 days"
 
 
 
