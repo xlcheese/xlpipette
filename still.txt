@@ -1,0 +1,4 @@
+monitor 0: 0,0 1024x768 scale 1
+may record: True
+picture: 1024x768
+exit 0

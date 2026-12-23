@@ -1,0 +1,5 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+ 83M	mac/dist/xl-Pipette.app
+ 32M	mac/dist/xl-Pipette-0.1.1.dmg
