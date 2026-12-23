@@ -80,6 +80,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2026-12-23">
+      <description>
+        <p>Opens faster, and fixes from a second look at the code: a color with a number too big to be a color no longer crashes it, cancelling the screenshot for the eyedropper or a Screen Grab just stops, and the eyedropper works where a monitor sits to the left of or above the main one.</p>
+      </description>
+    </release>
     <release version="0.1" date="2026-12-17">
       <description>
         <p>The first release: four color areas, sliders for HSV, HSL, OKLCH, RGB and alpha, an eyedropper with a magnifier for X11 and Wayland, over a hundred palettes and palettes of your own with Undo and Redo, the Palette Rack, palettes generated from a color or made from an image or the screen, a contrast checker, GIMP palette import and export, and a helper mode for other programs.</p>
