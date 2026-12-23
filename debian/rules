@@ -8,5 +8,10 @@
 override_dh_python3:
 	dh_python3 /usr/lib/xl-pipette
 
-# the tests need a display and a D-Bus session, which a package build doesn't have
+# The tests that need no display or D-Bus session: the colors, palettes, Generate, search and
+# picture-to-palette (the window and eyedropper tests skip themselves; run them with "make check").
+# A failing test fails the build.
 override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	env -u DISPLAY -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS python3 -m unittest discover -s tests
+endif

@@ -356,12 +356,17 @@ def _numbers(body):
         m = re.fullmatch(rf"({_NUMBER})(%|deg)?", part, re.IGNORECASE)
         if not m:
             return None, None
-        found.append((float(m.group(1)), (m.group(2) or "").lower()))
+        value = float(m.group(1))
+        if not math.isfinite(value):        # 1e999: too big to be a color
+            return None, None
+        found.append((value, (m.group(2) or "").lower()))
     if alpha is not None:
         m = re.fullmatch(rf"\s*({_NUMBER})(%?)\s*", alpha)
         if not m:
             return None, None
         alpha = float(m.group(1)) / (100 if m.group(2) else 1)
+        if not math.isfinite(alpha):
+            return None, None
         alpha = clamp(alpha, 0.0, 1.0)
     return found, alpha
 
