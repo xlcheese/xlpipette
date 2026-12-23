@@ -69,6 +69,12 @@ class Values(unittest.TestCase):
         for text in ["", "hello", "#12345", "rgb(1 2)", "rgb(a b c)", "oklch(1 2 3"]:
             self.assertIsNone(colors.parse(text), text)
 
+    def test_numbers_too_big_are_not_colors(self):
+        """1e999 reads as infinity: not a color, and no crash."""
+        for text in ["hsl(1e999 100% 50%)", "hsl(-1e999, 100%, 50%)", "rgb(1e999 0 0)", "oklch(0.5 1e999 20)",
+                     "oklch(0.5 0.1 1e999)", "rgb(1 2 3 / 1e999)"]:
+            self.assertIsNone(colors.parse(text), text)
+
     def test_formats(self):
         rgb = (255, 132, 103)
         self.assertEqual(colors.format_value("hex", rgb), "#FF8467")

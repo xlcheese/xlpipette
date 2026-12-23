@@ -2,7 +2,13 @@ Source: xl-pipette
 Section: graphics
 Priority: optional
 Maintainer: Wesley Hayslip <xl_cheese@hotmail.com>
-Build-Depends: debhelper-compat (= 13), dh-python, gettext, python3
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               gettext,
+               python3,
+               gir1.2-gtk-3.0 <!nocheck>,
+               python3-gi <!nocheck>,
+               python3-gi-cairo <!nocheck>
 Standards-Version: 4.6.2
 Homepage: https://github.com/xlcheese/xlpipette
 Vcs-Git: https://github.com/xlcheese/xlpipette.git

@@ -93,7 +93,8 @@ def _is_cancel(error):
 
 
 def _parent_handle(widget):
-    window = widget.get_toplevel().get_window() if widget.get_toplevel() else None
+    toplevel = widget.get_toplevel() if widget is not None else None
+    window = toplevel.get_window() if toplevel else None
     if window is not None and hasattr(window, "get_xid"):
         return f"x11:{window.get_xid():x}"
     return ""
@@ -118,7 +119,9 @@ def pick(widget, done):
     """Let the user pick a color from a still picture of the screen, with a magnifier; if no picture can
     be had, the plain pick. done("#rrggbb") or done(None)."""
     def got_still(still, own_grab):
-        if still is None:
+        if still is CANCELLED:
+            done(None)
+        elif still is None:
             pick_plain(widget, done)
         else:
             show_loupe(still, own_grab=own_grab, done=done)
@@ -130,15 +133,23 @@ def pick_region(widget, done):
     done(pixbuf) with the picture in the box, or done(None) when cancelled; done(False) if no picture of
     the screen can be had."""
     def got_still(still, own_grab):
-        if still is None:
+        if still is CANCELLED:
+            GLib.idle_add(lambda: done(None) and False)
+        elif still is None:
             GLib.idle_add(lambda: done(False) and False)
         else:
             show_loupe(still, own_grab=own_grab, done=done, region=True)
     take_still(widget, got_still)
 
 
+# take_still's answer when the user said no to the screenshot (a portal's dialog, Cancel): stop, rather than
+# try another way, which would ask again
+CANCELLED = "cancelled"
+
+
 def take_still(widget, got_still):
-    """A still picture of the whole screen: got_still(pixbuf, own_grab), or got_still(None, False)."""
+    """A still picture of the whole screen: got_still(pixbuf, own_grab); got_still(None, False) when none can
+    be had, or got_still(CANCELLED, False) when the user said no."""
     if can_grab():
         root = Gdk.get_default_root_window()
         still = Gdk.pixbuf_get_from_window(root, 0, 0, root.get_width(), root.get_height())
@@ -198,7 +209,7 @@ def _cinnamon_still(bus, widget, done):
             values = conn.call_finish(result).unpack()
         except GLib.Error as error:
             if _is_cancel(error):
-                done(None)
+                done(CANCELLED)
             else:
                 _portal_still(bus, widget, done)
             return
@@ -248,7 +259,7 @@ def _portal_still(bus, widget, done):
     """A picture of the screen from the portal, without asking: some backends ask anyway, or refuse."""
     def response(code, results):
         if code == 1:
-            done(None)          # cancelled
+            done(CANCELLED)
             return
         uri = results.get("uri") if code == 0 else None
         path = Gio.File.new_for_uri(uri).get_path() if uri else None
@@ -381,7 +392,11 @@ class LoupeSession:
         self.rowstride = still.get_rowstride()
         self.channels = still.get_n_channels()
         desktop = monitors()
-        width = max(g.x + g.width for g in desktop) if desktop else still.get_width()
+        # The picture is of the whole desktop, from its top left corner, which isn't 0, 0 where a monitor
+        # is placed to the left of or above the one at 0, 0 (some Wayland desktops)
+        self.left = min((g.x for g in desktop), default=0)
+        self.top = min((g.y for g in desktop), default=0)
+        width = max(g.x + g.width for g in desktop) - self.left if desktop else still.get_width()
         self.scale = still.get_width() / max(1, width)     # picture pixels per screen unit
         self.point = None           # the pixel looked at, in picture pixels
         self.zoom = DEFAULT_ZOOM
@@ -464,7 +479,7 @@ class LoupeWindow(Gtk.Window):
             self.move(0, 0)
         else:
             geometry = monitors()[monitor]
-            self.origin = (geometry.x, geometry.y)
+            self.origin = (geometry.x - session.left, geometry.y - session.top)     # from the desktop corner
             self.set_default_size(geometry.width, geometry.height)
             self.fullscreen_on_monitor(self.get_screen(), monitor)
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
@@ -486,7 +501,8 @@ class LoupeWindow(Gtk.Window):
         pointer = self.get_display().get_default_seat().get_pointer()
         _screen, x, y = pointer.get_position()
         if self.session.point is None:
-            self.session.move_to(x * self.session.scale, y * self.session.scale)
+            self.session.move_to((x - self.session.left) * self.session.scale,
+                                 (y - self.session.top) * self.session.scale)
 
     def grab_input(self):
         """Take the mouse and keyboard, so Esc and clicks reach the loupe; another program can hold a grab
@@ -663,7 +679,8 @@ class LoupeWindow(Gtk.Window):
     def monitor_of(self, px, py):
         """The monitor the point is on, in this window's units."""
         for geometry in monitors():
-            gx, gy = geometry.x - self.origin[0], geometry.y - self.origin[1]
+            gx = geometry.x - self.session.left - self.origin[0]
+            gy = geometry.y - self.session.top - self.origin[1]
             if gx <= px < gx + geometry.width and gy <= py < gy + geometry.height:
                 return gx, gy, geometry.width, geometry.height
         return 0, 0, self.get_allocated_width(), self.get_allocated_height()

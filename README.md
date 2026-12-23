@@ -160,7 +160,8 @@ with 1. Other options:
 
 - `--alpha`: an Alpha slider, and `#rrggbbaa` when the color isn't opaque.
 - `--live`: each change is printed too, one per line, for a live preview (no more than one every 50 ms).
-  The last line is the chosen color; on Cancel, go back to the color you started with.
+  The last line is the chosen color. Cancel still prints nothing and exits with 1, so the program that
+  asked puts back the color it had (it knows it, and what else went with it).
 - `--format hex|rgb|hsl|oklch`: how the color is printed.
 - `--barebones`: only the color area and the value. `--standard`: everything, nothing printed.
 
