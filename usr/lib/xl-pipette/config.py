@@ -21,7 +21,7 @@ SETTINGS_FILE = os.path.join(CONFIG_DIR, "settings.json")
 
 APP_ID = "io.github.xlcheese.XlPipette"     # also the name of the .desktop and metainfo files
 APP_NAME = "xl-Pipette"
-APP_VERSION = "0.1"
+APP_VERSION = "0.1.1"
 APP_WEBSITE = "https://github.com/xlcheese/xlpipette"
 APP_AUTHORS = ["Wesley Hayslip"]
 APP_COPYRIGHT = "Copyright © 2026 Wesley Hayslip"

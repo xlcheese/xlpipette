@@ -130,7 +130,7 @@ Download the `.deb` from the [latest release](https://github.com/xlcheese/xlpipe
 and open it, or install it from a terminal:
 
 ```bash
-sudo apt install ./xl-pipette_0.1_all.deb
+sudo apt install ./xl-pipette_0.1.1_all.deb
 ```
 
 xl-Pipette then appears in the menu under **Graphics**.

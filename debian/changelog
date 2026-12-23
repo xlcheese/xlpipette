@@ -1,3 +1,19 @@
+xl-pipette (0.1.1) noble; urgency=medium
+
+  * Opens faster: NumPy is loaded only when the OKLCH square is drawn, and the
+    translations are looked up once.
+  * A number too big to be a color, such as hsl(1e999 100% 50%), is no longer
+    read as one: --color exits with 2 instead of crashing.
+  * Cancelling the screenshot for the eyedropper or a Screen Grab stops there,
+    rather than asking for a color another way or saying there's no picture.
+  * The eyedropper works where a monitor sits to the left of or above the main
+    one.
+  * More tests: a fake desktop portal, and the tests that need no display now
+    run while the package builds.
+  * README: install from the xl-apps PPA.
+
+ -- Wesley Hayslip <xl_cheese@hotmail.com>  Wed, 23 Dec 2026 12:00:00 +0000
+
 xl-pipette (0.1) noble; urgency=medium
 
   * First release: a color picker for Linux Mint, Cinnamon, MATE and XFCE.
