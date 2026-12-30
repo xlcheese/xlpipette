@@ -1364,7 +1364,7 @@ msgstr "_Generera"
 
 #: usr/lib/xl-pipette/rack.py:479
 msgid "A palette from the picker's color, from an image, or from the screen"
-msgstr "En palett från färgväljarens färg, en bild eller skärmen"
+msgstr "Skapa en palett från färgen i färgväljaren, en bild eller skärmen"
 
 #: usr/lib/xl-pipette/rack.py:482
 msgid "From the Picker's _Color…"
@@ -1670,7 +1670,7 @@ msgid ""
 msgstr ""
 "Tryck Ctrl+R för paletthyllan. Stjärnmarkera en palett i det utökade "
 "biblioteket för att behålla den i Mina paletter, färgväljarens lista. Dra i "
-"paletternas handtag för att ordna dem."
+"paletternas handtag för att placera dem i önskad ordning."
 
 #: usr/lib/xl-pipette/tips.py:36
 msgid "Take a palette to go"
@@ -2195,12 +2195,12 @@ msgstr ""
 "OKLCH beskriver en färg så som människor uppfattar den, med tre tal:\n"
 "\n"
 "• L, ljushet, från 0% (svart) till 100% (vitt)\n"
-"• C, kroma: hur färgstark den är, från 0 (grått) till omkring 0.37\n"
+"• C, kroma: hur färgstark den är, från 0 (grått) till omkring 0,37\n"
 "• H, nyans: vinkeln runt färghjulet, från 0 till 360\n"
 "\n"
 "I HSV och HSL ser en gul och en blå färg med samma ”ljushet” olika ljusa ut. I OKLCH ser de lika ljusa ut: ändra nyansen och behåll ljusheten, så ser den nya färgen lika ljus ut. Det passar bra för färguppsättningar som hör ihop, till exempel nyanserna i ett tema.\n"
 "\n"
-"Alla OKLCH-färger ryms inte på skärmen. I OKLCH-området ligger den bleka delen över schackmönstret utanför vad en vanlig skärm (sRGB) kan visa. Väljer du en färg där behåller xl-Pipette den kroma du angett i värdet och visar den starkaste färg skärmen klarar vid den ljusheten och nyansen. Utropstecknet på färgrutan visar detta. Skärmar med bredare färgomfång (Display P3) och CSS oklch() kan använda det angivna kromavärdet."
+"Alla OKLCH-färger ryms inte på skärmen. I OKLCH-området ligger den bleka delen över schackmönstret utanför vad en vanlig skärm (sRGB) kan visa. Väljer du en färg där behåller xl-Pipette den kroma du angett i värdet och visar den färgstarkaste färg som skärmen kan visa med den ljusheten och nyansen. Utropstecknet på färgrutan visar detta. Skärmar med bredare färgomfång (Display P3) och CSS oklch() kan använda det angivna kromavärdet."
 
 #: usr/lib/xl-pipette/window.py:1206
 msgid "What Is OKLCH?"
