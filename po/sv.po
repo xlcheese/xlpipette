@@ -1644,7 +1644,7 @@ msgid ""
 "like “steel blue”."
 msgstr ""
 "Skriv eller klistra in #3465a4, rgb(52 101 164), hsl(…), oklch(…) eller bara"
-" ett namn som ”stålblå”."
+" ett färgnamn som ”steel blue”."
 
 #: usr/lib/xl-pipette/tips.py:31
 msgid "Changed your mind?"
@@ -2146,7 +2146,7 @@ msgstr "Menytangenten eller Skift+F10"
 
 #: usr/lib/xl-pipette/window.py:1170
 msgid "Copy a dragged color instead of moving it"
-msgstr "Kopiera en färg när du drar och släpper den"
+msgstr "Kopiera färgen vid dragning i stället för att flytta den"
 
 #: usr/lib/xl-pipette/window.py:1170
 msgid "Ctrl while dropping"
@@ -2274,7 +2274,7 @@ msgstr "allt, utan utskrift (standard när det används ensamt)"
 
 #: usr/lib/xl-pipette/xl_pipette.py:89
 msgid "with an Alpha slider: #rrggbbaa when not opaque"
-msgstr "med ett alfareglage: #rrggbbaa när färgen inte är helt opak"
+msgstr "med ett alfareglage: #rrggbbaa när färgen inte är helt ogenomskinlig"
 
 #: usr/lib/xl-pipette/xl_pipette.py:90
 msgid "print each change too, one per line"
